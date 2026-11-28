@@ -6,21 +6,25 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=holographic-helix" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-  <!-- Apply a saved light theme before first paint (dark is the default) so
-         there is no flash of the wrong theme. -->
+  <!-- Separate the under-page colour from the visible surface before first paint. -->
+  <style>
+    :where(html) { --overscroll-bg: #0b1321; --page-bg: #15171e; background-color: var(--overscroll-bg); }
+    :where(html[data-theme="light"]) { --overscroll-bg: #e0eefa; --page-bg: #e8edf7; }
+    :where(body) { margin: 0; }
+    :where(#root) { min-height: 100dvh; background-color: var(--page-bg); }
+  </style>
+  <meta name="theme-color" content="#0b1321" />
   <script>
+    const root = document.documentElement;
     try {
       if (localStorage.getItem("theme") === "light")
-        document.documentElement.dataset.theme = "light";
+        root.dataset.theme = "light";
     } catch (e) { }
+    const hint = document.querySelector('meta[name="theme-color"]');
+    const syncEdge = () => { hint.content = getComputedStyle(root).getPropertyValue("--overscroll-bg").trim(); };
+    syncEdge();
+    new MutationObserver(syncEdge).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
   </script>
-
-  <!-- Paint the themed background on the first frame so there's no white flash
-       before the app CSS loads (in dev, CSS is injected by JS). -->
-  <style>
-    html { background: #15171e; }
-    html[data-theme="light"] { background: #e8edf7; }
-  </style>
 
   <!-- The existing font is self-hosted; no blocking third-party stylesheet. -->
   <link rel="preload" href="/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
@@ -29,7 +33,6 @@
   <meta name="description"
     content="Marco Ng is a medical writer creating promotional and educational content for healthcare professionals — detail aids, MOA visuals, and data-driven medical communications for pharma and biotech." />
   <link rel="canonical" href="https://marco-ng.com/" />
-  <meta name="theme-color" content="#15171e" />
 
   <!-- Open Graph / social sharing -->
   <meta property="og:type" content="website" />
@@ -95,14 +98,15 @@
 </head>
 
 <body>
-  <div id="root"></div>
-  <noscript>
-    <p>
-      Marco Ng is a medical writer creating promotional and educational
-      content for healthcare professionals across pharma and biotech.
-      Contact: ngyautin@gmail.com
-    </p>
-  </noscript>
+  <div id="root">
+    <noscript>
+      <p>
+        Marco Ng is a medical writer creating promotional and educational
+        content for healthcare professionals across pharma and biotech.
+        Contact: ngyautin@gmail.com
+      </p>
+    </noscript>
+  </div>
   <script type="module" src="/src/main.jsx"></script>
 </body>
 
