@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
 import { useMediaQuery } from 'react-responsive';
@@ -35,8 +35,23 @@ const PointerLean = ({ enabled, paused, children, ...groupProps }) => {
     return <group ref={ref} {...groupProps}>{children}</group>;
 };
 
-const HeroExperience = ({ paused = false, resetKey = 0, darkBackdrop = false }) => {
+const HeroExperience = ({ paused = false, resetKey = 0, darkBackdrop = false, onUnavailable }) => {
     const controls = useRef();
+    const [hasContext, setHasContext] = useState(false);
+    // Probe the actual scene canvas, not a second context. Keep the host
+    // unmeasurable until R3F can safely configure its WebGL renderer.
+    const prepareCanvas = useCallback(canvas => {
+        if (!canvas) return;
+        let context;
+        try {
+            context = canvas.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'high-performance' });
+        } catch { /* Browser policy can deny GPU access. */ }
+        if (!context) { onUnavailable?.(); return; }
+        setHasContext(true);
+        const lost = () => onUnavailable?.();
+        canvas.addEventListener('webglcontextlost', lost);
+        return () => canvas.removeEventListener('webglcontextlost', lost);
+    }, [onUnavailable]);
     useEffect(() => {
         const orbit = controls.current;
         if (!orbit) return;
@@ -68,7 +83,7 @@ const HeroExperience = ({ paused = false, resetKey = 0, darkBackdrop = false }) 
     const still = reduced || paused;
     const lean = !isTouch && !still;
   return (
-    <Canvas frameloop={still ? 'demand' : 'always'} camera={{ position: [0, 0, 15], fov: 45 }}>
+    <Canvas ref={prepareCanvas} style={hasContext ? undefined : { width: 0 }} frameloop={still ? 'demand' : 'always'} camera={{ position: [0, 0, 15], fov: 45 }}>
         <ambientLight intensity={light ? 0.9 : 0.3} color={light ? '#eef3fc' : '#a8c0ff'} />
         <hemisphereLight
             color={light ? '#ffffff' : '#243043'}

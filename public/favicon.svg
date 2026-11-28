@@ -1,33 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Marco Ng — DNA helix">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Holographic double helix">
   <defs>
-    <linearGradient id="brand" gradientUnits="userSpaceOnUse" x1="372" y1="150" x2="150" y2="372">
-      <stop offset="0" stop-color="#4cc9f0"/>
-      <stop offset="1" stop-color="#9d4edd"/>
+    <linearGradient id="far" gradientUnits="userSpaceOnUse" x1="17" y1="32" x2="47" y2="32">
+      <stop stop-color="#cfbafe"/><stop offset=".24" stop-color="#ab91e8"/><stop offset=".62" stop-color="#787ec8"/><stop offset="1" stop-color="#b6b0f3"/>
     </linearGradient>
-    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#1c2029"/>
-      <stop offset="1" stop-color="#0e1016"/>
+    <linearGradient id="near" gradientUnits="userSpaceOnUse" x1="17" y1="32" x2="47" y2="32">
+      <stop stop-color="#79c9dc"/><stop offset=".25" stop-color="#c9ffff"/><stop offset=".53" stop-color="#88edef"/><stop offset=".8" stop-color="#51c1d4"/><stop offset="1" stop-color="#97d1ee"/>
     </linearGradient>
-    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0" stop-color="#6a4bd0" stop-opacity="0.45"/>
-      <stop offset="1" stop-color="#6a4bd0" stop-opacity="0"/>
-    </radialGradient>
+    <linearGradient id="bars"><stop stop-color="#8387c4"/><stop offset="1" stop-color="#5ca6b8"/></linearGradient>
   </defs>
-  <rect width="512" height="512" rx="114" fill="url(#bg)"/>
-  <rect x="1" y="1" width="510" height="510" rx="113" fill="none" stroke="#ffffff" stroke-opacity="0.06" stroke-width="2"/>
-  <circle cx="256" cy="256" r="200" fill="url(#glow)"/>
-  <g transform="rotate(36 256 256)" stroke="url(#brand)" fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <g stroke-width="15" stroke-opacity="0.85">
-      <path d="M301.3 131.8 L210.7 131.8"/>
-      <path d="M301.3 167.3 L210.7 167.3"/>
-      <path d="M210.7 202.8 L301.3 202.8"/>
-      <path d="M210.7 238.3 L301.3 238.3"/>
-      <path d="M301.3 273.8 L210.7 273.8"/>
-      <path d="M301.3 309.3 L210.7 309.3"/>
-      <path d="M210.7 344.8 L301.3 344.8"/>
-      <path d="M210.7 380.3 L301.3 380.3"/>
-    </g>
-    <path d="M256.0 114.0 L264.5 117.0 L272.8 120.0 L280.8 123.0 L288.4 126.0 L295.4 129.0 L301.8 132.0 L307.3 135.0 L311.9 138.0 L315.5 141.0 L318.1 144.0 L319.6 147.0 L320.0 150.0 L319.2 153.0 L317.4 156.0 L314.4 159.0 L310.5 162.0 L305.5 165.0 L299.7 168.0 L293.2 171.0 L285.9 174.0 L278.2 177.0 L270.0 180.0 L261.7 183.0 L253.2 186.0 L244.7 189.0 L236.5 192.0 L228.6 195.0 L221.2 198.0 L214.4 201.0 L208.3 204.0 L203.1 207.0 L198.8 210.0 L195.5 213.0 L193.3 216.0 L192.1 219.0 L192.1 222.0 L193.3 225.0 L195.5 228.0 L198.8 231.0 L203.1 234.0 L208.3 237.0 L214.4 240.0 L221.2 243.0 L228.6 246.0 L236.5 249.0 L244.7 252.0 L253.2 255.0 L261.7 258.0 L270.0 261.0 L278.2 264.0 L285.9 267.0 L293.2 270.0 L299.7 273.0 L305.5 276.0 L310.5 279.0 L314.4 282.0 L317.4 285.0 L319.2 288.0 L320.0 291.0 L319.6 294.0 L318.1 297.0 L315.5 300.0 L311.9 303.0 L307.3 306.0 L301.8 309.0 L295.4 312.0 L288.4 315.0 L280.8 318.0 L272.8 321.0 L264.5 324.0 L256.0 327.0 L247.5 330.0 L239.2 333.0 L231.2 336.0 L223.6 339.0 L216.6 342.0 L210.2 345.0 L204.7 348.0 L200.1 351.0 L196.5 354.0 L193.9 357.0 L192.4 360.0 L192.0 363.0 L192.8 366.0 L194.6 369.0 L197.6 372.0 L201.5 375.0 L206.5 378.0 L212.3 381.0 L218.8 384.0 L226.1 387.0 L233.8 390.0 L242.0 393.0 L250.3 396.0" stroke-width="26"/>
-    <path d="M256.0 114.0 L247.5 117.0 L239.2 120.0 L231.2 123.0 L223.6 126.0 L216.6 129.0 L210.2 132.0 L204.7 135.0 L200.1 138.0 L196.5 141.0 L193.9 144.0 L192.4 147.0 L192.0 150.0 L192.8 153.0 L194.6 156.0 L197.6 159.0 L201.5 162.0 L206.5 165.0 L212.3 168.0 L218.8 171.0 L226.1 174.0 L233.8 177.0 L242.0 180.0 L250.3 183.0 L258.8 186.0 L267.3 189.0 L275.5 192.0 L283.4 195.0 L290.8 198.0 L297.6 201.0 L303.7 204.0 L308.9 207.0 L313.2 210.0 L316.5 213.0 L318.7 216.0 L319.9 219.0 L319.9 222.0 L318.7 225.0 L316.5 228.0 L313.2 231.0 L308.9 234.0 L303.7 237.0 L297.6 240.0 L290.8 243.0 L283.4 246.0 L275.5 249.0 L267.3 252.0 L258.8 255.0 L250.3 258.0 L242.0 261.0 L233.8 264.0 L226.1 267.0 L218.8 270.0 L212.3 273.0 L206.5 276.0 L201.5 279.0 L197.6 282.0 L194.6 285.0 L192.8 288.0 L192.0 291.0 L192.4 294.0 L193.9 297.0 L196.5 300.0 L200.1 303.0 L204.7 306.0 L210.2 309.0 L216.6 312.0 L223.6 315.0 L231.2 318.0 L239.2 321.0 L247.5 324.0 L256.0 327.0 L264.5 330.0 L272.8 333.0 L280.8 336.0 L288.4 339.0 L295.4 342.0 L301.8 345.0 L307.3 348.0 L311.9 351.0 L315.5 354.0 L318.1 357.0 L319.6 360.0 L320.0 363.0 L319.2 366.0 L317.4 369.0 L314.4 372.0 L310.5 375.0 L305.5 378.0 L299.7 381.0 L293.2 384.0 L285.9 387.0 L278.2 390.0 L270.0 393.0 L261.7 396.0" stroke-width="26"/>
+  <rect width="64" height="64" rx="13" fill="#0b1321"/>
+  <g transform="translate(32 32) scale(.90) rotate(23) translate(-32 -32)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Three spaced bridges; the wider middle opening must read at 16 px. -->
+    <path d="M20 10.8 44 10.8 M18.4 31.7 45.6 31.7 M20 53.2 44 53.2" stroke="url(#bars)" stroke-width="2.55"/>
+    <!-- Receding halves. The two curves meet tangentially at their shoulders. -->
+    <path d="M46 6.4 C46 16.1 18 21.6 18 32 M46 32 C46 42.4 18 47.9 18 57.6" stroke="url(#far)" stroke-width="4.8"/>
+    <!-- A navy keyline separates the projected contours at both crossings. -->
+    <path d="M18 6.4 C18 16.1 46 21.6 46 32 M18 32 C18 42.4 46 47.9 46 57.6" stroke="#0b1321" stroke-width="8" stroke-linecap="butt"/>
+    <path d="M18 6.4 C18 16.1 46 21.6 46 32 M18 32 C18 42.4 46 47.9 46 57.6" stroke="url(#near)" stroke-width="5.35"/>
+    <!-- Short, one-sided glints rather than blur or a halo. -->
+    <path d="M17.3 7.3 C18.4 12.3 24.4 16.5 32 20.4 M17.3 32.7 C18.4 37.9 24 42 31.7 46.2" stroke="#e4ffff" stroke-width="1.05"/>
   </g>
 </svg>
