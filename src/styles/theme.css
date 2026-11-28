@@ -14,6 +14,12 @@
    Light mode overrides both under [data-theme="light"]; because Tailwind v4
    utilities resolve to var(--color-*), redefining the token values flips the
    whole site. Semantic tokens cover the spots that used literal colors. */
+/* These surfaces stay dark even when the surrounding page is light. */
+:root, .hero-stage, .work-coverflow, .game-overlay {
+  --selection-bg: rgb(171 145 232 / 46%);
+  --selection-ink: #e8ebf2;
+}
+
 :root {
   --page-bg: #15171e;
   /* brand gradient thread: cyan → violet, used for the logo dot, eyebrows,
@@ -64,6 +70,8 @@
 
   /* semantic overrides */
   --page-bg: #e8edf7; /* tinted base, clearly not white */
+  --selection-bg: rgb(123 63 196 / 28%);
+  --selection-ink: #141a27;
   --brand-1: #1596c9; /* darker gradient stops for contrast on light */
   --brand-2: #7b3fc4;
   /* light's cyan stop is darker already, but still only 3.4:1 under white */
