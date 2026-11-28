@@ -1,10 +1,11 @@
-import { lazy, Suspense, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useRef, useState } from 'react'
 import { heroScene, words } from '../constants/index.js'
 import Button from '../components/Button.jsx'
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
 import HeroStats from '../components/HeroStats.jsx'
 import HeroBackground from '../components/HeroBackground.jsx'
+import HeroWave from '../components/HeroWave.jsx'
 import { useHeroMotion } from '../hooks/useHeroMotion.js'
 
 // Code-split the 3D scene: three.js/R3F only load in an async chunk, so the
@@ -13,8 +14,11 @@ const HeroExperience = lazy(() => import('../components/HeroModels/HeroExperienc
 
 const Hero = () => {
     const stageRef = useRef(null)
+    const controlsRef = useRef(null)
     const motion = useHeroMotion(stageRef)
     const [resetKey, setResetKey] = useState(0)
+    const [usePoster, setUsePoster] = useState(false)
+    const onUnavailable = useCallback(() => setUsePoster(true), [])
     useGSAP(() => {
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
         gsap.fromTo('.hero-line',
@@ -63,20 +67,23 @@ const Hero = () => {
                     </div>
                 </header>
                 {/* {RIGHT: 3D MODEL} */}
-                <figure aria-label="Interactive 3D DNA helix animation">
+                <figure aria-label={usePoster ? 'Holographic DNA double helix' : 'Interactive 3D DNA helix animation'}>
                     <div className="hero-3d-layout">
-                        <Suspense fallback={null}>
-                            <HeroExperience paused={!motion.running} resetKey={resetKey} darkBackdrop />
-                        </Suspense>
+                        {usePoster ? <img className="hero-helix-poster" src="/images/hero-background/b-dna-poster.png" alt="" width="428" height="1024" /> : (
+                            <Suspense fallback={null}>
+                                <HeroExperience paused={!motion.running} resetKey={resetKey} onUnavailable={onUnavailable} darkBackdrop />
+                            </Suspense>
+                        )}
                     </div>
                 </figure>
             </div>
-            <div className="hero-scene-controls" aria-label="Hero animation controls">
-                <button type="button" className="hero-reset" aria-label={heroScene.reset} onClick={() => setResetKey(key => key + 1)}>
+            <HeroWave running={motion.running} controlsRef={controlsRef} />
+            <div ref={controlsRef} className="hero-scene-controls" aria-label="Hero animation controls">
+                {!usePoster && <button type="button" className="hero-reset" aria-label={heroScene.reset} onClick={() => setResetKey(key => key + 1)}>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <path d="M3 4v6h6M3.7 9a8.5 8.5 0 1 1 .3 7" />
                     </svg>
-                </button>
+                </button>}
                 <button
                     type="button"
                     onClick={motion.toggle}

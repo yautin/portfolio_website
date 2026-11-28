@@ -58,6 +58,7 @@ export default function HeroBackground({ motion }) {
         />
       )}
       {showVideo && <span ref={shadeRef} className="hero-video-shade" />}
+      <span className="hero-specimen-shade" />
     </div>
   )
 }
