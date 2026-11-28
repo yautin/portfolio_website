@@ -2,13 +2,24 @@ html,
 body {
   width: 100dvw;
   overflow-x: hidden;
-  background-color: var(--page-bg);
   color: var(--fg-strong);
   scroll-behavior: smooth;
   /* leave room for the fixed navbar so anchored section titles aren't hidden */
   scroll-padding-top: 6rem;
   font-family: "Mona Sans", sans-serif;
   transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* WebKit takes its under-page colour from the body if it is opaque. Keep
+   the body transparent and paint normal content on the app surface instead. */
+html {
+  background-color: var(--overscroll-bg, var(--page-bg));
+}
+
+#root {
+  min-height: 100dvh;
+  background-color: var(--page-bg);
+  transition: background-color 0.3s ease;
 }
 
 section {
