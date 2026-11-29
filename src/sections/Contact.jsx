@@ -5,6 +5,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import ContactGlobe from "../components/ContactGlobe";
+import HomeCursor from "../components/HomeCursor";
 
 import { contactEmail, contactLinks, web3formsKey } from "../constants";
 import { FLAGS } from "../config/flags";
@@ -256,7 +257,10 @@ const Contact = () => {
             <circle cy="15.5" r="1.4" fill="var(--etch-cyan)" />
           </svg>
         </div>
-        <p className="footer-copy">© {year} Marco Ng. <span>All rights reserved.</span></p>
+        <div className="footer-preferences">
+          <p className="footer-copy">© {year} Marco Ng. <span>All rights reserved.</span></p>
+          <HomeCursor />
+        </div>
         <Link
           className="footer-funbtn"
           to="/fun"

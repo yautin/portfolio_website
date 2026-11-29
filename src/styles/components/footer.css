@@ -33,9 +33,24 @@
       .footer-etch-wide { display: none; }
       .footer-etch-compact { display: inline; }
     }
+    .footer-preferences {
+      grid-area: 2 / 1;
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+    }
+    .footer-cursor { display: none; }
+    @media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+      .footer-cursor {
+        display: grid; place-items: center; width: 2.75rem; height: 2.75rem;
+        flex: none; border-radius: 50%; color: var(--color-blue-50);
+        &[aria-pressed='true'] svg { fill: color-mix(in srgb, currentColor 25%, transparent); }
+        &:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+        &:focus-visible { outline: 2px solid currentColor; }
+      }
+    }
     .footer-copy {
       @apply text-xs sm:text-sm text-blue-50;
-      grid-area: 2 / 1;
       line-height: 1.5;
       span { display: inline-block; }
     }
