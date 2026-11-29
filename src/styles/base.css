@@ -53,10 +53,12 @@ section {
   outline-offset: 2px;
 }
 
-/* brand text selection */
-::selection {
-  background: #4cc9f0;
-  color: #0b0d12;
+/* Leave system selection colours in control in forced-colours mode. */
+@media (forced-colors: none) {
+  ::selection {
+    background-color: var(--selection-bg);
+    color: var(--selection-ink);
+  }
 }
 
 /* slim, theme-aware scrollbar */
