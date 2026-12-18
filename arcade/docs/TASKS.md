@@ -41,8 +41,8 @@ One row per unit. Prioritize the first available milestone. Ready means scoped f
 | PERF-002 | M11 | P0 | Review | LL-006 | Tune illustrations and performance | Three candidate passes. 33.4 ms p95 portrait at 30 FPS, physical phones pending |
 | PLT-004 | M12 | P0 | Verified | ART-003 | Design double bill and routes | /fun with both direct links, captured previews and keyboard focus. QA/FOYER |
 | PLT-005 | M13 | P0 | Verified | PLT-004 | Preserve history and account boundaries | 10 focused automated tests, account fixtures on both browser projects. QA/CONTINUITY |
-| PLT-006 | M13 | P0 | In progress | PLT-005 | Retire old launchers | Retire old code after continuity checks |
-| QA-002 | M14 | P0 | Ready | PLT-006 | Run full regression | Browser projects, captures, audio and load tests |
+| PLT-006 | M13 | P0 | Verified | PLT-005 | Retire old launchers | Original game runtimes retired. Build and 22 route, isolation and account checks passed. |
+| QA-002 | M14 | P0 | In progress | PLT-006 | Run full regression | Performance, device, access and interaction checks on local builds |
 | QA-003 | M14 | P1 | Blocked | QA-002 | Observe external players and devices | Tester and device access pending |
 | REL-001 | M15 | P0 | Ready | QA-002 | Assemble local release | Build, manifest and rollback |
 | REL-002 | M15 | P1 | Blocked | REL-001 | Publish only on explicit instruction | No deployment approved |

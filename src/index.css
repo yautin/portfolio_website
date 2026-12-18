@@ -10,7 +10,7 @@
 /* base element styles, a11y (focus/selection), scrollbar */
 @import "./styles/base.css";
 /* @theme tokens + dark/light semantic tokens, ambient wash & grain, band
-   tints, light-contrast fixes, and the game's dark-island token re-pin */
+   tints and light-contrast fixes */
 @import "./styles/theme.css";
 @import "./styles/utilities.css";
 
@@ -27,9 +27,6 @@
 @import "./styles/components/distill.css";
 @import "./styles/components/contact.css";
 @import "./styles/components/footer.css";
-@import "./styles/components/fun.css";
-@import "./styles/components/game.css";
-@import "./styles/components/reward.css";
 @import "./styles/components/kinesin.css";
 @import "./styles/components/transition.css";
 @import "./styles/components/medical-portfolio.css";

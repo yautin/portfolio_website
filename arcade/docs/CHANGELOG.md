@@ -15,3 +15,5 @@ Checked out a new local branch at 7f00ae5. Created the sibling production worksp
 - M10–11 · Twelve stages across three illustrated regions, timed challenges, twelve voices and three guardians. Title, prologue, epilogue and chapter review. See QA/LANTERN.
 
 - M12 · /fun double bill, direct title links, play and trailer controls, native captions and keyboard return. See QA/FOYER.
+
+- M13 · Namespaced guest and cloud progress, confirmed reset, legacy history, and on-demand wallet. Removed the previous launchers, old game code, shared sprites and their theme rules. Backend rules and private files unchanged.

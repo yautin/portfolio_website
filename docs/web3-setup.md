@@ -1,9 +1,6 @@
 # Web3 token-reward setup
 
-An opt-in easter egg: when a **signed-in** player beats a level in Microwell or
-Immune Defense, they can connect MetaMask and receive a `$CULT` ERC-20 reward on
-**Base Sepolia**. It's off by default — the UI (and the wagmi/viem chunk) only
-appear once you configure the env vars below.
+The wallet is available under **For Fun → Account → History → Rewards wallet** when configured. Signed-in players can claim outstanding `$CULT` demo rewards from their earlier Immune Defense and Microwell saves on Base Sepolia. The current titles, After Midnight and The Last Lantern, have no reward schedule. The wallet chunk loads only when the player chooses to open it. See the [compatibility and test notes](../arcade/docs/QA/CONTINUITY.md).
 
 ## How it's secured (read this)
 The games run entirely in the browser, so a win **cannot be cryptographically
@@ -67,8 +64,7 @@ Add to `.env.local` (and Vercel → Settings → Environment Variables):
 VITE_REWARD_TOKEN_ADDRESS=0x...   # from step 1
 # VITE_REWARD_FUNCTIONS_URL=      # optional; defaults to ${VITE_SUPABASE_URL}/functions/v1
 ```
-Rebuild/redeploy (Vite inlines env at build time). The reward toast now appears
-after a win for signed-in players.
+Vite reads these variables at build time. Rebuild locally and check the History panel.
 
 ## Local dev / testing
 ```bash
@@ -79,13 +75,10 @@ npm run dev                         # frontend
 The edge functions are outside ESLint's scope (they're Deno, with `npm:` imports),
 so `lint:functions` is what actually checks the most security-sensitive code here.
 Needs [Deno](https://docs.deno.com/runtime/getting_started/installation/) installed.
-Curl the endpoints with a real user JWT (grab one from the browser devtools
-`supabase.auth.getSession()` while signed in) to exercise the happy path,
-`already_claimed`, `invalid_nonce`, `bad_signature`, and `rate_limited`.
+The local browser fixture in `tests/e2e/arcade-account.spec.js` exercises the history and wallet entry without live credentials, signatures or transactions.
 
 ## Files
 - `contracts/` — Foundry project (RewardToken + deploy + tests).
 - `supabase/reward-schema.sql`, `supabase/functions/{reward-nonce,claim-rewards,_shared}` — backend (batch: 1 CULT/level, claimed from saved progress).
 - `src/web3/**` — strict-TS frontend (wagmi/viem), lazy-loaded.
-- `src/fun/rewards.js`, `src/fun/FunPage.jsx` — hub wiring; games dispatch a
-  `game:levelcomplete` window event on a win.
+- `src/fun/legacy.js`, `src/fun/Archive.jsx` — original record projection and history panel.
