@@ -7,7 +7,7 @@ One row per unit. Prioritize the first available milestone. Ready means scoped f
 | SET-001 | M00 | P0 | Complete | - | Verify baseline and create local branch | Git tree 7f00ae5 and preserved stashes |
 | SET-002 | M00 | P0 | Review | SET-001 | Isolate production storage | Sibling studio exists, secondary storage pending |
 | SET-003 | M00 | P0 | Complete | SET-001 | Install Game Studio | openai-curated b81fd9eb |
-| SET-004 | M00 | P0 | Review | SET-001 | Upgrade Blender add-on and test background export | MCP package 2.6.7 installed, restart outstanding |
+| SET-004 | M00 | P0 | Verified | SET-001 | Upgrade Blender add-on and test background export | Blender 5.2 background export, validator and Chrome passed. Live MCP restart pending |
 | SET-005 | M00 | P1 | Blocked | - | Resolve Sage compatibility without reducing protections | See QA/BUGS |
 | SET-006 | M00 | P0 | Verified | SET-002 | Configure graphics and audio tools | glTF Transform 4.5.1, toktx 4.4.2, FFmpeg |
 | SET-007 | M03 | P0 | In progress | SET-001 | Compile strict isolated code | Strict TypeScript packages configured |
@@ -17,16 +17,16 @@ One row per unit. Prioritize the first available milestone. Ready means scoped f
 | ART-001 | M02 | P0 | Review | SET-008 | Establish quality references | PROJECT-VISION and review notes |
 | ART-002 | M02 | P0 | Review | ART-001 | Compare three racing treatments | Studies/after-midnight.webp |
 | ART-003 | M02 | P0 | Review | ART-001 | Compare three illustrated treatments | Studies/last-lantern.webp |
-| AUD-001 | M02 | P0 | Ready | ART-001 | Compose title identities | Separate keys, tempos and timbres |
+| AUD-001 | M02 | P0 | In progress | ART-001 | Compose title identities | Separate original motifs on a shared clock |
 | PLT-001 | M03 | P0 | In progress | SET-007 | Define runtime and clock | Fixed tick and standalone entry |
 | PLT-002 | M03 | P0 | In progress | PLT-001 | Map controls and assists | Multi-source semantic controls in packages/input |
-| PLT-003 | M03 | P0 | Ready | PLT-001 | Design HTML interaction and audio mix | Muting, abort, resume and settings |
+| PLT-003 | M03 | P0 | In progress | PLT-001 | Design HTML interaction and audio mix | Web Audio graph with three submixes |
 | QA-001 | M03 | P0 | Ready | SET-009 | Establish transfer and perf baselines | QA/PLAYTESTS |
 | AM-001 | M04 | P0 | Verified | ART-002 | Author vehicle dynamics | Four physics and timing tests passed including opposite lock and a rail impact |
 | AM-002 | M04 | P0 | Review | AM-001 | Play one route and tune | Signal found pilot drove 4835m in 85.5s with 8 catches. All 3 unattended cars missed every signal |
-| AM-003 | M05 | P0 | In progress | ART-002 | Model hero coupe in Blender | Blender 5.2 bodywork and tyre pivots |
-| AM-004 | M05 | P0 | Ready | AM-002 | Art direct road lighting and sky | Night scene, bridges, tunnel and landmarks |
-| AUD-002 | M05 | P0 | Ready | AUD-001 | Layer music and engine | Quantization, RPM, tunnel and crash checks |
+| AM-003 | M05 | P0 | Verified | ART-002 | Model hero coupe in Blender | GLB imported on M3 Pro, six rigid groups batched to five calls including steering pivots |
+| AM-004 | M05 | P0 | Review | AM-002 | Art direct road lighting and sky | Harbour pass C reviewed on desktop and 390px. Captures road-a, road-b, road-c |
+| AUD-002 | M05 | P0 | In progress | AUD-001 | Layer music and engine | Adaptive sector arrangements and engine response |
 | AM-005 | M05 | P0 | Ready | AM-004 | Review first fully scored route | Record three revisions and request feedback |
 | AM-006 | M06 | P0 | Ready | AM-005 | Build all routes and chassis | Every sector hand-authored and finishable |
 | AM-007 | M06 | P0 | Ready | AM-005 | Medal, replay, ghost and customization | Save best results and play back |

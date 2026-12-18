@@ -1,5 +1,19 @@
 [
   {
+    "name": "after-midnight/arc.glb",
+    "bytes": 743924,
+    "sha256": "add6773fc854b8323044eed9eb033f89e0b9b006790ae78c5388368cea5716d9",
+    "origin": "Original Blender model, see tools",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "after-midnight/bay.webp",
+    "bytes": 424372,
+    "sha256": "5a8f15535ba9f47b685bcfc527d51b09cb9c936a24610d9e20c81b934df3997a",
+    "origin": "Imagegen, see Studies/prompts.md",
+    "rights": "Portfolio game release"
+  },
+  {
     "name": "after-midnight/cover.webp",
     "bytes": 405716,
     "sha256": "cafeb7e95df88d7d8f348857d7e49e0c6ccfb253492d21c67faefb63e93158d0",
