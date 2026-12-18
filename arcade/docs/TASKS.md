@@ -10,7 +10,7 @@ One row per unit. Prioritize the first available milestone. Ready means scoped f
 | SET-004 | M00 | P0 | Review | SET-001 | Upgrade Blender add-on and test background export | MCP package 2.6.7 installed, restart outstanding |
 | SET-005 | M00 | P1 | Blocked | - | Resolve Sage compatibility without reducing protections | See QA/BUGS |
 | SET-006 | M00 | P0 | Verified | SET-002 | Configure graphics and audio tools | glTF Transform 4.5.1, toktx 4.4.2, FFmpeg |
-| SET-007 | M03 | P0 | Ready | SET-001 | Compile strict isolated code | Typecheck both host and games |
+| SET-007 | M03 | P0 | In progress | SET-001 | Compile strict isolated code | Strict TypeScript packages configured |
 | SET-008 | M01 | P0 | Verified | SET-001 | Publish handbook | START-HERE and linked registers |
 | SET-009 | M03 | P0 | Ready | SET-007 | Build diagnostics and capture | Replay a seed and capture an input trace |
 | SET-010 | M01 | P0 | Complete | SET-003 | Create five review skills | Skill Creator validation passed on five |
@@ -18,13 +18,13 @@ One row per unit. Prioritize the first available milestone. Ready means scoped f
 | ART-002 | M02 | P0 | Review | ART-001 | Compare three racing treatments | Studies/after-midnight.webp |
 | ART-003 | M02 | P0 | Review | ART-001 | Compare three illustrated treatments | Studies/last-lantern.webp |
 | AUD-001 | M02 | P0 | Ready | ART-001 | Compose title identities | Separate keys, tempos and timbres |
-| PLT-001 | M03 | P0 | Ready | SET-007 | Define runtime and clock | Idle, tick, resize and dispose without leaks |
-| PLT-002 | M03 | P0 | Ready | PLT-001 | Map controls and assists | Keyboard, touch, remap and gamepad |
+| PLT-001 | M03 | P0 | In progress | SET-007 | Define runtime and clock | Fixed tick and standalone entry |
+| PLT-002 | M03 | P0 | In progress | PLT-001 | Map controls and assists | Multi-source semantic controls in packages/input |
 | PLT-003 | M03 | P0 | Ready | PLT-001 | Design HTML interaction and audio mix | Muting, abort, resume and settings |
 | QA-001 | M03 | P0 | Ready | SET-009 | Establish transfer and perf baselines | QA/PLAYTESTS |
-| AM-001 | M04 | P0 | Ready | ART-002 | Author vehicle dynamics | See VEHICLES |
-| AM-002 | M04 | P0 | Ready | AM-001 | Play one route and tune | Repeatable lap, scrape, recover, restart |
-| AM-003 | M05 | P0 | Ready | ART-002 | Model hero coupe in Blender | Validate GLB, lights, pivots and paint |
+| AM-001 | M04 | P0 | Verified | ART-002 | Author vehicle dynamics | Four physics and timing tests passed including opposite lock and a rail impact |
+| AM-002 | M04 | P0 | Review | AM-001 | Play one route and tune | Signal found pilot drove 4835m in 85.5s with 8 catches. All 3 unattended cars missed every signal |
+| AM-003 | M05 | P0 | In progress | ART-002 | Model hero coupe in Blender | Blender 5.2 bodywork and tyre pivots |
 | AM-004 | M05 | P0 | Ready | AM-002 | Art direct road lighting and sky | Night scene, bridges, tunnel and landmarks |
 | AUD-002 | M05 | P0 | Ready | AUD-001 | Layer music and engine | Quantization, RPM, tunnel and crash checks |
 | AM-005 | M05 | P0 | Ready | AM-004 | Review first fully scored route | Record three revisions and request feedback |
