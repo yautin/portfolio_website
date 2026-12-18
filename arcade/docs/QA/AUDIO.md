@@ -5,3 +5,18 @@ Render within the isolated studio using ?monitor. The monitor uses exactly the g
 ## Midnight Broadcast
 
 First pass in Chrome at 44.1 kHz. A 92 s master peaked at 0.734. Throttle masked the lower lead. Reduced the sustained engine and wind layers, softened the click, lengthened the lead sustain, added a stereo reverb return for the synths and a filtered tape tail. The revised master peaked at 0.726, with stereo RMS 0.149 and mono 0.147. The isolated 67 s music loop peaked at 0.719 and the FX and environment pass at 0.521. Listened to excerpts including launch, shift, slide, gate entry, tunnel and finish. The longer lead is more audible in the final phrase. Physical device listening remains pending.
+
+## The fifth bell
+
+The Rain District score is a 32-bar cycle in 6/8. Brass partials, sympathetic plucked voices, winds, bowed harmony, filtered rain and drums respond to movement and encounter state. The emitted light carries the opening notes away. Catching it resolves the end of the falling phrase.
+
+Used ?monitor&ll, OfflineAudioContext at 44.1 kHz stereo, the first level pilot and the default faders. In the first pass, impact and landing shared a transient. Gave a landed step a lower wooden resonance and two much softer layers of noise. A faint is an in-stage event, preserving the underlying music across recovery. Auditioned excerpts around 0, 15, 20 and 48 s. Stereo masters and event logs are in Last-Lantern/Audio-Masters.
+
+| Render | Duration | Sample peak | Stereo RMS | Mono RMS |
+|---|---:|---:|---:|---:|
+| Mix | 61 s | .707 | .134 | .131 |
+| Music | 61 s | .593 | .124 | .121 |
+| Effects and ambience | 61 s | .569 | .056 | .055 |
+| Muted | 8 s | 0 | 0 | 0 |
+
+Audio balance on phones, headphones and external speakers needs a listening session on those devices.

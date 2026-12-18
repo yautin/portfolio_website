@@ -19,6 +19,7 @@ export class Input {
   private taps=new Set<Action>()
   private startWasDown=false
   private connected=false
+  padActive=false
   private root=new AbortController()
   active=false
   constructor(private game:GameMeta, public prefs:Preferences, private pause:()=>void) {
@@ -29,6 +30,7 @@ export class Input {
         if(!e.repeat)this.pause()
         return
       }
+      this.padActive=false
       const a=this.resolve(e.code)
       if(a) {
         e.preventDefault()
@@ -43,6 +45,7 @@ export class Input {
     window.addEventListener('gamepaddisconnected',()=>{
       if(this.active && this.connected)this.pause()
       this.connected=false
+      this.padActive=false
     },opts)
   }
   private resolve(code:string) {
@@ -53,6 +56,7 @@ export class Input {
   }
   press(id:number,a:Action){
     if(!this.active)return
+    this.padActive=false
     this.fingers.set(id,a)
     this.taps.add(a)
   }
@@ -74,6 +78,7 @@ export class Input {
       if(pressed && !this.startWasDown)this.pause()
       this.startWasDown=pressed
       const x=axis(pad.axes[0]||0,this.prefs.deadzone)
+      if(Math.abs(x)>.1||pad.buttons.some(b=>b.pressed))this.padActive=true
       for(const a of Object.keys(values) as Action[])values[a]=Math.max(values[a],pad.buttons[padIndex[a]]?.value||0)
       values.left=Math.max(values.left,-x)
       values.right=Math.max(values.right,x)

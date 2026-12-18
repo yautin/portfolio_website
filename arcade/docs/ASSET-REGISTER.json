@@ -105,6 +105,13 @@
     "rights": "Portfolio game release"
   },
   {
+    "name": "last-lantern/eaves.webp",
+    "bytes": 303128,
+    "sha256": "12fdc7218140844adc6b96fa618b6b0dd76c9778bc705dabb38d39861dde0534",
+    "origin": "Imagegen, see Studies/prompts.md",
+    "rights": "Portfolio game release"
+  },
+  {
     "name": "last-lantern/rain.webp",
     "bytes": 317264,
     "sha256": "36b9a7e085557ed19e8785630bab3216111aaba49c17c7162f31108fa9e776d2",
@@ -115,6 +122,13 @@
     "name": "last-lantern/sanctuary.webp",
     "bytes": 307566,
     "sha256": "1617da68ce4caec781d6305f501db7f4baeb57408531418f8f84ca28b7cd1c52",
+    "origin": "Imagegen, see Studies/prompts.md",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "last-lantern/spire.webp",
+    "bytes": 258840,
+    "sha256": "e86b5019e054a99eb5fb2d95ee076a7090c287a60a6746d1951bd105c1faa165",
     "origin": "Imagegen, see Studies/prompts.md",
     "rights": "Portfolio game release"
   },

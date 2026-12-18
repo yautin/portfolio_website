@@ -5,6 +5,7 @@ import {createRoot} from 'react-dom/client'
 import {Player} from '../../packages/ui/Player'
 import {readSettings,storeSettings} from '../../packages/platform/settings'
 import {unlockAudio} from '../../packages/platform/engine'
+import {lantern} from '../../packages/last-lantern/meta'
 import {midnight} from '../../packages/after-midnight/meta'
 import {testDrive} from '../../tests/drive'
 import type {Launch} from '../../packages/platform/types'
@@ -13,7 +14,7 @@ const q=new URLSearchParams(location.search)
 export function Studio(){
   const [prefs,configure]=useState(readSettings)
   const [active,setGame]=useState<{launch:Launch;ctx:AudioContext|null;key:number}>()
-  const game=midnight
+  const game=q.has('ll')?lantern:midnight
   const [book,setBook]=useState(()=>readBook(game.id,'studio'))
   if(q.has('menu'))return <main className="arcade"><Game game={game} profile="studio" prefs={prefs}
     setPrefs={p=>{configure(p);storeSettings(p)}} book={book} save={(level,r)=>{
@@ -23,13 +24,13 @@ export function Studio(){
     }} back={()=>{location.search='?play'}}/></main>
   function start(){
     const launch=testDrive(Number(q.get('level')),Number(q.get('car')))
-    launch.paint=Number(q.get('paint'));launch.ghost=true
+    launch.id=game.id;launch.paint=Number(q.get('paint'));launch.ghost=true
     setGame({launch,ctx:unlockAudio(),key:performance.now()})
   }
   return <main className="arcade">
     {!active?<div style={{padding:'10vw'}}>
       <h1>{game.title}</h1><p>{game.levels[Number(q.get('level'))].goal}</p>
-      <p>Arrows or WASD to drive · Space to drift · Shift to boost · P to pause</p>
+      <p>{q.has('ll')?'A / D to move · Space to jump · K to place or recall · Shift to dash · J to strike or parry':'Arrows or WASD to drive · Space to drift · Shift to boost'} · P to pause</p>
       <button className="ar-primary" onClick={start}>Start</button>
     </div>:<Player key={active.key} launch={active.launch} game={game} audio={active.ctx} prefs={prefs}
       setPrefs={p=>{configure(p);storeSettings(p)}} exit={()=>setGame(undefined)} retry={start} save={()=>{}}/>}

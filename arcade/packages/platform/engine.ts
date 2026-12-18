@@ -165,7 +165,7 @@ export class Engine {
       const status=session.status()
       session.render(status==='playing'?alpha:1)
       if(this.lastHud<0||ms-this.lastHud>=32||status!=='playing'){
-        this.notify.hud(session.hud())
+        this.notify.hud({...session.hud(),pad:this.controls.padActive})
         this.lastHud=ms
       }
       if(status!=='playing'){

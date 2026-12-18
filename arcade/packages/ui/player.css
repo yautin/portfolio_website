@@ -142,3 +142,92 @@
   .ar-stack{grid-column:2;grid-row:1/6;margin:auto 0;align-self:center}
   .ar-stack button{min-height:41px;font-size:14px}
 }
+
+/* Ink and bronze. Separate the flame, the current instruction and the score
+   from the vertical band occupied by dash arcs and airborne enemies. */
+.ar-light{
+  --gold:#ffda88;--paper:#fff8e3;
+  --lacquer:#07171dda;--stroke:#fce2b545
+}
+.ar-light .ar-hud{background:linear-gradient(180deg,#00121ba8,transparent 21vh),linear-gradient(0deg,#0209159e,transparent 23vh)}
+.ar-light .ar-transport{background:var(--lacquer);border-color:var(--stroke);border-radius:4px}
+.ll-vitals,.ll-line,.ll-collect,.ll-vow,.ll-prompt{position:absolute;color:var(--paper)}
+.ll-vitals{
+  top:var(--sy);left:var(--sx);padding:8px 13px;min-width:151px;
+  background:linear-gradient(100deg,#071a20df,#0c1528b0);border-radius:3px;
+  border:1px solid var(--stroke)
+}
+.ll-hearts,.ll-status,.ll-collect{display:flex;align-items:center}
+.ll-hearts{gap:5px}
+.ll-hearts i{display:flex;width:clamp(16px,1.43vw,23px)}
+.ll-hearts svg{width:100%;height:auto;fill:#111119;stroke:#ffe5aa8f;stroke-width:1.43}
+.ll-hearts .lit svg{fill:#ff963c;stroke:#ffe494;filter:drop-shadow(0 0 6px #f96c2670)}
+.ll-hearts i.lit path:last-child{fill:#fffbc0;stroke:none}
+.ll-status{
+  font-weight:600;margin-top:4px;gap:5px;font-size:clamp(12px,.98vw,16px);
+  color:var(--paper)
+}
+.ll-status svg,.ll-collect b{color:var(--gold)}
+.ll-status span{margin-left:auto;padding-left:10px;color:#b4b3af}
+.ll-status .is-lit{color:#9beadc}
+.ll-line{left:0;right:0;top:0;height:3px}
+.ll-line i,.ll-vow b{display:block;height:100%;background:var(--gold)}
+.ll-line i{background:linear-gradient(90deg,#ce722a,#ffda88)}
+.ll-collect{bottom:var(--bt);left:var(--sx);gap:11px;font-size:16px}
+.ll-collect b{font:600 clamp(27px,2.61vw,46px)/.97 Nocturne,serif}
+.ll-collect span:last-child{display:flex;color:#a0b5bd;padding-left:11px;border-left:1px solid var(--stroke)}
+.ll-collect span:last-child.is-lit{color:#adffec;filter:drop-shadow(0 0 7px #57d7d8)}
+.ll-vow,.ll-prompt{left:50%;transform:translateX(-50%);text-align:center}
+.ll-vow{top:var(--sy);width:clamp(192px,30vw,562px)}
+.ll-vow span{display:inline-block;background:var(--lacquer);font-size:clamp(14px,1.12vw,19px);font-weight:600;padding:8px 14px;letter-spacing:.035em}
+.ll-vow>div{height:7px;background:var(--lacquer)}
+.ll-vow b{background:#fe9676;box-shadow:0 0 1px 1px #451727}
+.ll-prompt{bottom:var(--bt);max-width:min(72vw,630px);width:max-content}
+.ll-note,.ll-caption{
+  display:block;font-size:clamp(14px,1.15vw,19px);line-height:1.32;font-weight:600;padding:11px 25px;color:var(--paper);
+  background:linear-gradient(90deg,#03121bbd,#06181ff5,#03121bcc);border:1px solid var(--stroke);
+  clip-path:polygon(0 50%,11px 0,calc(100% - 11px) 0,100% 50%,calc(100% - 11px) 100%,11px 100%)
+}
+.ll-note{color:var(--gold);font:600 clamp(23px,2.05vw,36px)/1.14 Nocturne,serif}
+.ar-light .ar-controls .ar-pad{background:var(--lacquer);border-color:#e2d4b7be}
+.ar-light .ar-controls .pad-d{color:var(--gold);border-color:var(--gold)}
+.ar-light .ar-controls .pad-a{color:#11242c;background:var(--gold)}
+.ar-light .ar-controls .ar-pad[data-down=yes]{color:var(--lacquer);background:var(--paper)}
+.ar-light.has-touch .ll-collect{bottom:calc(var(--bt) + clamp(71px,10vw,107px))}
+.ar-light.has-touch .ll-prompt{max-width:calc(100vw - 2 * var(--sx) - max(287px,37vw))}
+@media(max-width:770px){
+  .ll-vitals{min-width:138px;padding:6px 9px}
+  .ll-hearts{gap:4px}
+  .ll-status{font-size:11px}
+  .ll-vow{top:calc(var(--sy) + 81px)}
+  .ll-collect{font-size:14px}
+  .ll-collect b{font-size:26px}
+  .ll-caption{font-size:13px;padding:8px 14px}
+  .ll-note{font-size:22px}
+  .ll-prompt{max-width:57vw}
+}
+@media(max-width:540px) and (min-height:480px){
+  .ar-light.has-touch .ll-collect{bottom:calc(var(--bt) + clamp(67px,19.42vw,99px))}
+  .ar-light .ll-prompt{bottom:calc(var(--bt) + 56px)}
+  .ar-light.has-touch .ll-prompt{top:calc(var(--sy) + 85px);bottom:auto;max-width:min(90vw,360px)}
+  .ar-light.has-touch .ll-vow{top:calc(var(--sy) + 78px)}
+  .ar-light.has-touch .ll-vow+.ll-prompt{top:calc(var(--sy) + 133px)}
+  .ar-light .ar-controls{--key:clamp(48px,15.25vw,64px)}
+}
+@media(max-height:510px){
+  .ll-vitals{padding:5px 8px;min-width:125px}
+  .ll-hearts i{width:13px}
+  .ll-collect b{font-size:21px}
+  .ll-vow{top:var(--sy)}
+  .ll-vow span{font-size:12px;padding:6px 8px}
+  .ll-note,.ll-caption{padding:6px 14px}
+  .ll-note{font-size:21px}
+  .ll-caption{font-size:12px}
+  .ar-light.has-touch .ll-collect{bottom:calc(var(--bt) + 65px)}
+  .ar-light.has-touch .ll-prompt{max-width:calc(100vw - 286px)}
+}
+@media(max-width:540px) and (max-height:479px){
+  .ll-vow{top:67px}
+  .ar-light.has-touch .ll-prompt{max-width:90vw;top:70px;bottom:auto}
+  .ar-light.has-touch .ll-vow+.ll-prompt{top:104px}
+}

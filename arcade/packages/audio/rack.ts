@@ -173,6 +173,7 @@ export class Rack {
     const output=params.pan?this.pan(amp,params.pan,this.buses[bus]):amp
     if(!params.pan)amp.connect(this.buses[bus])
     if(params.send&&bus==='music')this.send(output,this.echo,params.send)
+    else if(params.send&&bus==='fx')this.send(output,this.room,params.send)
     return amp
   }
   tone(f:number,t:number,d:number,level:number,p:Voice={}){

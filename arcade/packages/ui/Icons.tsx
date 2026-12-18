@@ -22,6 +22,8 @@ const paths={
   up:'M5 12l7-7 7 7M12 5v15',
   skip:'M4 5v14l10-7ZM19 5v14',
   lantern:'M7 6h10l2 3v7l-3 2H8l-3-2V9ZM8 3h8M9 21h6m-6-9h6m-3-3v6',
+  crane:'M2 8l6 2 2-7 4 8 5-5 3 2-3 .5-6 11-3-4-5-2ZM8 10l2 5m4-4-1 8',
+  flame:'M12 2c4 4 7 8 7 12a7 7 0 0 1-14 0c0-4 3-8 7-12ZM12 12c1 2 2 2 2 4a2 2 0 0 1-4 0c0-2 1-2 2-4Z',
   pad:'M6 7h12c2 0 3 7 3 10s-4 0-6-2H9c-2 2-6 5-6 2S4 7 6 7ZM6 11h4m-2-2v4m7-1h.2m2-2h.2'
 }
 export type SymbolName=keyof typeof paths

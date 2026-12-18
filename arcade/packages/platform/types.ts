@@ -11,13 +11,13 @@ export type Launch = { id:GameID; level:number; vehicle:number; paint:number; tr
 export type Result = { time:number; score:number; medal:number; memory?:boolean; trialTime?:number }
 export type LevelInfo = {name:string; area:string; goal:string}
 export type RecordBook = {version:1; stamp:number; reset?:number; results: Record<number,Result>}
-export type DriverCue = 'count'|'go'|'boost'|'link'|'scrape'|'near'|'pass'|'gate'|'stumble'|'win'|'lose'|'jump'|'dash'|'strike'|'parry'|'hurt'|'cast'|'return'|'light'|'memory'|'step'|'warn'|'bell'|'shatter'|'hit'|'land'|'menu'
+export type DriverCue = 'count'|'go'|'boost'|'link'|'scrape'|'near'|'pass'|'gate'|'stumble'|'win'|'lose'|'jump'|'dash'|'strike'|'parry'|'hurt'|'cast'|'return'|'light'|'memory'|'step'|'warn'|'bell'|'shatter'|'hit'|'land'|'menu'|'faint'
 export type Cue = (event:DriverCue,pan?:number)=>void
 export type SoundFrame = {area:number; energy:number; model?:number; finale?:boolean; rpm?:number; gas?:number; skid?:number; tunnel?:boolean; speed?:number; pan?:number; danger?:number}
 export type ScoreDisplay = {
-  time:number; score:number; progress:number; message:string; caption?:string
+  time:number; score:number; progress:number; message:string; caption?:string; pad?:boolean
   speed?:number; rpm?:number; boost?:number; combo?:number; sliding?:boolean; limit?:number; split?:number; signals?:number; signal?:[number,number]; gear?:number; turn?:number; charge?:boolean; chain?:number
-  hearts?:number; fuel?:number; light?:string; found?:boolean; boss?:number; seals?:number
+  hearts?:number; health?:number; vow?:number; fuel?:number; light?:string; found?:boolean; boss?:number; seals?:number
 }
 export type View = {width:number; height:number; ratio:number; low:boolean; reduce:boolean}
 export interface Session {

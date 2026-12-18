@@ -17,7 +17,7 @@ One row per unit. Prioritize the first available milestone. Ready means scoped f
 | ART-001 | M02 | P0 | Review | SET-008 | Establish quality references | PROJECT-VISION and review notes |
 | ART-002 | M02 | P0 | Verified | ART-001 | Compare three racing treatments | Central animated city applied to the Harbour build |
 | ART-003 | M02 | P0 | Verified | ART-001 | Compare three illustrated treatments | Layered cut paper palette selected with a luminous flame |
-| AUD-001 | M02 | P0 | In progress | ART-001 | Compose title identities | Separate original motifs on a shared clock |
+| AUD-001 | M02 | P0 | Verified | ART-001 | Compose title identities | The Fifth Bell in 6/8 and four-beat Midnight Broadcast. QA/AUDIO.md |
 | PLT-001 | M03 | P0 | Verified | SET-007 | Define runtime and clock | Clock tests at 30/60/120 Hz. First route keyboard pause, resume and resize in Chrome |
 | PLT-002 | M03 | P0 | Review | PLT-001 | Map controls and assists | Semantic keyboard, touch, controller and key-swap tests. Hardware pending |
 | PLT-003 | M03 | P0 | Review | PLT-001 | Design HTML interaction and audio mix | Chrome launch, pause and settings. Verify locked audio on phones |
@@ -31,12 +31,12 @@ One row per unit. Prioritize the first available milestone. Ready means scoped f
 | AM-006 | M06 | P0 | Verified | AM-005 | Build all routes and chassis | Three Blender chassis and ten events, wins across all thirty combinations. See QA/DRIVING |
 | AM-007 | M06 | P0 | Verified | AM-005 | Medal, replay, ghost and customization | Medals, paint, car selection, replay input tests and IndexedDB ghosts on two reference runs |
 | PERF-001 | M07 | P0 | Review | AM-006 | Tune graphics and release candidate | Three candidate passes. Chrome p95 16.7 ms desktop, 33.4 ms capped portrait. Real phones pending |
-| LL-001 | M08 | P0 | In progress | ART-003 | Prototype movement | Fixed step traversal and playable route |
-| LL-002 | M08 | P0 | In progress | LL-001 | Design flame combat | Returning light and binding interactions |
-| LL-003 | M09 | P0 | Ready | LL-002 | Animate keeper and environment | Legibility and landing review |
-| AUD-003 | M09 | P0 | Ready | AUD-001 | Compose lantern cues | Positional motif, danger and restoration |
-| LL-004 | M09 | P0 | Ready | LL-003 | Review first playable rooftop | Capture and iterate three times |
-| LL-005 | M10 | P0 | Ready | LL-004 | Author remaining encounters | All three chapters, four foes, two elites and boss |
+| LL-001 | M08 | P0 | Verified | ART-003 | Prototype movement | Surface, jump buffer, coyote and full stage at 30, 60 and 120 Hz. QA/LANTERN.md |
+| LL-002 | M08 | P0 | Verified | LL-001 | Design flame combat | Recall in both directions, sweep, second air step, blade parry, arrow reflection and checkpoint tests |
+| LL-003 | M09 | P0 | Verified | LL-002 | Animate keeper and environment | Articulated keeper, silk chains, woodcuts, lighting and controller path. QA/LANTERN.md |
+| AUD-003 | M09 | P0 | Review | AUD-001 | Compose lantern cues | 61 s paired mix, isolated music and effects, silent mute check. QA/AUDIO.md |
+| LL-004 | M09 | P0 | Review | LL-003 | Review first playable rooftop | Three visual passes and keyboard smoke test on local export at port 4199. Feedback offered |
+| LL-005 | M10 | P0 | In progress | LL-004 | Author remaining encounters | Rain District and early controls validated. Expanding to 12 stages. |
 | LL-006 | M10 | P0 | Ready | LL-005 | Integrate memories, trials, ending | Save, retry, win and return |
 | PERF-002 | M11 | P0 | Ready | LL-006 | Tune illustrations and performance | Frame budget and release candidate review |
 | PLT-004 | M12 | P0 | Ready | ART-003 | Design double bill and routes | Deep links, keyboard, imagery and previews |

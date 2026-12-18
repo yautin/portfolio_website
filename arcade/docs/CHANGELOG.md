@@ -9,3 +9,5 @@ Checked out a new local branch at 7f00ae5. Created the sibling production worksp
 - M03–05 · Shared lifecycle, input and sound, Harbour drive, Blender car and scored slice. Review build under the sibling Exports/racing directory.
 - M06–07 · Garage and paint, Kite and Tempest, Central, Summit and final transmission, ghost and replay, authored event targets, three review passes and browser probes.
 - M08 · Created three independent illustrated backdrops for the side-view campaign.
+
+- M08–09 · The first ember. Phaser woodcuts, silk animation, returning light, combat, original music and interactive demonstration. See QA/LANTERN and QA/AUDIO.

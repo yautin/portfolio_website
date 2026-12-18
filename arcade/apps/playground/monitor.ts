@@ -1,3 +1,6 @@
+import {Journey} from '../../packages/last-lantern/journey'
+import {carillon} from '../../packages/last-lantern/carillon'
+import {Walker,visit} from '../../tests/walker'
 import {Rack} from '../../packages/audio/rack'
 import {broadcast} from '../../packages/after-midnight/broadcast'
 import {Race} from '../../packages/after-midnight/physics'
@@ -8,21 +11,25 @@ type Scope=Window & {sample?:(chunk:string)=>Promise<void>}
 export async function monitor(seconds:number,mode:'mix'|'music'|'fx'|'mute',level=0){
   const rate=44100
   const ctx=new OfflineAudioContext(2,Math.round(seconds*rate),rate)
-  const deck=new Rack(ctx,broadcast)
+  const ll=new URLSearchParams(location.search).has('ll')
+  const deck=new Rack(ctx,ll?carillon:broadcast)
   deck.settings({master:.86,music:mode==='fx'?0:.89,fx:mode==='music'?0:.84,ambience:mode==='music'?0:.76,mute:mode==='mute',soft:false},0)
   let t=0
   const cues:[number,DriverCue][]=[]
-  const r=new Race(testDrive(level),(event,pan)=>{
+  const play=(event:DriverCue,pan=0)=>{
     cues.push([t,event])
     deck.cue(event,pan,t)
-  })
+  }
+  const bot=new Walker()
+  const r=ll?new Journey(visit(level),play):new Race(testDrive(level),play)
   // Release expired voices during long bounces. Keep two seconds ahead.
   let next=0
   const fill=(end:number)=>{
   for(;next<end*60;next++){
     const i=next
     t=i/60
-    r.step(drive(r),defaults)
+    if(r instanceof Journey)r.step(bot.choose(r),defaults)
+    else r.step(drive(r),defaults)
     if(i%3===0)deck.update(r.sound(),t)
   }
   }

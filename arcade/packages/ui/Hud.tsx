@@ -1,3 +1,4 @@
+import type {Lesson} from '../last-lantern/plan'
 import type {GameMeta,Launch,ScoreDisplay,Preferences} from '../platform/types'
 import {code,time,clamp} from '../platform/math'
 import {Icon} from './Icons'
@@ -16,7 +17,7 @@ function Dash({game,data:d,launch,prefs}:Panel){
   const signals=d.signals||0
   const last=d.signal
   const close=last&&last[0]<=160&&last[0]>0
-  const shift=(a:'a'|'b'|'up')=>prefs.touch?game.controls[a]![2]:keyName(binding(game,prefs,a))
+  const shift=(a:'a'|'b'|'up')=>d.pad?{a:'A',b:'X',up:'RT'}[a]:prefs.touch?game.controls[a]![2]:keyName(binding(game,prefs,a))
   const tutorial=launch.level===0&&d.time>0&&d.time<25
   const hint=!prefs.throttle&&d.speed===0?'Hold '+shift('up')+' to accelerate':
     d.time<9?'Drive through the gold signals':d.time<16?'Hold '+shift('a')+' as you turn to drift':'Hold '+shift('b')+' on a straight to boost'
@@ -55,16 +56,52 @@ function Dash({game,data:d,launch,prefs}:Panel){
     {tutorial&&<div className="am-hint">{hint}</div>}
   </>
 }
-function Light({data:d}:Panel){
+function Light({data:d,game,prefs,launch}:Panel){
+  const key=(a:'a'|'b'|'c'|'d'|'right')=>d.pad?{a:'A',b:'X',c:'B',d:'Y',right:'the stick'}[a]:
+    prefs.touch?game.controls[a]![2]:keyName(binding(game,prefs,a))
+  const hints:Record<Lesson,string>={
+    walk:d.pad?'Move right with the stick':'Hold '+key('right')+' to move right',
+    jump:'Hold '+key('a')+' to jump across',
+    place:'Place your lantern with '+key('d')+' before the knot',
+    arc:'Move past the violet knot',
+    draw:'Press '+key('d')+' to call the light through the knot',
+    lost:'Place with '+key('d')+', then move left past the knot',
+    back:'Move left beyond the knot, then recall',
+    wait:'Line up the thread with the knot',
+    bell:'Bells restore your health',
+    strike:'Hold '+key('b')+' to strike',
+    parry:'Tap '+key('b')+' as a strike lands to parry',
+    crane:'Climb to the paper crane for a memory',
+    echo:'Set the light with '+key('d')+' and pass both knots',
+    dash:'Jump, then press '+key('c')+' to dash',
+    shrine:'Place the light on the gold cradle with '+key('d'),
+    feather:'Strike in mid-air or wait for the dive',
+    brittle:'Red boards fall away. Keep moving',
+    spring:'Hold '+key('a')+' on the wind to jump higher',
+    wind:'Dash into returning light to jump again',
+    ward:'Recall through a shield or strike from behind'
+  }
+  const hint=hints[d.caption as Lesson]
+  const guardian=launch.level===3?'Heron of the ford':launch.level===7?'The last dancer':'The guardian  ·  Vow '+['I','II','III'][d.vow||0]
   return <>
     <div className="ll-vitals">
-      <div className="ll-hearts" aria-label={d.hearts+' health'}>
-        {Array.from({length:Math.max(5,d.hearts||0)},(_,i)=><i className={i<(d.hearts??0)?'lit':''} key={i}/>)}
+      <div className="ll-hearts" role="img" aria-label={d.hearts+' of '+d.health+' health'}>
+        {Array.from({length:d.health||5},(_,i)=><i className={i<(d.hearts??0)?'lit':''} key={i}>
+          <svg aria-hidden="true" viewBox="0 0 22 31"><path d="M11 1Q20 11 20 19A9 9 0 0 1 2 19Q2 11 11 1Z"/><path d="M11 13Q16 19 15 22A4.3 4.3 0 0 1 7 22Q6 19 11 13Z"/></svg>
+        </i>)}
       </div>
-      <div className="ll-status"><Icon name="lantern" size={17}/>{d.light}</div>
+      <div className="ll-status"><Icon name="lantern" size={18}/>{d.light==='Placed'&&d.signal?.[0]!=null&&d.signal[0]<-130?'← ':''}{d.light}
+        <span className={d.charge?'is-lit':''}>Dash{d.charge?' ✓':' …'}</span>
+      </div>
     </div>
-    {d.message&&<div className="ll-note" role="status">{d.message}</div>}
-    {d.caption&&<div className="ll-caption">{d.caption}</div>}
+    <div className="ll-line"><i style={{width:percent(d.progress)}}/></div>
+    <div className="ll-collect"><b>{launch.trial?time(d.time):d.score.toLocaleString('en-US')}</b>
+      {(d.combo||0)>1&&<span>×{d.combo}</span>}<span className={d.found?'is-lit':''} aria-label={d.found?'Memory found':'Find the crane'}><Icon name="crane" size={23}/></span>
+    </div>
+    {d.boss!=null&&<div className="ll-vow"><span>{guardian}</span><div><b style={{width:percent(d.boss)}}/></div></div>}
+    <div className="ll-prompt" role="status">
+      {d.message?<span className="ll-note">{d.message}</span>:hint&&<span className="ll-caption">{hint}</span>}
+    </div>
   </>
 }
 export function Hud(props:Panel){
