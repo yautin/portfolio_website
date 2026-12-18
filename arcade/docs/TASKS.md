@@ -36,10 +36,10 @@ One row per unit. Prioritize the first available milestone. Ready means scoped f
 | LL-003 | M09 | P0 | Verified | LL-002 | Animate keeper and environment | Articulated keeper, silk chains, woodcuts, lighting and controller path. QA/LANTERN.md |
 | AUD-003 | M09 | P0 | Review | AUD-001 | Compose lantern cues | 61 s paired mix, isolated music and effects, silent mute check. QA/AUDIO.md |
 | LL-004 | M09 | P0 | Review | LL-003 | Review first playable rooftop | Three visual passes and keyboard smoke test on local export at port 4199. Feedback offered |
-| LL-005 | M10 | P0 | In progress | LL-004 | Author remaining encounters | Rain District and early controls validated. Expanding to 12 stages. |
-| LL-006 | M10 | P0 | Ready | LL-005 | Integrate memories, trials, ending | Save, retry, win and return |
-| PERF-002 | M11 | P0 | Ready | LL-006 | Tune illustrations and performance | Frame budget and release candidate review |
-| PLT-004 | M12 | P0 | Ready | ART-003 | Design double bill and routes | Deep links, keyboard, imagery and previews |
+| LL-005 | M10 | P0 | Verified | LL-004 | Author remaining encounters | 12 illustrated stages, reachable cranes and three elites. Tested 192 combinations of timing, routes and assists |
+| LL-006 | M10 | P0 | Verified | LL-005 | Integrate memories, trials, ending | Memories and best times, trial cost, replay, prologue and ending. QA/LANTERN |
+| PERF-002 | M11 | P0 | Review | LL-006 | Tune illustrations and performance | Three candidate passes. 33.4 ms p95 portrait at 30 FPS, physical phones pending |
+| PLT-004 | M12 | P0 | In progress | ART-003 | Design double bill and routes | Build muted game captures, poster hub and direct links |
 | PLT-005 | M13 | P0 | Ready | PLT-004 | Preserve history and account boundaries | Synthetic saves and existing claims |
 | PLT-006 | M13 | P0 | Ready | PLT-005 | Retire old launchers | No previous game runtime in production |
 | QA-002 | M14 | P0 | Ready | PLT-006 | Run full regression | Browser projects, captures, audio and load tests |

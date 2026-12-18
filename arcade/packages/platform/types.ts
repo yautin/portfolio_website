@@ -11,7 +11,7 @@ export type Launch = { id:GameID; level:number; vehicle:number; paint:number; tr
 export type Result = { time:number; score:number; medal:number; memory?:boolean; trialTime?:number }
 export type LevelInfo = {name:string; area:string; goal:string}
 export type RecordBook = {version:1; stamp:number; reset?:number; results: Record<number,Result>}
-export type DriverCue = 'count'|'go'|'boost'|'link'|'scrape'|'near'|'pass'|'gate'|'stumble'|'win'|'lose'|'jump'|'dash'|'strike'|'parry'|'hurt'|'cast'|'return'|'light'|'memory'|'step'|'warn'|'bell'|'shatter'|'hit'|'land'|'menu'|'faint'
+export type DriverCue = 'count'|'go'|'boost'|'link'|'scrape'|'near'|'pass'|'gate'|'stumble'|'win'|'lose'|'jump'|'dash'|'strike'|'parry'|'hurt'|'cast'|'return'|'light'|'memory'|'step'|'warn'|'bell'|'shatter'|'hit'|'land'|'menu'|'faint'|'block'
 export type Cue = (event:DriverCue,pan?:number)=>void
 export type SoundFrame = {area:number; energy:number; model?:number; finale?:boolean; rpm?:number; gas?:number; skid?:number; tunnel?:boolean; speed?:number; pan?:number; danger?:number}
 export type ScoreDisplay = {

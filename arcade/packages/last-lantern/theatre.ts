@@ -63,15 +63,15 @@ class PaperTheatre extends Scene {
   }
   compose(){
     const {width:w,height:h,x,y,zoom}=this.view
-    const a=this.story.area
+    const stage=this.story.launch.level
     const cam=this.cameras.main
     cam.setOrigin(0,0).setZoom(zoom).setScroll(x,y)
     const fw=this.pics.sky.width/this.pics.sky.height
     const height=Math.max(h*1.04,w/fw*1.087)
     const width=height*fw
     // Keep the moon visible on a narrow display.
-    const cx=width*(a===0?.723:.5)
-    const l=clamp(cx-w*(a===0?.71:.55)-18,0,width-w)
+    const focus=[.72,.228,.32,.725,.5,.213,.51,.5,.417,.56,.611,.5][stage]
+    const l=clamp((width-w)*focus-18,0,width-w)
     const shift=clamp(l+Math.sin(x*.000261)*Math.min(62,(width-w)*.24),0,width-w)
     this.sky.setPosition(-shift,-(height-h)*.41).setDisplaySize(width,height)
   }
@@ -87,7 +87,12 @@ export async function theatre(host:HTMLElement,game:Journey,signal:AbortSignal,p
     progress(++done*.238)
     return pic
   }
-  const [sky,spire,eaves]=await Promise.all([load(portrait(game.launch.level)),load('/arcade/last-lantern/spire.webp'),load('/arcade/last-lantern/eaves.webp')])
+  const level=game.launch.level
+  const [sky,spire,eaves]=await Promise.all([
+    load(portrait(level)),
+    [0,1,2,8,9,10].includes(level)?load('/arcade/last-lantern/spire.webp'):undefined,
+    load('/arcade/last-lantern/eaves.webp')
+  ])
   signal.throwIfAborted()
   const scene=new PaperTheatre()
   scene.pics={sky,spire,eaves}

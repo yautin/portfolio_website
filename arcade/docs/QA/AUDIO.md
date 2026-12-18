@@ -20,3 +20,7 @@ Used ?monitor&ll, OfflineAudioContext at 44.1 kHz stereo, the first level pilot 
 | Muted | 8 s | 0 | 0 | 0 |
 
 Audio balance on phones, headphones and external speakers needs a listening session on those devices.
+
+## Theatre and guardian
+
+Theatre and sanctuary switch harmony, key and tempo. The final encounters accelerate the score. Rendered 110 s of Curtain call and 146 s of Morning, unbound with their actual pilot cues. The block initially reused the injury sound. Separated the hollow metallic block, varied breath and attack, softened the noisy component of the sword and gave the pre-attack cue two registers. Auditioned before and after around the two bosses at 92 and 119 s. Final theatre mix peaked at .708 with stereo RMS .140 and mono .138, guardian peak .708, stereo .138 and mono .135. Masters are mix-7 and mix-11 in Last-Lantern/Audio-Masters. Prologue and epilogue have short, separate performances of the theme.

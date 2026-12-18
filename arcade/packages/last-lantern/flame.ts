@@ -7,6 +7,7 @@ export class Flame {
   mode:'held'|'set'|'return'='held'
   x=0;y=0;px=0;py=0
   home:Point={x:0,y:0}
+  private woven=false
   span=0;delay=0;trail:Point[]=[]
   hold(p:Keeper){
     this.mode='held'
@@ -28,6 +29,7 @@ export class Flame {
       return 'cast'
     }
     this.mode='return'
+    this.woven=false
     return 'return'
   }
   step(p:Keeper,level:Stage):Wake|undefined{
@@ -47,6 +49,9 @@ export class Flame {
       this.span=d
       return
     }
+    // Catch a dash anywhere on the return path, even if it ends just
+    // before the flame arrives at the end of a long thread.
+    this.woven=this.woven||p.dash>0
     const distance=(900+Math.min(4400,this.span*.893))*DT
     const ratio=clamp(distance/Math.max(1,d))
     const from={x:this.x,y:this.y}
@@ -56,7 +61,7 @@ export class Flame {
     this.y+=(p.y-50-this.y)*ratio
     const to={x:this.x,y:this.y}
     const arrived=ratio>=1
-    const renew=arrived&&this.span>70&&(p.dash>0||p.dashLock>.128)&&crosses(p.chest,from,to,39)
+    const renew=arrived&&this.span>70&&this.woven&&crosses(p.chest,from,to,39)
     if(arrived){
       this.mode='held'
       if(renew)p.kindle()

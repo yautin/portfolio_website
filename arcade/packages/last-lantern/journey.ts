@@ -22,6 +22,7 @@ export class Journey {
   taken=new Set<Point>()
   ticks=0;clock=0;cost=0
   assist=false;hpMax=5
+  private reserve=3
   ending=0;won=false
   score=0;streak=0;note=0
   falls=0;deaths=0;hits=0;kills=0;parries=0
@@ -121,6 +122,7 @@ export class Journey {
       }
       this.safe=this.rest
       p.hp=this.hpMax
+      this.reserve=3
       if(this.launch.trial)this.cost+=3
     }
     p.reset(this.safe.tile,this.safe.x,this.clock)
@@ -158,7 +160,8 @@ export class Journey {
         this.noise('shatter',knot.x)
         this.score+=130
       }
-      if(g.vow?this.elite?.hp===0:g.knots.every(k=>k.cut)){
+      const clear=g.keepers?!this.foes.some(f=>g.keepers!.includes(f.nest)&&f.hp>0):this.elite?.hp===0
+      if(g.vow?clear:g.knots.every(k=>k.cut)){
         g.opened=this.clock
         this.emit('fire',{x:g.x,y:g.y-80},2.38)
         this.noise('gate',g.x)
@@ -196,6 +199,7 @@ export class Journey {
       if(b.x>this.rest.x){
         this.rest=b
         p.hp=this.hpMax
+        this.reserve=3
       }
     }
     if(p.x>=stage.goal.x-42&&!this.next&&Math.abs(p.y-stage.goal.y)<189){
@@ -210,6 +214,9 @@ export class Journey {
     if(this.ending){
       this.clock+=DT
       this.ending+=DT
+      // Settle from the final leap under gravity. The clock is already frozen.
+      this.p.move(this.stage,neutral(),this.previous,this.clock,this.assist)
+      this.lamp.step(this.p,this.stage)
       if(this.ending>1.21||this.ending>.32&&k.a&&!this.previous.a)this.won=true
       this.previous=k
       return
@@ -219,7 +226,13 @@ export class Journey {
     if(prefs.assist!==this.assist){
       this.assist=prefs.assist
       this.hpMax=this.assist?8:5
-      if(!p.dead)p.hp=Math.min(this.hpMax,p.hp+(this.assist?3:0))
+      if(p.hp){
+        if(this.assist)p.hp+=this.reserve
+        else{
+          this.reserve=Math.min(3,p.hp-1)
+          p.hp-=this.reserve
+        }
+      }
     }
     if(this.pause>0){this.pause-=DT;return}
     this.clock+=DT
@@ -235,7 +248,7 @@ export class Journey {
     }
     for(const tile of this.stage.tiles){
       if(tile.drop>0){
-        tile.drop+=DT*(this.assist?1.23:1.91)
+        tile.drop+=DT*(this.assist?.49:.79)
         if(tile.drop>3.36)tile.drop=0
       }
     }
@@ -252,7 +265,10 @@ export class Journey {
     if(wake?.arrived){
       this.emit(wake.renew?'parry':'fire',p.chest,wake.renew?1.6:1)
       this.cue(wake.renew?'link':'light')
-      if(wake.renew){this.score+=42;this.title('Air step',.72)}
+      if(wake.renew){
+        this.score+=42
+        if(p.grounded)this.title('Dash restored',.6)
+      }
     }
     for(const foe of this.foes)foe.tick(this,wake)
     projectiles(this,wake)
@@ -267,24 +283,36 @@ export class Journey {
   lesson():Lesson|undefined{
     const {stage,p,lamp,next}=this
     if(this.duration||p.dead||this.ending)return
+    if(this.boss){
+      if(this.boss.bound)return 'bound'
+      return this.boss.armoured?'ready':'opening'
+    }
     const near=stage.cradles.find(c=>p.x>c.x-385&&p.x<c.plank.end)
     if(near)return near.live?undefined:'shrine'
+    if(next?.keepers&&next.x-p.x<450)return 'rivals'
     if(next&&!next.vow&&p.x>next.knots[0].x-438){
       const left=next.knots.find(k=>!k.cut)!
       const last=next.knots.findLast(k=>!k.cut)!
       if(lamp.mode==='return')return
       if(lamp.mode==='held'){
+        if(left.y<next.y-117)return p.x>left.x+6?'jumpBack':'jumpLight'
         if(p.x>left.x+6)return 'lost'
         return next.knots.length>1?'echo':'place'
       }
       if(lamp.x>left.x+40&&p.x>left.x)return 'back'
       if(lamp.x<last.x-40&&p.x<last.x)return 'arc'
-      if(!crosses(left,lamp,p.chest,62))return 'wait'
+      if(!crosses(left,lamp,p.chest,62))return left.y<next.y-117?'jumpBack':'wait'
       return 'draw'
     }
     if(this.launch.trial)return
+    if(p.airStep&&!p.grounded)return 'again'
     const hint=stage.lessons.find(h=>p.x>=h.x&&p.x<h.to)
     if(!hint||hint.lesson==='draw')return
+    if(hint.lesson==='wind'){
+      if(this.memory)return
+      if(p.airStep)return 'again'
+      return lamp.mode==='held'?'wind':'up'
+    }
     if(hint.lesson==='place'&&lamp.mode!=='held')return 'arc'
     if(hint.lesson==='crane'&&this.memory)return
     return hint.lesson

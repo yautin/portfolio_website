@@ -98,6 +98,27 @@
     "rights": "SIL OFL 1.1"
   },
   {
+    "name": "last-lantern/after.webp",
+    "bytes": 434166,
+    "sha256": "6e6724b37c8379614e2c1340e65d769ef8dd0eb2efc20de57d18116797ab8c68",
+    "origin": "Imagegen, see Studies/prompts.md",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "last-lantern/before.webp",
+    "bytes": 312020,
+    "sha256": "3fa449bcd1b0cfcca77324e7a9707df1965211aa9465e9a84b072edca6894adc",
+    "origin": "Imagegen, see Studies/prompts.md",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "last-lantern/boats.webp",
+    "bytes": 431664,
+    "sha256": "04fa9f24b7bf7f664ec50b8825475223ccec7f926acbe0fc3dc0266f99c0a6f4",
+    "origin": "Imagegen, see Studies/prompts.md",
+    "rights": "Portfolio game release"
+  },
+  {
     "name": "last-lantern/cover.webp",
     "bytes": 408534,
     "sha256": "87b10779061ff145c5ccc59fc2a176161796464b46f341796d0400683bc143df",
@@ -105,9 +126,51 @@
     "rights": "Portfolio game release"
   },
   {
+    "name": "last-lantern/curtain.webp",
+    "bytes": 527438,
+    "sha256": "51c2717e59f183c132c1fa4a3be3dbc0de1d68a375a3be2518e3670f5050719a",
+    "origin": "Imagegen, see Studies/prompts.md",
+    "rights": "Portfolio game release"
+  },
+  {
     "name": "last-lantern/eaves.webp",
     "bytes": 303128,
     "sha256": "12fdc7218140844adc6b96fa618b6b0dd76c9778bc705dabb38d39861dde0534",
+    "origin": "Imagegen, see Studies/prompts.md",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "last-lantern/ferry.webp",
+    "bytes": 316980,
+    "sha256": "e3ce2582fd5315a232e5a2635273b6a18508190d281faf329761dd09e27803f1",
+    "origin": "Imagegen, see Studies/prompts.md",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "last-lantern/ford.webp",
+    "bytes": 335566,
+    "sha256": "03cb60739b8423870f085c6728ea9963c7b72864721811e5a8cafd8ac4260db3",
+    "origin": "Imagegen, see Studies/prompts.md",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "last-lantern/gallery.webp",
+    "bytes": 505262,
+    "sha256": "886899f50a4688c969b8f4419f4cc021327af546129674265c1990551ad50448",
+    "origin": "Imagegen, see Studies/prompts.md",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "last-lantern/lion.webp",
+    "bytes": 449160,
+    "sha256": "8eaa0e596f0e8b276949386bdd54a75aeadc36402b524a22311d2e8ef1511c75",
+    "origin": "Imagegen, see Studies/prompts.md",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "last-lantern/loom.webp",
+    "bytes": 322438,
+    "sha256": "9c19a4b337904ab4f11b1f0f20690ca9c03d9292ba1fec37fd2abd6374e3a2b3",
     "origin": "Imagegen, see Studies/prompts.md",
     "rights": "Portfolio game release"
   },
@@ -126,6 +189,13 @@
     "rights": "Portfolio game release"
   },
   {
+    "name": "last-lantern/silk.webp",
+    "bytes": 423118,
+    "sha256": "496015e4ad45e6c329cbc08e487194becc25af10202138f80e164854309e0229",
+    "origin": "Imagegen, see Studies/prompts.md",
+    "rights": "Portfolio game release"
+  },
+  {
     "name": "last-lantern/spire.webp",
     "bytes": 258840,
     "sha256": "e86b5019e054a99eb5fb2d95ee076a7090c287a60a6746d1951bd105c1faa165",
@@ -136,6 +206,20 @@
     "name": "last-lantern/theatre.webp",
     "bytes": 307388,
     "sha256": "954cce8904304eba553018eb94a6d264b3604213d7f778946e7c1d0f42474f53",
+    "origin": "Imagegen, see Studies/prompts.md",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "last-lantern/title.webp",
+    "bytes": 551124,
+    "sha256": "d2b6ee3f398fc5ab4d2897dc3aa5552ed78490523dabc099f3130d5d4ae6f340",
+    "origin": "Imagegen, see Studies/prompts.md",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "last-lantern/updraft.webp",
+    "bytes": 447230,
+    "sha256": "b5e25cd7db2eb543d1f21759d0a6c74a8cdd3a92a62edf8c52f8169fc7b228bf",
     "origin": "Imagegen, see Studies/prompts.md",
     "rights": "Portfolio game release"
   }

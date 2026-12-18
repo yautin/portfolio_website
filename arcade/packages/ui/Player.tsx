@@ -9,7 +9,7 @@ import './player.css'
 
 type Props=Config&{
   launch:Launch;game:GameMeta;audio:AudioContext|null;exit:()=>void
-  next?:()=>void;retry:()=>void;save:(result:Result)=>void
+  next?:()=>void;ending?:()=>void;retry:()=>void;save:(result:Result)=>void
 }
 const first:ScoreDisplay={time:0,score:0,progress:0,message:''}
 function Touch({game,engine,throttle}:{game:GameMeta;engine:React.RefObject<Engine|null>;throttle:boolean}){
@@ -38,7 +38,7 @@ function Touch({game,engine,throttle}:{game:GameMeta;engine:React.RefObject<Engi
     </div>
   </div>
 }
-export function Player({game,launch,prefs,setPrefs,audio,exit,next,save,retry}:Props){
+export function Player({game,launch,prefs,setPrefs,audio,exit,next,ending,save,retry}:Props){
   const ref=useRef<HTMLDivElement>(null),stage=useRef<HTMLDivElement>(null)
   const controller=useRef<Engine|null>(null)
   const focus=useRef<HTMLButtonElement>(null)
@@ -93,7 +93,7 @@ export function Player({game,launch,prefs,setPrefs,audio,exit,next,save,retry}:P
   },[mode,settings,exit])
   const toggleSound=()=>setPrefs({...prefs,audio:{...prefs.audio,mute:!prefs.audio.mute}})
   const end=mode==='won'||mode==='lost'
-  const playNext=mode==='won'&&next
+  const playNext=mode==='won'&&(next||ending)
   const resume=()=>controller.current?.resume()
   const restart=()=>controller.current?.restart()
   const watch=()=>controller.current?.restart(true)
@@ -102,9 +102,9 @@ export function Player({game,launch,prefs,setPrefs,audio,exit,next,save,retry}:P
     job?.catch(()=>warn('Fullscreen is unavailable in this browser.'))
   }
   const medal=['','Bronze','Silver','Gold'][result?.medal||0]
-  const done=mode==='won'&&!next
+  const done=mode==='won'&&!launch.trial&&launch.level===game.levels.length-1
   const title=mode==='paused'?'Paused':mode==='error'?'Scene unavailable':
-    mode==='lost'?racing?'Off air':'Light lost':done?racing?'On air':'Daybreak':racing?'Finish':'Bell restored'
+    mode==='lost'?racing?'Off air':'Light lost':done?racing?'On air':'Daybreak':racing?'Finish':launch.trial?'Trial complete':'Bell restored'
   const resetLabel=racing?'Restart drive':'Restart stage'
   return <div className={'ar-player '+(racing?'ar-drive':'ar-light')+(prefs.touch?' has-touch':'')} ref={ref} role="region" aria-label={game.title}>
     <div ref={stage} className="ar-stage" tabIndex={-1} aria-label={game.title+' · '+level.name}/>
@@ -137,7 +137,7 @@ export function Player({game,launch,prefs,setPrefs,audio,exit,next,save,retry}:P
         <div className="ar-stack">
           <button ref={focus} className="ar-primary" onClick={mode==='paused'?resume:mode==='error'?retry:playNext||restart}>
             <Icon name={mode==='paused'?'play':playNext?'next':'retry'} size={18}/>
-            {mode==='paused'?'Resume':mode==='error'?'Reload scene':playNext?racing?'Next event':'Continue':resetLabel}
+            {mode==='paused'?'Resume':mode==='error'?'Reload scene':playNext?racing?'Next event':ending?'See the ending':'Continue':resetLabel}
           </button>
           {mode!=='error'&&<>
             {(mode==='paused'||playNext)&&<button onClick={restart}>{resetLabel}</button>}

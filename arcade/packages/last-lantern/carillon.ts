@@ -34,6 +34,7 @@ const indexOfPitch=[0,2,5,3,1,3,4,2,7,4,2,1]
 export const carillon:Score=r=>{
   const ctx=r.ctx
   const dice=rng(140)
+  const hand=rng(273)
   function stream(freq:number,pan:number){
     const src=r.noiseSource()
     const band=filter(ctx,'bandpass',freq,.775)
@@ -66,8 +67,11 @@ export const carillon:Score=r=>{
   }
   function flute(n:number,t:number,length:number,volume:number,side:number){
     const f=hz(n)
-    r.tone(f*.973,t,length,volume,{tone:'breath',end:f,attack:.075,decay:.661,cut:3200,vibrato:11,pan:side,send:1.25})
-    r.hiss(2*f,t,length*.8,volume*.345,5,{end:f*1.978,attack:.078,decay:.47,pan:side,send:.92})
+    const air=.8+hand()*.32
+    const attack=.054+hand()*.05
+    r.tone(f*(.975+.019*hand()),t,length,volume*air,{tone:'breath',end:f,attack,decay:.67,cut:2870,vibrato:7+hand()*8,pan:side,send:1.32})
+    r.hiss(2*f,t,length*.84,volume*.51,4.2,{end:f*1.978,attack,decay:.47,pan:side,send:.92})
+    r.hiss(f*3,t,attack*2.46,volume*.28,2.7,{end:f*2.14,attack:.016,pan:side})
     r.tone(f*2.008,t+.019,length*.985,volume*.125,{tone:'sine',attack:.08,vibrato:13,pan:side*.87,send:.72})
   }
   function drum(t:number,amp:number,pan:number,pitch=1){
@@ -144,8 +148,10 @@ export const carillon:Score=r=>{
       const low=[0,-5,2][frame.area]
       const swing=()=>{strike++;return strike%2?1:-1}
       const hit=(amp:number)=>{
-        r.hiss(2651,t,.168,amp,.742,{...fx,end:357,attack:.001,send:.62})
-        r.tone(277,t,.125,amp*.49,{...fx,end:79,attack:.002,tone:'triangle'})
+        const ratio=.91+hand()*.18
+        r.hiss(1780*ratio,t,.18,amp*.74,.936,{...fx,end:306,attack:.003,send:.72})
+        r.tone(242*ratio,t,.18,amp*.43,{...fx,end:71,attack:.004,tone:'triangle'})
+        r.tone(92*ratio,t+.01,.272,amp*.35,{...fx,end:49,tone:'pad',send:.47,cut:466})
       }
       switch(event){
         case 'cast':
@@ -179,13 +185,24 @@ export const carillon:Score=r=>{
           r.hiss(2705,t,.329,.19,.97,{...fx,end:124,attack:.024})
           r.tone(284,t,.297,.071,{...fx,tone:'pad',end:64,cut:492})
           break
-        case 'strike':
-          r.hiss(466,t,.193,.16,1.56,{...fx,end:3214,attack:.038,send:.94})
-          r.hiss(2896,t+.062,.151,.086,.68,{...fx,end:191})
+        case 'strike':{
+          const rate=.91+hand()*.19
+          r.hiss(466,t,.193,.176,1.19,{...fx,end:3214*rate,attack:.041,send:.97})
+          r.hiss(2756*rate,t+.062,.154,.094,.83,{...fx,end:189})
+          r.tone(422*rate,t+.018,.214,.048,{...fx,tone:'wire',end:177,attack:.039,cut:1210,send:.91})
+          break
+        }
+        case 'block':
+          // A blade against armour has a hollow ring, distinct from injury.
+          for(const [f,d,v] of [[376,.37,.12],[889,.25,.085],[2256,.16,.061],[2874,.083,.054]]){
+            r.tone(f*(.988+.024*hand()),t,d,v,{...fx,attack:.004,decay:.16,send:.75})
+          }
+          hit(.16)
           break
         case 'warn':
           for(const delay of [0,.112]){
-            r.tone(delay?782:614,t+delay,.268,.108,{...fx,tone:'wire',cut:1711,end:delay?753:633,send:.64})
+            r.tone(delay?782:614,t+delay,.302,.127,{...fx,tone:'wire',cut:1831,end:delay?753:633,send:.68})
+            r.tone(delay?391:307,t+delay,.196,.057,{...fx,tone:'glass',attack:.003,send:.71})
           }
           break
         case 'hit':
@@ -202,7 +219,8 @@ export const carillon:Score=r=>{
           break
         case 'parry':
           bronze(81+low,t,1.19,.161,pan)
-          r.hiss(6244,t,.231,.149,.52,{...fx,send:.68})
+          r.hiss(4907,t,.186,.103,.91,{...fx,send:.68})
+          r.tone(1322,t+.024,.756,.074,{...fx,tone:'glass',decay:.14,cut:3764,send:1.06})
           hit(.24)
           break
         case 'shatter':

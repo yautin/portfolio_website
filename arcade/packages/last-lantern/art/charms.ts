@@ -91,7 +91,7 @@ function seal(c:Pen,g:Journey,gate:Barrier,t:number){
     c.restore()
   }
 }
-function pathFlower(c:Pen,x:number,y:number,r:number){
+export function pathFlower(c:Pen,x:number,y:number,r:number){
   turn(c,x,y,r/25)
   path(c,'M0 -30 L25 -1 L0 30 L-25 0Z',night,'#d694fc',1.35)
   for(let i=0;i<4;i++){

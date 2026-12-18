@@ -11,3 +11,5 @@ Checked out a new local branch at 7f00ae5. Created the sibling production worksp
 - M08 · Created three independent illustrated backdrops for the side-view campaign.
 
 - M08–09 · The first ember. Phaser woodcuts, silk animation, returning light, combat, original music and interactive demonstration. See QA/LANTERN and QA/AUDIO.
+
+- M10–11 · Twelve stages across three illustrated regions, timed challenges, twelve voices and three guardians. Title, prologue, epilogue and chapter review. See QA/LANTERN.

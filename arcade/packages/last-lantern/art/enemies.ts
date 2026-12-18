@@ -1,4 +1,6 @@
 import type {Journey} from '../journey'
+import {pathFlower} from './charms'
+import {heron,dancer} from './sentinels'
 import type {Actor} from '../actors'
 import {inShot,type Angle} from './camera'
 import {box,cream,gold,gradient,halo,line,orb,paint,path,poly,turn,type Pen} from './pen'
@@ -37,6 +39,30 @@ function warning(c:Pen,f:Actor){
   orb(c,0,8,2.34,2.34,cream)
   c.restore()
 }
+function ward(c:Pen,f:Actor,t:number){
+  turn(c,0,f.kind==='lion'?-75:-56)
+  const ink=f.bound?'#eec5ff':'#ffce86'
+  const r=f.kind==='lion'?111:73
+  if(f.armoured){
+    c.beginPath();c.arc(0,0,r,-1.14,1.19)
+    paint(c,undefined,'#401a52a1',4.45)
+    paint(c,undefined,ink,1.92)
+    if(f.bound){
+      halo(c,r,0,82,72,'#9637e8',.682)
+      pathFlower(c,r-3,0,26+2.6*Math.cos(t*6))
+    }
+  }else{
+    for(const dx of [-1,1]){
+      turn(c,dx*(r-7+Math.sin(t*5)*5),0)
+      c.scale(dx,1)
+      line(c,duskColour,4,8,-9,-1,0,8,9)
+      line(c,cream,2.44,8,-9,-1,0,8,9)
+      c.restore()
+    }
+  }
+  c.restore()
+}
+const duskColour='#3a141f'
 function mask(c:Pen,alert:boolean,beak=false){
   path(c,'M-19 -10 Q-18 -22 -32 -29 Q-7 -30 -2 -16 L16 -15 L29 -27 L23 -2 L19 10 L11 20 L-8 15 L-16 6Z',shadow,plum,2)
   path(c,'M-14 -13 L-3 -5 L10 -12 L17 -10 L21 4 L14 14 L9 18 L-5 13 L-12 3Z',
@@ -107,31 +133,18 @@ function cast(c:Pen,f:Actor,t:number){
   }
   turn(c,0,-height,1,angle)
   if(f.flying)feathers(c,t,wind)
-  if(f.kind==='dancer'){
-    for(let i=0;i<5;i++){
-      turn(c,-16,0,1,.25*i+Math.sin(t*4+i)*.24)
-      path(c,'M0 -15 Q-54 -9 -90 59 Q-78 43 -54 44 Q-67 42 -59 31 Q-36 12 -9 13Z',
-        i%2?'#863455':plum,shadow,1)
-      c.restore()
-    }
-  }
   path(c,'M0 -31 L-30 -19 L-48 -26 L-35 -10 L-40 3 L-24 3 L-43 25 L-18 18 L-26 36 L5 22 L24 26 L15 -13Z',
     gradient(c,-35,0,22,4,shadow,'#271938',plum),shadow,2.1)
   path(c,'M-21 -14 L-8 -9 L-26 19 L1 7 L-5 15 L10 10 L4 -7Z',plum)
   line(c,wine,3,-29,-17,-18,-8,-28,11)
   line(c,gold,1.2,-15,14,-4,9,-11,21,12,9)
-  if(f.kind==='heron'){
-    turn(c,-11,-13,.78,-.39)
-    feathers(c,t*.43,wind)
-    c.restore()
-  }
   turn(c,5,-24,1,wind*-.125+f.wound)
-  mask(c,alert||swipe,f.flying||f.kind==='heron')
+  mask(c,alert||swipe,f.flying)
   c.restore()
   if(!f.flying){
     turn(c,-8,0,1,wind*-.82+(swipe?-.11:.22))
     sleeve(c)
-    if(f.kind==='archer'||f.kind==='dancer'&&f.move==='fan')bow(c,wind)
+    if(f.kind==='archer')bow(c,wind)
     else if(f.kind==='ward'&&f.guard)shield(c,wind)
     else polearm(c,swipe)
     c.restore()
@@ -203,6 +216,8 @@ export function enemies(c:Pen,g:Journey,v:Angle){
     if(!f.flying)orb(c,0,-2,36,4,'#0e091f99')
     if(fade)halo(c,0,-66,78,73,'#ff3b11',.21+f.progress*.38)
     if(f.kind==='lion')lion(c,f,t)
+    else if(f.kind==='heron')heron(c,f,t)
+    else if(f.kind==='dancer')dancer(c,f,t)
     else cast(c,f,t)
     if(f.state==='strike'&&(f.move==='thrust'||f.move==='sweep')){
       const reach=f.move==='sweep'?169:89
@@ -211,6 +226,7 @@ export function enemies(c:Pen,g:Journey,v:Angle){
       c.quadraticCurveTo(reach*.71,-51,-7,-65)
       paint(c,'#ff533baa','#ffe683',2)
     }
+    if(f.elite)ward(c,f,t)
     if(f.wound)halo(c,0,-48,64,69,'#ffdcc8',f.wound*4.73)
     if(f.block)halo(c,29,-39,54,82,'#c873ff',f.block*4.23)
     if(!f.elite&&f.hp<f.total&&!fade){

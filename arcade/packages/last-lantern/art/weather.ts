@@ -1,7 +1,7 @@
 import {clamp,rng} from '../../platform/math'
 import type {Journey} from '../journey'
 import type {Angle} from './camera'
-import {black,box,cream,gradient,layer,mod,orb,paint,path,tau,turn,type Pen} from './pen'
+import {black,box,cream,gradient,layer,mod,orb,paint,path,tau,turn,line,gold,type Pen} from './pen'
 import {maple} from './effects'
 
 /** A hand-branching silhouette drawn once at startup. */
@@ -32,6 +32,27 @@ export function canopy(seed:number){
   branch(43,-62,.51,115,3)
   return c.canvas
 }
+// Opera house braid with a suspended silk knot and a fringed tassel.
+function braid(c:Pen,x:number,y:number,s:number,t:number){
+  line(c,'#221727',4,x,-2,x,y)
+  line(c,'#c5945e',1.24,x+1,-2,x+1,y)
+  turn(c,x,y,s,Math.sin(x*.002+t*1.75)*.085)
+  for(let j=0;j<4;j++){
+    const red=j%2?'#ba3626':'#6b1723'
+    path(c,'M0 3 C-38 -22 9 -48 7 -23 C6 -12 -15 -15 -4 -24 M-4 -7 Q-7 -17 1 -16 Q8 -13 7 -7',undefined,black,7)
+    path(c,'M0 3 C-38 -22 9 -48 7 -23 C6 -12 -15 -15 -4 -24 M-4 -7 Q-7 -17 1 -16 Q8 -13 7 -7',undefined,red,5)
+    path(c,'M-1 3 C-38 -22 9 -48 7 -23 C6 -12 -15 -15 -4 -24',undefined,gold,1.08)
+    c.rotate(Math.PI/2)
+  }
+  orb(c,0,0,6,6,'#19525a',gold,1.7)
+  orb(c,0,36,6,7,'#c59244',black,1)
+  for(let i=-5;i<=5;i++){
+    const length=93-6*Math.cos(i*3.73)
+    line(c,i%3===1?'#e3662a':i%2?'#721c24':'#902420',2,i,40,i*1.72+1,length)
+  }
+  box(c,'#e9aa5c',-7,45,14,3)
+  c.restore()
+}
 function proscenium(c:Pen,g:Journey,v:Angle,ink:HTMLCanvasElement[]){
   const {width:w,height:h}=v
   const drift=(v.x+206)*.851
@@ -42,12 +63,9 @@ function proscenium(c:Pen,g:Journey,v:Angle,ink:HTMLCanvasElement[]){
     const x=origin+(side?0:612)
     if(x>w+801||x<-751)continue
     if(g.area===1){
-      turn(c,x+127,0)
-      c.scale(side?1:-1,1)
-      const silk=gradient(c,0,0,271,86,'#360e20','#8e3726','#4f1522','#702120')
-      path(c,'M-291 -4 H369 Q160 127 64 196 L62 168 L25 251 L-44 210 L-53 260 L-256 321Z',silk)
-      path(c,'M267 0 Q48 40 -102 255 M207 0 Q-27 58 -200 251 M315 0 Q90 55 1 212',undefined,'#b88549',2)
-      c.restore()
+      const cord=side?117:89
+      braid(c,x+57,cord,.91,v.reduce?0:v.t)
+      braid(c,x+110,cord-51,.6,v.reduce?0:v.t)
     }else{
       turn(c,x+(side?22:-57),-48,.84+(i%3)*.068)
       c.scale(side?1:-1,1)

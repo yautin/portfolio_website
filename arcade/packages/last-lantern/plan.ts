@@ -3,9 +3,9 @@ import {clamp} from '../platform/math'
 export type Point={x:number;y:number}
 export type Ground='tile'|'cloth'|'lift'|'break'|'bridge'|'spring'
 export type Foe='mask'|'kite'|'archer'|'ward'|'heron'|'dancer'|'lion'
-export type Lesson='walk'|'jump'|'strike'|'dash'|'echo'|'place'|'draw'|'parry'|'shrine'|'feather'|'crane'|'brittle'|'spring'|'arc'|'bell'|'wind'|'ward'|'lost'|'back'|'wait'
+export type Lesson='walk'|'jump'|'strike'|'dash'|'echo'|'place'|'draw'|'parry'|'shrine'|'feather'|'crane'|'brittle'|'spring'|'arc'|'bell'|'wind'|'ward'|'lost'|'back'|'wait'|'rivals'|'thorns'|'veil'|'jumpLight'|'jumpBack'|'bound'|'opening'|'ready'|'up'|'again'
 export type Platform={id:number;x:number;y:number;end:number;kind:Ground;phase:number;drop:number;light:boolean}
-export type Barrier={x:number;y:number;knots:(Point&{cut:boolean})[];vow:boolean;opened:number}
+export type Barrier={x:number;y:number;knots:(Point&{cut:boolean})[];vow:boolean;opened:number;keepers?:Nest[]}
 export type Nest=Point&{kind:Foe;tile:Platform}
 export type Marker=Point&{tile:Platform}
 export type Rest=Marker&{lit:boolean}
@@ -50,7 +50,8 @@ export class Stage {
     return t
   }
   roof(width:number,gap=0,rise=0,kind:Ground='tile'){
-    const x=(this.current?.end||0)+gap
+    // A deployed span must meet both parapets without a fractional pit.
+    const x=(this.current?.end||0)+(this.current?.kind==='bridge'?0:gap)
     const y=(this.current?.y||0)-rise
     this.current=this.tile(x,y,width,kind)
     this.main.push(this.current)
@@ -92,6 +93,13 @@ export class Stage {
       knots:knots.map(pos=>({...this.at(...(typeof pos==='number'?[pos,50] as [number,number]:pos)),cut:false}))})
     return this
   }
+  duel(x:number){
+    const keepers=this.nests.filter(f=>f.tile===this.current)
+    if(!keepers.length)throw Error('A challenge gate needs an opponent')
+    this.gate(x)
+    this.gates.at(-1)!.keepers=keepers
+    return this
+  }
   hazard(x:number,width=120){
     this.thorns.push({...this.at(x),width})
     return this
@@ -99,7 +107,7 @@ export class Stage {
   /** The lantern on the cradle materialises a bridge over a real gap. */
   span(width:number){
     const at=this.at(end(this.current)-106)
-    this.roof(width,30,0,'bridge')
+    this.roof(width,0,0,'bridge')
     this.cradles.push({...at,plank:this.current,live:false})
     return this
   }
@@ -111,6 +119,7 @@ export class Stage {
   close(){
     this.goal=this.at(end(this.current)-176)
     if(!this.crane)throw Error('Place a crane in this stage')
+    this.lights=this.lights.filter(l=>dist(l,this.crane)>75)
     return this
   }
 }

@@ -31,8 +31,11 @@ export class Follow {
       const ground=g.stage.main.find(t=>t.end>p.x)
       this.floor=Math.max(p.y,(ground?.y??p.y)-76)
     }
-    const shift=clamp(p.y-this.floor,-this.height*.345,this.height*.16)
-    const anchor=this.floor+shift*(shift<-174?.355:.13)
+    const shift=clamp(p.y-this.floor,-this.height*.63,this.height*.45)
+    // Gradually pick up large ascents and descents. A short hop leaves
+    // the horizon almost still, while tall wind jumps keep a clear margin.
+    const follow=clamp((Math.abs(shift)-104)/205)
+    const anchor=this.floor+shift*(.115+.41*follow*follow*(3-2*follow))
     const desired=boss?p.x+clamp((boss.x-p.x)*.363,-this.width*.185,this.width*.185)-this.width*.5:p.x-lead
     const targetY=anchor-this.height*this.foot
     if(jump||Math.abs(desired-this.x)>this.width*.6){
@@ -41,6 +44,11 @@ export class Follow {
       this.px=this.x;this.py=this.y
       this.x=approach(this.x,desired,this.reduce?14:9.8,DT)
       this.y=approach(this.y,targetY,this.reduce?4.9:5.96,DT)
+      const upper=p.y-this.height*.174-106
+      const lower=p.y-this.height*.83
+      // Dolly only as far as the next landing. Keep the floor in sight
+      // if the keeper has already fallen past it.
+      this.y=clamp(this.y,Math.min(lower,this.floor-this.height*.47),upper)
     }
   }
   shot(g:Journey,alpha:number):Angle{

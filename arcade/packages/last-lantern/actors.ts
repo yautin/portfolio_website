@@ -9,6 +9,7 @@ type Act='dormant'|'hunt'|'tell'|'strike'|'spent'|'stunned'|'shift'|'gone'
 type Pattern='thrust'|'dive'|'shoot'|'sweep'|'fan'|'storm'
 export type Shot=Point&{vx:number;vy:number;life:number;reflected:boolean;home:Actor}
 type Arena={
+  hpMax:number
   p:Keeper;shots:Shot[];assist:boolean;elapsed:number;clock:number
   noise:(e:DriverCue,x:number)=>void
   emit:(type:BurstKind,pos:Point,size?:number,dir?:number)=>void
@@ -16,7 +17,7 @@ type Arena={
   reward:(foe:Actor)=>void
   parry:(where:Point)=>void
 }
-const life:Record<Foe,number>={mask:2,kite:2,archer:2,ward:3,heron:12,dancer:16,lion:24}
+const life:Record<Foe,number>={mask:2,kite:2,archer:2,ward:3,heron:14,dancer:18,lion:36}
 const timing:Record<Pattern,[number,number,number]>={
   thrust:[.69,.26,.75],dive:[.85,.44,.98],shoot:[.74,.19,.86],sweep:[.82,.37,1.15],
   fan:[.88,.3,.8],storm:[.94,.38,.71]
@@ -47,6 +48,7 @@ export class Actor {
   origin:Point={x:0,y:0};aim:Point={x:0,y:0}
   facing=-1
   struck=false
+  bound=false
   hitByLight=false
   hitByBlade=false
   constructor(readonly nest:Nest){
@@ -59,6 +61,7 @@ export class Actor {
     this.x=this.nest.x
     this.y=this.nest.y-(this.kind==='kite'?138:0)
     this.hp=this.total
+    this.bound=this.kind==='lion'
     this.phase=this.round=this.wound=this.block=0
     this.hitByBlade=this.hitByLight=false
     this.act('dormant',1)
@@ -72,16 +75,24 @@ export class Actor {
     this.progress=this.elapsed=0
     this.duration=seconds
   }
+  get armoured(){
+    return this.elite&&(this.bound||!['spent','stunned'].includes(this.state))
+  }
   harm(game:Arena,damage:number,force=false){
     if(this.hp<=0||this.state==='shift')return
     const at=this.chest
-    if(this.guard&&!force&&this.dir===Math.sign(game.p.x-this.x)){
+    if(!force&&(this.armoured||this.guard&&this.dir===Math.sign(game.p.x-this.x))){
       this.block=.22
       game.emit('spark',at,.75)
-      game.noise('stumble',this.x)
+      game.noise('block',this.x)
       return
     }
-    const boundary=this.kind==='lion'?(2-this.phase)*8:0
+    if(this.bound&&force){
+      this.bound=false
+      game.emit('glint',this.chest,2.1)
+      game.noise('shatter',this.x)
+    }
+    const boundary=this.kind==='lion'?(2-this.phase)*12:0
     this.hp=Math.max(boundary,this.hp-damage)
     this.wound=.19
     game.noise('hit',this.x)
@@ -98,11 +109,16 @@ export class Actor {
     }else if(boundary&&this.hp===boundary){
       this.phase++
       this.round=0
-      this.act('shift',1.35)
+      this.bound=true
+      // Recompose the arena on each vow and give a small reprieve.
+      game.p.hp=Math.min(game.hpMax,game.p.hp+1)
+      this.origin={x:this.x,y:this.y}
+      this.aim={x:game.p.x<this.nest.x?this.nest.x+211:this.nest.x-246,y:this.nest.y}
+      this.act('shift',1.71)
       game.shots.length=0
       game.emit('rise',at,2)
       game.noise('bell',this.x)
-    }else if(force||!this.elite&&!this.guard)this.act('stunned',force?.88:.32)
+    }else if(force||!this.elite&&!this.guard)this.act('stunned',force?(this.elite?1.12:.88):.32)
   }
   private threaten(g:Arena){
     const p=g.p
@@ -158,6 +174,8 @@ export class Actor {
     const gap=Math.abs(p.x-this.x)
     const retreat=this.state==='spent'||this.state==='stunned'
     if(this.state==='shift'){
+      this.x=mix(this.origin.x,this.aim.x,smooth(.18,.83,u))
+      this.y=this.aim.y-Math.sin(Math.PI*u)*87
       if(u>=1)this.act('hunt',.34)
     }else if(this.state==='hunt'){
       this.dir=pDir
@@ -184,7 +202,7 @@ export class Actor {
         this.y=mix(this.origin.y,this.aim.y,dive?Math.sin(Math.PI*.5*v):v)
       }
       this.attack(g)
-      if(u>=1&&this.state==='strike')this.act('spent',timing[this.move][2]*(1-this.phase*.09))
+      if(u>=1&&this.state==='strike')this.act('spent',timing[this.move][2]*(1-this.phase*.09)+(this.elite?.304:0))
     }else if(retreat){
       if(this.flying){
         this.y=approach(this.y,t.y-138,4,DT)
@@ -206,7 +224,7 @@ export class Actor {
     if(!wake)this.hitByLight=false
     if(!p.striking)this.hitByBlade=false
     const at=this.chest
-    if(wake&&!this.hitByLight&&crosses(at,wake.from,wake.to,this.elite?85:63)){
+    if(wake&&!this.hitByLight&&crosses(at,wake.from,wake.to,this.elite?75:63)){
       this.hitByLight=true
       this.harm(game,wake.strength,true)
     }
@@ -225,6 +243,19 @@ export class Actor {
       }
     }
     if(this.hp>0)this.advance(game)
+    if(this.elite&&this.hp>0&&this.state!=='strike'&&!p.dash&&!p.hurt&&
+        Math.abs(this.y-p.y)<73&&Math.abs(this.x-p.x)<83){
+      // Separate the pair after a crossing. A dash or jumping over a
+      // lunge can still change sides. Keep both inside the playing space.
+      const side=p.x<this.x?-1:1
+      const lane=this.nest.tile
+      const stop=clamp(p.x,lane.x+35,lane.end-166)
+      const left=clamp(this.x+83*side,lane.x+35,lane.end-166)
+      if(side*(left-this.x)>=82){
+        p.x=left
+        if(Math.sign(p.vx)!==side)p.vx=0
+      }else this.x=stop-83*side
+    }
   }
 }
 

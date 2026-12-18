@@ -4,7 +4,7 @@ import {type Angle} from './camera'
 import {black,box,gold,halo,gradient,orb,paint,path,mod,poly,turn,line,type Pen} from './pen'
 import {high,end,type Platform} from '../plan'
 
-export type Paintings=Record<'sky'|'spire'|'eaves',HTMLImageElement>
+export type Paintings={sky:HTMLImageElement;spire?:HTMLImageElement;eaves:HTMLImageElement}
 const mist=['#76bbae','#1b6d77','#d37a49']
 const deep=['#0e4348','#092438','#3e1630']
 const width=1630
@@ -48,6 +48,40 @@ function tower(c:Pen,x:number,y:number,scale:number,seed:number,area:number){
   c.restore()
 }
 
+function ripples(c:Pen,x:number,h:number,w:number,t:number){
+  const ht=h*.752
+  box(c,gradient(c,0,ht,0,h,'#081b3500','#104256b6','#05132a'),0,ht,w,h-ht)
+  const shimmer=rng(642)
+  const start=x*.16
+  for(let j=0;j<84;j++){
+    const depth=shimmer()
+    const left=mod(shimmer()*(w+216)-start+13*Math.cos(t*1.3+j),w+216)-108
+    const y=ht+(h-ht)*depth+Math.cos(2*t+j)*2
+    const r=(6+shimmer()*40)*(.38+depth)
+    line(c,j%4?'#89dce83c':'#fff2aa41',1+depth,left-r,y,left+r,y)
+  }
+}
+function flock(c:Pen,x:number,w:number,h:number,t:number){
+  const at=mod(w*.65+54*t-x*.097,w+664)-330
+  for(let i=0;i<7;i++){
+    const distant=i%2
+    const xx=at-i*46-Math.sin(i*2)*26
+    const yy=h*(.276+.043*Math.sin(t*.33+i*.37))+(distant?i*9:-i*5)
+    turn(c,xx,yy,distant?.7:1)
+    const beat=Math.sin(t*2.6-i*1.14)
+    const tip=beat*12-3
+    c.beginPath()
+    c.moveTo(-16,tip)
+    c.quadraticCurveTo(-6,-5,0,0)
+    c.quadraticCurveTo(7,-7,14,tip)
+    c.quadraticCurveTo(7,-3,1,2)
+    c.lineTo(6,4)
+    c.quadraticCurveTo(-2,3,-16,tip)
+    paint(c,distant?'#21203972':'#223144bf')
+    c.restore()
+  }
+}
+
 export function depth(c:Pen,g:Journey,v:Angle,pics:Paintings){
   const {x,w,h,t}={x:v.x,w:v.width,h:v.height,t:v.t}
   const a=g.area
@@ -56,9 +90,9 @@ export function depth(c:Pen,g:Journey,v:Angle,pics:Paintings){
   // Silhouettes and fog banks scroll more slowly with distance.
   box(c,gradient(c,0,0,0,h,'#06142472','#14273404','#12243111',mist[a]+'95',deep[a]+'fa'),0,0,w,h)
   c.save()
-  c.globalAlpha=.206
+  c.globalAlpha=pics.spire?.125:0
   const reach=x*.112
-  for(let i=-1+Math.floor(reach/398);i<2+(reach+w)/398;i++){
+  if(pics.spire)for(let i=-1+Math.floor(reach/398);i<2+(reach+w)/398;i++){
     const r=rng(i+513)
     const x0=i*398-reach
     const y0=feet-limit*(.05+r()*.314)
@@ -67,22 +101,26 @@ export function depth(c:Pen,g:Journey,v:Angle,pics:Paintings){
   }
   c.restore()
   box(c,gradient(c,0,feet-limit*.16,0,h,mist[a]+'00',mist[a]+'af',deep[a]),0,feet-limit*.16,w,h-feet+limit*.16)
-  if(a!==1){
-    const m=x*.249
+  if(pics.spire){
+    const m=x*.249+g.launch.level*459
     for(let j=Math.floor(m/width)-1;j<2+(w+m)/width;j++){
       const left=j*width-m
       const span=left+151
-      const top=feet-limit*(j%2?.697:.606)
-      const height=limit*(j%2?1.067:.96)
+      const high=!!(j%2)
+      const top=feet-limit*(high?.667:.485)
+      const height=limit*(high?1.042:.803)
       const pivot=span+width
       if(span>w+420||pivot<-424)continue
       c.save()
-      c.globalAlpha=.51
-      for(let n=0;n<2;n++)cable(c,span,top+198+n*16,pivot,feet-limit*(j%2?.606:.697)+198+n*16,286-27*n,deep[a],.94)
+      c.globalAlpha=.36
+      for(let n=0;n<2;n++)cable(c,span+44,top+height*.273+n*13,pivot-63,feet-limit*(high?.246:.396)+n*13,286-27*n,deep[a],1.12)
+      c.globalAlpha=high?.78:.57
       c.drawImage(pics.spire,span-height/3,top,height*2/3,height)
       c.restore()
     }
   }
+  if(a===1)ripples(c,x,h,w,v.reduce?0:t)
+  if(g.launch.level===3||g.launch.level===8)flock(c,x,w,h,v.reduce?0:t)
   // High strings across the upper picture frame. Keep the central sky free.
   const m=x*.57
   for(let j=Math.floor(m/1360)-1;j<1+(w+m)/1360;j++){
@@ -101,7 +139,7 @@ export function depth(c:Pen,g:Journey,v:Angle,pics:Paintings){
       const yy=-109-23*u+2*u*(1-u)*(bottom+41)
       const l=23+r()*56
       line(c,black,1,xx,yy,xx,yy+l)
-      if(i%3===1||g.area===1)lantern(c,xx,yy+l,.67+r()*.46,t)
+      if(i%3===1||g.area===1)lantern(c,xx,yy+l,.67+r()*.46,v.reduce?0:t)
       else{
         turn(c,xx,yy+l,.7,Math.sin(.895*t+i)*.13)
         path(c,'M-5 0 H6 V26 L0 23 L-5 29Z',i%2?'#8f3520':'#C29147')
@@ -134,7 +172,7 @@ function facade(c:Pen,t:Platform,img:HTMLImageElement,v:Angle){
     for(let i=0;i<count+1;i++)piece(500,536,cap+i*unit,unit)
     piece(1036,500,w-cap,cap)
   }
-    box(c,gradient(c,0,48,0,bottom-8,'#08122100','#08142444','#081424'),s*49,48,w-s*98,bottom-47)
+  box(c,gradient(c,0,48,0,bottom-8,'#08122100','#08142444','#081424'),s*49,48,w-s*98,bottom-47)
   for(let i=0;i<w-103;i+=163){
     line(c,'#ffe090',1.64,i+29,0,i+76,0)
     line(c,'#ffc56c95',1,i+49,4,i+99,4)
@@ -158,7 +196,7 @@ function suspended(c:Pen,t:Platform,v:Angle,time:number){
   }
   if(t.drop>0){
     c.globalAlpha*=clamp(2-t.drop*1.44)
-    c.translate(v.reduce?0:Math.sin(time*64)*3,(Math.max(0,t.drop-.88)**2)*530)
+    c.translate(v.reduce?0:Math.sin(time*56)*3*clamp((t.drop-.48)*2),(Math.max(0,t.drop-.88)**2)*530)
   }
   box(c,black,4,3,w-8,19)
   box(c,'#89422c',7,4,w-13,4)

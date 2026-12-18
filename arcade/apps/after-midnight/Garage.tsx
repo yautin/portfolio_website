@@ -40,7 +40,8 @@ function Display({vehicle,paint,reduce}:{vehicle:number;paint:number;reduce:bool
 }
 export default function Garage(props:TitleProps){
   const {game,last,profile,prefs,enter,book}=props
-  const [level,select]=useState(last?.level??firstOpen(game.id,book))
+  const [selected,select]=useState(last?.level)
+  const level=selected!==undefined&&unlocked(book,selected)?selected:firstOpen(game.id,book)
   const [vehicle,choose]=useState(last?.vehicle??0)
   const [paint,color]=useState(last?.paint??0)
   const [ghost,giveGhost]=useState(last?.ghost??true)
