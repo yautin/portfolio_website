@@ -34,7 +34,9 @@ export class Tape {
     return {revision:1,length,time,poses:Float32Array.from(this.samples)}
   }
 }
-export const routeKey=(l:Launch)=>[l.profile,l.id,String(l.level)].join(':')
+// Keep a late write from a race on a second tab out of a newly reset garage.
+const generationKey=(n=0)=>String(n).padStart(16,'0')
+export const routeKey=(l:Launch)=>[l.profile,l.id,generationKey(l.generation),l.level].join(':')
 async function openDB(){
   return await new Promise<IDBDatabase>((resolve,reject)=>{
     const req=indexedDB.open('midnight-garage',1)
@@ -81,9 +83,9 @@ export function saveLine(launch:Launch,ghost:Ghost){
     }
   })
 }
-export function clearLines(profile:string){
+export function clearLines(profile:string,generation:number){
   return write(store=>{
     const prefix=profile+':after-midnight:'
-    store.delete(IDBKeyRange.bound(prefix,prefix+'\uffff'))
+    store.delete(IDBKeyRange.bound(prefix,prefix+generationKey(generation),false,true))
   })
 }

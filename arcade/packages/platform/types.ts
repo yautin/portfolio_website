@@ -7,7 +7,7 @@ export type Preferences = {
   audio:AudioSettings; quality:Quality; touch:boolean; reduce:boolean; assist:boolean; throttle:boolean; sensitivity:number; deadzone:number
   bindings:Partial<Record<GameID,Partial<Record<Action,string>>>>
 }
-export type Launch = { id:GameID; level:number; vehicle:number; paint:number; trial:boolean; ghost:boolean; profile:string }
+export type Launch = { id:GameID; level:number; vehicle:number; paint:number; trial:boolean; ghost:boolean; profile:string; generation?:number }
 export type Result = { time:number; score:number; medal:number; memory?:boolean; trialTime?:number }
 export type LevelInfo = {name:string; area:string; goal:string}
 export type RecordBook = {version:1; stamp:number; reset?:number; results: Record<number,Result>}

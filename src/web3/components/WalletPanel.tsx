@@ -26,7 +26,7 @@ export interface WalletPanelProps {
   onClaimed: () => void;
 }
 
-// Persistent "Rewards wallet" card: connect MetaMask, see the $CULT balance, and
+// The history panel lets a player connect MetaMask, see the $CULT balance and
 // batch-claim every beaten-but-unclaimed level in one tx.
 export default function WalletPanel({ isSignedIn, claimable, getAccessToken, onClaimed }: WalletPanelProps) {
   const { address, isConnected, chainId } = useAccount();
@@ -96,12 +96,12 @@ export default function WalletPanel({ isSignedIn, claimable, getAccessToken, onC
   // when connected-but-signed-out you were shown an address, a balance and two
   // utility buttons, and only then told why no Claim button existed.
   const signInNote = (
-    <p className="reward-wallet-signin">🔒 Sign in to your account to claim rewards.</p>
+    <p className="reward-wallet-signin">Sign in to your account to claim rewards.</p>
   );
 
   return (
     <div className="reward-wallet">
-      <h3 className="reward-wallet-title">🪙 Rewards wallet</h3>
+      <h3 className="reward-wallet-title">Rewards wallet</h3>
 
       {!hasInjectedWallet() ? (
         <>
@@ -178,7 +178,7 @@ export default function WalletPanel({ isSignedIn, claimable, getAccessToken, onC
               </button>
             </>
           ) : (
-            <p className="reward-wallet-sub">All rewards claimed ✓ — beat a new level to earn more.</p>
+            <p className="reward-wallet-sub">No outstanding rewards from the original games.</p>
           )}
 
           <div className="reward-wallet-actions">

@@ -2,16 +2,16 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Navigate, useLocation, useNavigate, useParams } from "react-router";
 import { supportUrl } from "../constants";
 import { usePageTransition } from "../components/pageTransitionContext";
-import AuthCard from "./AuthCard";
+import "../../arcade/packages/ui/common.css";
+import Account from "./Account";
+import { useLibrary } from "./hooks/useLibrary";
 import BabyKinesin from "./BabyKinesin";
 import { useSession } from "./hooks/useSession";
-import "../../arcade/packages/ui/common.css";
 import Foyer from "../../arcade/apps/foyer/Foyer";
-import { feature, titles } from "../../arcade/apps/foyer/programme";
+import { feature } from "../../arcade/apps/foyer/programme";
 import { Game } from "../../arcade/packages/ui/Game";
-import { Sheet } from "../../arcade/packages/ui/Settings";
 import { readSettings, storeSettings } from "../../arcade/packages/platform/settings";
-import { guest, readBook, record, storeBook } from "../../arcade/packages/platform/book";
+import { guest } from "../../arcade/packages/platform/book";
 
 function useArcadeRoute(game) {
   const main = useRef(null);
@@ -52,32 +52,31 @@ function useArcadeRoute(game) {
   return main;
 }
 
-function Arcade({ game, session, profile }) {
+
+function Arcade({ game, auth, profile, account, open }) {
   const navigate = useNavigate();
   const { state } = useLocation();
   const [prefs, change] = useState(readSettings);
-  const [books, update] = useState(() =>
-    Object.fromEntries(titles.map(({ id }) => [id, readBook(id, profile)])));
-  const [account, open] = useState(false);
+  const saves = useLibrary(profile);
+  const { books, library } = saves;
   const main = useArcadeRoute(game);
   const setPrefs = next => { change(next); storeSettings(next); };
-  const save = (n, result) => {
-    const book = record(books[game.id], n, result);
-    update({ ...books, [game.id]: book });
-    storeBook(game.id, profile, book);
-  };
   const back = () => state?.foyer ? navigate(-1) : navigate("/fun", { replace: true });
+  const close = () => { open(false); auth.dismissRecovery(); };
 
   return (
     <main ref={main} tabIndex={-1} className={"arcade" + (prefs.reduce ? " is-still" : "")}>
       {game ? (
-        <Game key={game.id} game={game} book={books[game.id]} profile={profile}
-          save={save} prefs={prefs} setPrefs={setPrefs} back={back} />
+        !auth.ready ? <p role="status" className="ar-wait">Opening {game.title}…</p> :
+        <Game key={game.id + ":" + (books[game.id].reset || 0)}
+          game={game} book={books[game.id]} profile={profile} back={back}
+          save={(n, result) => library.save(game.id, n, result)}
+          prefs={prefs} setPrefs={setPrefs} />
       ) : (
         <>
-          <Foyer books={books} signedIn={!!session} account={() => open(true)}
+          <Foyer books={books} signedIn={!!auth.session} account={() => open(true)}
             prefs={prefs} setPrefs={setPrefs} support={supportUrl} extra={!prefs.reduce && <BabyKinesin />} />
-          {account && <Sheet title="Account" close={() => open(false)}><AuthCard session={session} /></Sheet>}
+          {(account || auth.recovery) && <Account auth={auth} saves={saves} close={close} />}
         </>
       )}
     </main>
@@ -87,8 +86,9 @@ function Arcade({ game, session, profile }) {
 export default function FunPage() {
   const { game: id } = useParams();
   const game = feature(id);
-  const { session } = useSession();
-  const profile = session?.user.id || guest;
+  const auth = useSession();
+  const [account, open] = useState(false);
+  const profile = auth.session?.user.id || guest;
   if (id && !game) return <Navigate to="/fun" replace />;
-  return <Arcade key={profile} game={game} profile={profile} session={session} />;
+  return <Arcade key={profile} game={game} profile={profile} auth={auth} account={account} open={open} />;
 }

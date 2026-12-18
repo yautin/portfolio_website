@@ -23,6 +23,12 @@ export default defineConfig({
     reuseExistingServer: false,
     env: {
       NODE_ENV: 'development',
+      // Always exercise the optional account and history UI against a local
+      // Playwright fixture. Developer credentials must stay outside test runs.
+      VITE_SUPABASE_URL: 'http://127.0.0.1:4178/__arcade_fixture',
+      VITE_SUPABASE_ANON_KEY: 'arcade-browser-test-only',
+      VITE_REWARD_FUNCTIONS_URL: 'http://127.0.0.1:4178/__arcade_fixture/functions/v1',
+      VITE_REWARD_TOKEN_ADDRESS: '0x0000000000000000000000000000000000000001',
       PORTFOLIO_ASSET_DIR: process.env.PORTFOLIO_E2E_ASSET_DIR,
       // Public test fixtures only; never used in a deployment.
       PORTFOLIO_PASSWORD: 'portfolio-e2e-fixture-only',

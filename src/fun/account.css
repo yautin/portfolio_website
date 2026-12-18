@@ -1,0 +1,77 @@
+.af-books{border-top:1px solid var(--line)}
+.af-record{
+  display:grid;grid-template-columns:auto 1fr;align-items:center;gap:16px;
+  padding-block:18px;border-bottom:1px solid var(--line);
+}
+.af-record img{display:block;height:84px;object-fit:cover;border-radius:3px}
+.af-record h3,.af-confirm h3,.af-stats dt,.af-archive h3{font-size:18px;letter-spacing:-.033em;font-weight:700}
+.af-log,.af-log span,.af-log-links,.af-time,.af-or{display:flex;align-items:center}
+.af-log{
+  margin-top:9px;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--ash);
+  font-variant-numeric:tabular-nums
+}
+.af-log span{gap:5px;color:var(--gold)}
+.af-record .af-log-links{margin-bottom:-8px}
+.af-log-links{gap:12px;flex-wrap:wrap;justify-content:space-between}
+.af-log-links .ar-text{text-decoration:underline;text-underline-offset:4px;text-decoration-color:#ffffff58}
+.af-confirm p{margin-top:10px;color:var(--ash);font-size:15px}
+.arcade .af-erase{background-color:#ffaf9c}
+.af-email,.af-archive .reward-wallet-amount{overflow-wrap:anywhere;font-size:18px;margin-top:7px}
+.af-auth form{display:grid;gap:16px}
+.af-auth label{color:var(--ash);font-size:14px}
+.af-auth input{
+  width:100%;display:block;border:1px solid #ffffff5e;padding:11px 14px;
+  border-radius:4px;margin-top:6px;font-size:16px;line-height:1.43;background:#100f15;color:var(--paper);
+}
+.af-or{margin:14px 0;color:var(--ash);justify-content:center;gap:10px;font-size:13px}
+.af-or::before,.af-or::after{content:"";height:1px;background:var(--line);flex:1}
+.af-auth .ar-secondary,.arcade .af-sync{width:100%}
+.arcade .af-sync{margin-top:22px}
+.af-auth .af-log-links{margin-top:7px}
+.af-message,.af-archive [role=alert]{margin-top:18px;font-size:14px;color:var(--gold);text-wrap:pretty}
+.af-message[role=alert],.af-archive [role=alert]{color:#ffb4a6}
+.af-stats,.af-stats>div+div{border-top:1px solid var(--line)}
+.af-stats>div{padding:15px 0}
+.af-stats dd{font-size:14px;color:var(--ash);font-variant-numeric:tabular-nums;margin-top:3px}
+.af-stats .af-time{justify-content:space-between;text-transform:capitalize;line-height:1.82;color:var(--paper)}
+.af-time span{text-transform:none;color:var(--gold)}
+.af-archive .ar-setting{gap:14px;padding-block:14px;border-top:1px solid var(--line)}
+.af-archive>.ar-secondary{width:100%}
+.af-archive .reward-wallet{border-top:1px solid var(--line);padding-top:19px}
+.af-archive .reward-wallet h3{font-size:21px}
+.af-archive .reward-wallet p{font-size:14px;color:var(--ash);margin-top:11px}
+.af-archive .reward-wallet .reward-wallet-disclaimer{font-size:12px;color:var(--ash)}
+.af-archive .reward-wallet .reward-error{color:#ffb4a6}
+.af-archive .reward-btn,.af-archive .reward-link{
+  display:inline-flex;align-items:center;gap:8px;justify-content:center;
+  min-height:44px;font-size:14px;font-weight:600;color:var(--gold)
+}
+.af-archive .reward-link{text-decoration:underline;text-underline-offset:3px}
+.af-archive .reward-wallet-note .reward-link,.af-archive .reward-wallet-sub .reward-link{min-height:24px}
+.af-archive .reward-btn{margin-top:12px;width:100%;background:#15141d;color:var(--paper);padding:10px;border:1px solid var(--line)}
+.af-archive .reward-btn.is-primary{color:var(--ink);background:var(--gold)}
+.af-archive .reward-btn:hover{background:var(--paper);color:var(--ink)}
+.af-archive .reward-wallet-row,.af-archive .reward-wallet-actions,.af-archive .reward-wallet-addr{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap
+}
+.af-archive .reward-wallet-actions .reward-btn{flex:1;white-space:nowrap;font-size:13px}
+.af-archive .reward-wallet-balance{display:flex;flex-direction:column;padding:9px 0}
+.af-archive .reward-wallet-label{font-size:13px;color:var(--ash)}
+.af-archive .reward-wallet-amount-row{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;color:var(--gold)}
+.af-archive .reward-wallet-pending,.af-archive .reward-wallet-settling{font-size:13px}
+@media(max-width:400px){
+  .af-log{font-size:13px;gap:5px 11px}
+  .af-record{gap:12px}
+  .af-record h3{font-size:17px}
+  .af-log-links{gap:0 10px}
+  .af-log-links .ar-text{font-size:13px}
+  .af-confirm .ar-primary{padding-inline:13px}
+}
+
+@media(max-height:630px){
+  .ar-sheet:has(.af-auth) .ar-sheet-top{margin-bottom:5px}
+  .ar-sheet:has(.af-auth) .ar-tabs{margin-bottom:8px}
+  .af-auth .af-or,.ar-sheet .af-auth .ar-help{margin-block:8px}
+  .af-auth form{gap:10px}
+  .af-auth .ar-primary,.af-auth .ar-secondary{min-height:44px}
+}

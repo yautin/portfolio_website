@@ -51,7 +51,7 @@ export default function Garage(props:TitleProps){
   const won=completed(book)
   const lock=Math.max(carLocks[vehicle],paintLocks[paint])
   const locked=lock>won
-  const go=()=>enter({id:game.id,level,vehicle,paint,trial:false,ghost,profile})
+  const go=()=>enter({id:game.id,level,vehicle,paint,trial:false,ghost,profile,generation:book.reset})
   const objective=game.levels[level]
   const pick=(i:number)=>{select(i);show(null)}
   const score=(value:number)=>route.target?value.toLocaleString('en-US')+' pts':time(value)
