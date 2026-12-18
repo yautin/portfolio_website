@@ -6,6 +6,7 @@ import {tarmac} from './asphalt'
 import {structures} from './harbour'
 import {cityMaterial,glows,Block} from './scenery'
 import {commuter,gate,tailLights,trails} from './roadside'
+import {express} from './districts'
 import {signAtlas} from './signs'
 import {rig} from './vehicle'
 import {models} from './routes'
@@ -29,14 +30,14 @@ function clearGeometry(node:T.Object3D){
   node.removeFromParent()
 }
 export async function buildCity(host:HTMLElement,track:Track,launch:Launch,signal:AbortSignal,loaded:(p:number)=>void){
-  const {sky,model}=await loadScene(launch.vehicle,signal,loaded)
+  const {sky,model,skies,trees}=await loadScene(launch.vehicle,signal,loaded,track.course.area,!!track.course.transfers)
   signal.throwIfAborted()
   const renderer=new T.WebGLRenderer({alpha:false,antialias:true,powerPreference:'high-performance'})
   renderer.setClearColor(0x181329)
   host.append(renderer.domElement)
   const lights=lighting(sky,launch.paint)
   const atlas=signAtlas()
-  const mat=cityMaterial(lights,atlas)
+  const mat=cityMaterial(lights,atlas,trees)
   const glow=glows(lights)
   const road=tarmac(track,lights)
   const scene=new T.Scene()
@@ -45,7 +46,7 @@ export async function buildCity(host:HTMLElement,track:Track,launch:Launch,signa
   const vehicle=rig(model,lights,launch.vehicle)
   const tail=tailLights(track,glow,models[launch.vehicle].length*.5,mat)
   vehicle.car.add(tail)
-  const dust=trails()
+  const dust=trails(launch.vehicle)
   const arch=gate(track,lights,mat,glow)
   const sea=new T.Mesh(new T.PlaneGeometry(1140,1140),new T.ShaderMaterial({
     side:T.DoubleSide,uniforms:{...lights,ripples:{value:road.noise}},
@@ -74,6 +75,8 @@ export async function buildCity(host:HTMLElement,track:Track,launch:Launch,signa
   if(ghost)scene.add(ghost.car)
   const traffic=Array.from({length:6},(_,i)=>commuter(track,i,mat,glow))
   scene.add(...traffic)
+  const train=track.course.area===1||track.course.transfers?express(track,mat,glow):null
+  if(train)scene.add(train.group)
   const districts=new Map<number,T.Group>()
   let settings:View={width:1,height:1,ratio:1,reduce:false,low:false}
   function resize(view:View){
@@ -117,7 +120,11 @@ export async function buildCity(host:HTMLElement,track:Track,launch:Launch,signa
     stream(c.s)
     sea.position.set(a.x,-12,a.z)
     const elapsed=race.elapsed
+    train?.update(elapsed,c.s)
     const area=track.area(c.s)
+    lights.bay.value=track.course.transfers?skies[area]:sky
+    lights.district.value=area
+    sea.visible=area===0
     const aspect=camera.aspect
     const speed=clamp(c.speed/60)
     const reduce=settings.reduce
@@ -140,18 +147,19 @@ export async function buildCity(host:HTMLElement,track:Track,launch:Launch,signa
     if(replay&&!reduce){
       const cut=Math.floor(elapsed/7)%4
       if(cut===1){
-        const side=c.u>0?-1:1
-        const q=track.at(c.s-4.68,c.u+side*(3.038+.77*Math.sin(elapsed*.8)))
+        const edge=track.half(c.s)-1
+        const q=track.at(c.s-4.68,clamp(c.u*.7+3.038+.77*Math.sin(elapsed*.8),-edge,edge))
         camera.position.set(q.x,q.y+1.18,q.z)
         target.set(a.x,.75+a.y,a.z)
         fov=51+narrow*32
-      }else if(cut===2&&!track.tunnel(c.s)){
-        const q=track.at(c.s-11,c.u*.67)
-        camera.position.set(q.x,q.y+11.4,q.z)
-        target.set(a.x+Math.sin(h)*6,a.y,a.z-Math.cos(h)*6)
-        fov=49+narrow*19
+      }else if(cut===2){
+        const q=track.at(c.s-8.4,c.u*.65)
+        camera.position.set(q.x,q.y+5.51,q.z)
+        target.set(a.x+Math.sin(h)*3,a.y,a.z-Math.cos(h)*3)
+        fov=51+narrow*19
       }else if(cut===3){
-        const q=track.at(c.s+6.55,c.u+(c.u>0?-2.7:2.7))
+        const edge=track.half(c.s)-1
+        const q=track.at(c.s+6.55,clamp(c.u*.78-2.7,-edge,edge))
         camera.position.set(q.x,q.y+1.47,q.z)
         target.set(a.x,a.y+.95,a.z)
         fov=41+narrow*37
@@ -171,10 +179,10 @@ export async function buildCity(host:HTMLElement,track:Track,launch:Launch,signa
       lights.sunset.value.setRGB(1,1,1)
       lights.haze.value.setRGB(.507,.395,.655)
     }else if(area===1){
-      lights.sunset.value.setRGB(.723,.76,.944)
+      lights.sunset.value.setRGB(.88,.954,1.09)
       lights.haze.value.setRGB(.328,.285,.493)
     }else{
-      lights.sunset.value.setRGB(1.08,.921,.84)
+      lights.sunset.value.setRGB(1.03,1,.974)
       lights.haze.value.setRGB(.663,.535,.62)
     }
     vehicle.pose(c,a)
@@ -215,8 +223,7 @@ export async function buildCity(host:HTMLElement,track:Track,launch:Launch,signa
     discardTree(scene)
     road.noise.dispose()
     atlas.dispose()
-    sky.dispose()
-    sky.image.close()
+    for(const texture of skies){texture.dispose();texture.image.close()}
     renderer.dispose()
     renderer.forceContextLoss()
     renderer.domElement.remove()

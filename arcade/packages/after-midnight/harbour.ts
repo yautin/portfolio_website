@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {highLine,mountain,viaduct} from './districts'
 import type {Block} from './scenery'
 import {rng} from '../platform/math'
 
@@ -27,8 +28,10 @@ function guard(b:Block,s:number,side:number,w:number){
   }
   const turn=b.track.at(s).k
   if(side*turn<-.0033){
-    const u=w+.26
+    const u=.26
     const offset=side>0?-1:1
+    b.beam(a(1,u,.67),a(1,u,1.92),.127,.136,metal)
+    b.beam(a(7,u,.67),a(7,u,1.92),.127,.136,metal)
     b.panel(a(4+4*offset,u,1),a(4-4*offset,u,1),a(4-4*offset,u,1.85),a(4+4*offset,u,1.85),amber,turn>0?4:6)
   }
 }
@@ -226,7 +229,7 @@ export function structures(b:Block,start:number,end:number){
       }else{
         guard(b,s,side,w)
         bridge(b,s,side,w)
-        if(s%32===0)lamp(b,s,side,w)
+        if(s%(track.area(s)===2?96:32)===0)lamp(b,s,side,w)
         if(track.tunnel(s+12)||track.tunnel(s-4)){
           const offset=track.tunnel(s+12)?8:0
           b.box(s+offset,side*(w+5.6),2.34,10.57,17.84,3.1,stone)
@@ -239,6 +242,8 @@ export function structures(b:Block,start:number,end:number){
       }
     }
     if(s%32===0)skyline(b,s)
+    if(!tunnel&&viaduct(track,s))highLine(b,s)
+    if(!tunnel&&track.area(s)===2)mountain(b,s)
     if(track.area(s)===0&&!tunnel){
       if(!track.bridge(s))quay(b,s)
       if((s-112)%736===0)ferry(b,s)

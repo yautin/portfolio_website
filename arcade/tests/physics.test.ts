@@ -41,9 +41,9 @@ test('handbrake enters a controlled slide, opposite lock catches the tail and re
   assert.ok(Math.abs(r.car.u)<6)
 })
 test('driving events have a reachable win and the assist never wins unattended',()=>{
-  for(const i of courses.keys()){
-    const outcome=run(i)
+  for(const i of courses.keys())for(const chassis of [0,1,2]){
+    const outcome=run(i,'slide',chassis)
     assert.ok(outcome.medal>0,JSON.stringify(outcome))
-    assert.equal(run(i,'untouched').medal,0)
+    assert.equal(run(i,'untouched',chassis).medal,0)
   }
 })

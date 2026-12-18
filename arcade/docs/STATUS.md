@@ -1,7 +1,7 @@
 # Studio status
 
-Branch feature/arcade from GitHub main 7f00ae5. The original host is unchanged while the games are in the isolated studio. Existing untracked .hermes and molecule-motion-run are outside the project. The master workspace is ../Arcade-Studio.
+Branch feature/arcade from main 7f00ae5. Original games and host remain available while the games are built separately. Untracked .hermes and molecule-motion-run are outside the project. Masters and captured evidence live in ../Arcade-Studio.
 
-M00–05 have local evidence. The first After Midnight event is playable in the studio with the Arc 86, custom soundtrack and road lighting. Use /arcade/apps/playground/?play on the local Vite server or the separate racing export. QA/DRIVING and QA/AUDIO record the first passes. Six arcade tests, TypeScript and arcade lint passed alongside the original preflight.
+M00–07 have local evidence. After Midnight has ten events, three cars and a garage at /arcade/apps/playground/?menu on the local Vite server. QA/DRIVING and QA/AUDIO record review passes. Six arcade tests including thirty course and chassis pairs, TypeScript and arcade lint passed alongside the original preflight.
 
-M06 is active. Build out the three districts and garage, then measure the full loop. Hardware, independent playtests, a storage backup, Sage compatibility and any publication remain open.
+M08 is active. Start in the Rain District with light placement, recall, combat and movement tests. Hardware, independent playtests, a storage backup, Sage compatibility and any publication remain open.

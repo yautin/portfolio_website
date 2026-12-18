@@ -14,10 +14,45 @@
     "rights": "Portfolio game release"
   },
   {
+    "name": "after-midnight/central.webp",
+    "bytes": 315124,
+    "sha256": "78f641c49e82f2f90ea0e96d55abd699374a607fe7662b7757efdb9af5c6cc59",
+    "origin": "Imagegen, see Studies/prompts.md",
+    "rights": "Portfolio game release"
+  },
+  {
     "name": "after-midnight/cover.webp",
     "bytes": 405716,
     "sha256": "cafeb7e95df88d7d8f348857d7e49e0c6ccfb253492d21c67faefb63e93158d0",
     "origin": "Imagegen, see Studies/prompts.md",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "after-midnight/kite.glb",
+    "bytes": 709820,
+    "sha256": "df53a1970497f9b5e82c27389a4f1aa57bee5bf8caa20cd6ba836823391417d5",
+    "origin": "Original Blender model, see tools",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "after-midnight/pines.webp",
+    "bytes": 180544,
+    "sha256": "23c3acde657da8150cfa08981a8a5dc2f503b8031ce26af1e902e86c24556684",
+    "origin": "Imagegen, see Studies/prompts.md",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "after-midnight/summit.webp",
+    "bytes": 198722,
+    "sha256": "d0023ea273a4e670233b7d8a9b4a929a65c823d5cb866a8e8ff69d895f845bd3",
+    "origin": "Imagegen, see Studies/prompts.md",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "after-midnight/tempest.glb",
+    "bytes": 806164,
+    "sha256": "2cd043ea094f652e6f6ecfcaf6caf5cd437d59b69a069d677e5869dd891ffb1a",
+    "origin": "Original Blender model, see tools",
     "rights": "Portfolio game release"
   },
   {
@@ -66,6 +101,27 @@
     "name": "last-lantern/cover.webp",
     "bytes": 408534,
     "sha256": "87b10779061ff145c5ccc59fc2a176161796464b46f341796d0400683bc143df",
+    "origin": "Imagegen, see Studies/prompts.md",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "last-lantern/rain.webp",
+    "bytes": 317264,
+    "sha256": "36b9a7e085557ed19e8785630bab3216111aaba49c17c7162f31108fa9e776d2",
+    "origin": "Imagegen, see Studies/prompts.md",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "last-lantern/sanctuary.webp",
+    "bytes": 307566,
+    "sha256": "1617da68ce4caec781d6305f501db7f4baeb57408531418f8f84ca28b7cd1c52",
+    "origin": "Imagegen, see Studies/prompts.md",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "last-lantern/theatre.webp",
+    "bytes": 307388,
+    "sha256": "954cce8904304eba553018eb94a6d264b3604213d7f778946e7c1d0f42474f53",
     "origin": "Imagegen, see Studies/prompts.md",
     "rights": "Portfolio game release"
   }

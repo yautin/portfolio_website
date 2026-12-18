@@ -36,7 +36,7 @@ export class Block {
       this.pos.push(p.x,p.y,p.z)
       this.normals.push(normal.x,normal.y,normal.z)
       this.colours.push(col.r,col.g,col.b)
-      this.details.push(i===1||i===2?w:0,i>=2?h:0,style)
+      this.details.push(i===1||i===2?(style<0?1:w):0,i>=2?(style<0?1:h):0,style)
       i++
     }
     this.elements.push(start,start+1,start+2,start+2,start+3,start)
@@ -99,9 +99,9 @@ export class Block {
     return group
   }
 }
-export function cityMaterial(lights:Lights,signs:T.Texture){
+export function cityMaterial(lights:Lights,signs:T.Texture,trees:T.Texture){
   return new T.ShaderMaterial({
-    side:T.DoubleSide,uniforms:{...lights,signs:{value:signs}},
+    side:T.DoubleSide,uniforms:{...lights,signs:{value:signs},trees:{value:trees}},
     vertexShader:`
       attribute vec3 tint;
       attribute vec3 detail;

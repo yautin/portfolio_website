@@ -61,9 +61,10 @@ export const create:Create=(launch,cue)=>{
     },
     summary(){
       if(race.car.s<track.length)return 'Time ran out with '+Math.ceil(track.length-race.car.s).toLocaleString('en-US')+' m to go.'
-      if(race.target>race.points)return 'Link opposite slides to reach '+race.target.toLocaleString('en-US')+' points.'
+      if(race.target>race.driftPoints)return 'Link opposite slides to reach '+race.target.toLocaleString('en-US')+' points.'
       if(track.course.required>race.caught)return race.caught+' of '+track.course.required+' required signals. Aim between the gold posts.'
-      return race.caught+' signals · '+race.passCount+' close calls · '+race.crashCount+' impacts'
+      const count=(n:number,label:string)=>n+' '+label+(n===1?'':'s')
+      return [count(race.caught,'signal'),count(race.passCount,'close call'),count(race.crashCount,'impact')].join(' · ')
     },
     debug:()=>({car:race.car,elapsed:race.elapsed,signals:race.caught,hits:race.crashCount,stats:city?.stats(),hasGhost:!!previous}),
     destroy(){city?.destroy();city=undefined}

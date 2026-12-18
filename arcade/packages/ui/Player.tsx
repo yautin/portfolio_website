@@ -54,15 +54,22 @@ export function Player({game,launch,prefs,setPrefs,audio,exit,next,save,retry}:P
   const currentPrefs=useEffectEvent(()=>prefs)
   const onSave=useEffectEvent(save)
   useEffect(()=>{
-    const engine=new Engine(game,launch,stage.current!,currentPrefs(),audio,{
+    let live=true
+    // React StrictMode replays effect setup in development. Defer acquisition so
+    // a discarded mount never takes ownership of the unlocked audio context.
+    queueMicrotask(()=>{
+      if(!live)return
+      const engine=new Engine(game,launch,stage.current!,currentPrefs(),audio,{
       progress:loaded,hud:setHud,state:setReport,record:r=>onSave(r),warning:warn
     })
     controller.current=engine
     void engine.load()
     if(import.meta.env.DEV)Object.assign(window,{arcadeMonitor:()=>engine.debug()})
+    })
     return ()=>{
+      live=false
+      controller.current?.destroy()
       controller.current=null
-      engine.destroy()
       if(import.meta.env.DEV)Reflect.deleteProperty(window,'arcadeMonitor')
     }
   },[audio,game,launch])

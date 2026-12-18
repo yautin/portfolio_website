@@ -93,7 +93,7 @@ export function tailLights(track:Track,glow:Mat,half:number,mat:Mat){
   }
   return b.mesh(mat,glow)
 }
-export function trails(){
+export function trails(vehicle:number){
   const count=160
   const g=new T.BufferGeometry()
   const pos=new Float32Array(count*3)
@@ -138,7 +138,7 @@ export function trails(){
     for(let i=0;i<n;i++){
       const t=(c.s*.157+i*.618034)%1
       const a=1234.21*i
-      const jet=i%8<2&&c.jet>.05
+      const jet=i%8<(vehicle===1?1:2)&&c.jet>.05
       const z=jet?2.36+c.jet*t*1.72:1.66+t*(2.72+.66*Math.sin(a))
       const x=(i%2===0?1:-1)*((jet?.553:.892)+t*radius*Math.cos(a)*1.79)+c.slip*t*.106
       const y=jet?.253+t*Math.cos(a*5)*.112:.061+t*radius*(.631+Math.sin(a*2.7)*.826)+Math.sin(a*2)*.063

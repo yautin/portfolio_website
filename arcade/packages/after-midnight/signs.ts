@@ -4,7 +4,7 @@ import * as T from 'three'
 export function signAtlas(){
   const atlas=document.createElement('canvas')
   atlas.width=2048
-  atlas.height=1024
+  atlas.height=2048
   const ctx=atlas.getContext('2d')!
   const names=[
     ['South Ferry','南碼頭'],['Tin Wan Bay','天灣'],['Harbour Link','海港大橋'],['East Pier','東碼頭'],
@@ -53,6 +53,21 @@ export function signAtlas(){
     }
     ctx.restore()
   })
+  const texts=['午夜電台','海港廣場','金龍茶樓','星光戲院']
+  const inks=['#ff8878','#9cffff','#ffde76','#d4a1ff']
+  for(let i=0;i<4;i++)for(let j=0;j<4;j++){
+    ctx.save()
+    ctx.translate(512*j,1024+i*256)
+    ctx.scale(2,1)
+    ctx.fillStyle='#19152e'
+    ctx.fillRect(0,0,256,256)
+    ctx.fillStyle=inks[i]
+    ctx.font='700 194px sans-serif'
+    ctx.textAlign='center'
+    ctx.textBaseline='middle'
+    ctx.fillText(texts[i][j],128,121)
+    ctx.restore()
+  }
   const texture=new T.CanvasTexture(atlas)
   texture.anisotropy=4
   return texture

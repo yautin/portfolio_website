@@ -16,7 +16,7 @@ export function interpolate(a:CarState,b:CarState,t:number){
   return pose
 }
 
-type Motorist={s:number,u:number,start:number; lane:number; speed:number; finish:number; type:number; passed:boolean; hit:boolean}
+type Motorist={s:number,u:number,start:number; lane:number; speed:number; type:number; passed:boolean; lastContact:number}
 function trafficFor(track:Track){
   const r=rng(track.course.seed)
   const cars:Motorist[]=[]
@@ -24,7 +24,7 @@ function trafficFor(track:Track){
   for(let s=300;s<track.length;s+=track.course.spacing*(.8+.5*r())){
     const lane=(Math.floor(3*r())-1)*4.5
     const v=16+6*r()
-    cars.push({s,start:s,lane,u:lane,speed:v,finish:s+v*track.course.cutoff,type:Math.floor(6*r()),passed:false,hit:false})
+    cars.push({s,start:s,lane,u:lane,speed:v,type:Math.floor(6*r()),passed:false,lastContact:-4})
   }
   return cars
 }
@@ -43,6 +43,7 @@ export class Race {
   combo=1
   drifting=false
   points=0
+  driftPoints=0
   link=0
   energy=0
   passCount=0
@@ -173,12 +174,24 @@ export class Race {
       if(c.s<obj.s-7||c.s>obj.s+13)continue
       const lateral=obj.u-c.u
       const separation=Math.abs(lateral)
-      if(!obj.hit&&Math.abs(obj.s-c.s)<4.18&&separation<1.92+Math.abs(c.yaw)*.67){
-        obj.hit=true
+      const delta=obj.s-c.s
+      const footprint=1.92+Math.abs(c.yaw)*.67
+      if(Math.abs(delta)<4.18&&separation<footprint){
         obj.passed=true
-        const side=Math.sign(lateral)||-Math.sign(c.u)||1
-        c.u=obj.u-side*2.28
-        this.impact(side,12,true)
+        const side=Math.abs(obj.u)>3&&Math.abs(lateral)<1.32?Math.sign(obj.u):Math.sign(lateral)||Math.sign(c.u)||1
+        if(this.elapsed-obj.lastContact>.69)this.impact(side,Math.max(3,Math.abs(c.speed-obj.speed)*.67),true)
+        if(Math.abs(delta)>3.49&&separation<1.812){
+          // Keep longitudinal contact at the bumpers. A strike transfers
+          // momentum without teleporting the driver across a lane.
+          const rear=delta>0
+          c.s=obj.s+(rear?-4.19:4.19)
+          c.speed=rear?Math.min(c.speed,obj.speed*.91):Math.max(c.speed,obj.speed*1.04)
+          if(rear)c.slip=-side*7.4
+        }else{
+          c.u=obj.u-side*(footprint+.08)
+          c.slip=-side*3.3
+        }
+        obj.lastContact=this.elapsed
       }
       if(!obj.passed&&obj.s<c.s){
         obj.passed=true
@@ -212,7 +225,9 @@ export class Race {
       }
       this.link=2.55
       const reward=clamp((Math.abs(c.yaw)-.1)*1.83,.15,.82)*(c.speed/39)
-      this.points+=DT*reward*330*this.combo
+      const credit=DT*reward*330*this.combo
+      this.points+=credit
+      this.driftPoints+=credit
       if(!this.burnout)this.charge=clamp(this.charge+DT*(.09+reward*.25))
       this.energy=clamp(this.energy+DT*(.15+reward*.32))
     }else{
@@ -261,7 +276,7 @@ export class Race {
     this.passTraffic()
     this.score()
     if(this.car.s>=this.track.length||this.elapsed>=this.limit){
-      const clear=this.car.s>=this.track.length&&this.points>=this.target&&this.caught>=this.track.course.required
+      const clear=this.car.s>=this.track.length&&this.driftPoints>=this.target&&this.caught>=this.track.course.required
       this.state=clear?'won':'lost'
       this.cue(clear?'win':'lose')
     }
@@ -274,19 +289,19 @@ export class Race {
     else if(c.speed<2)msg='Accelerate'
     const turn=this.track.at(c.s+Math.max(c.speed*1.42,43)).h-this.track.at(c.s).h
     const signal=this.track.course.signals[this.nextSignal]
-    return {signals:this.caught,signal:signal?[signal[0]-c.s,signal[1]-c.u]:undefined,time:this.elapsed,score:Math.floor(this.points),progress:clamp(c.s/this.track.length),message:msg,
+    return {signals:this.caught,signal:signal?[signal[0]-c.s,signal[1]-c.u]:undefined,time:this.elapsed,score:Math.floor(this.target?this.driftPoints:this.points),progress:clamp(c.s/this.track.length),message:msg,
       speed:Math.round(c.speed*3.6),boost:this.charge,rpm:c.rpm,gear:c.gear,
       combo:this.combo,sliding:this.drifting,chain:this.link/2.55,limit:this.limit,charge:this.burnout,turn}
   }
   sound():SoundFrame{
     const c=this.car
-    return {area:this.track.area(c.s),energy:this.energy,rpm:c.rpm,gas:c.gas,
+    return {area:this.track.area(c.s),model:this.launch.vehicle,finale:this.launch.level===9,energy:this.energy,rpm:c.rpm,gas:c.gas,
       skid:clamp(c.slide*Math.abs(c.yaw)*2.5),speed:c.speed/60,tunnel:this.track.tunnel(c.s)}
   }
   result():Result{
     const e=this.track.course
-    const gold=e.target?this.points>=e.gold:this.elapsed<=e.gold
-    const silver=e.target?this.points>=e.silver:this.elapsed<=e.silver
-    return {score:Math.floor(this.points),time:this.elapsed,medal:this.state==='won'?(gold?3:silver?2:1):0}
+    const gold=e.target?this.driftPoints>=e.gold:this.elapsed<=e.gold
+    const silver=e.target?this.driftPoints>=e.silver:this.elapsed<=e.silver
+    return {score:Math.floor(this.target?this.driftPoints:this.points),time:this.elapsed,medal:this.state==='won'?(gold?3:silver?2:1):0}
   }
 }

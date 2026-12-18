@@ -1,4 +1,6 @@
-import {useState} from 'react'
+import {useState,StrictMode} from 'react'
+import {Game} from '../../packages/ui/Game'
+import {readBook,record,storeBook} from '../../packages/platform/book'
 import {createRoot} from 'react-dom/client'
 import {Player} from '../../packages/ui/Player'
 import {readSettings,storeSettings} from '../../packages/platform/settings'
@@ -12,6 +14,13 @@ export function Studio(){
   const [prefs,configure]=useState(readSettings)
   const [active,setGame]=useState<{launch:Launch;ctx:AudioContext|null;key:number}>()
   const game=midnight
+  const [book,setBook]=useState(()=>readBook(game.id,'studio'))
+  if(q.has('menu'))return <main className="arcade"><Game game={game} profile="studio" prefs={prefs}
+    setPrefs={p=>{configure(p);storeSettings(p)}} book={book} save={(level,r)=>{
+      const next=record(book,level,r)
+      storeBook(game.id,'studio',next)
+      setBook(next)
+    }} back={()=>{location.search='?play'}}/></main>
   function start(){
     const launch=testDrive(Number(q.get('level')),Number(q.get('car')))
     launch.paint=Number(q.get('paint'));launch.ghost=true
@@ -26,4 +35,4 @@ export function Studio(){
       setPrefs={p=>{configure(p);storeSettings(p)}} exit={()=>setGame(undefined)} retry={start} save={()=>{}}/>}
   </main>
 }
-createRoot(document.getElementById('stage')!).render(<Studio/>)
+createRoot(document.getElementById('stage')!).render(<StrictMode><Studio/></StrictMode>)

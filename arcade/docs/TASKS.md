@@ -21,18 +21,18 @@ One row per unit. Prioritize the first available milestone. Ready means scoped f
 | PLT-001 | M03 | P0 | Verified | SET-007 | Define runtime and clock | Clock tests at 30/60/120 Hz. First route keyboard pause, resume and resize in Chrome |
 | PLT-002 | M03 | P0 | Review | PLT-001 | Map controls and assists | Semantic keyboard, touch, controller and key-swap tests. Hardware pending |
 | PLT-003 | M03 | P0 | Review | PLT-001 | Design HTML interaction and audio mix | Chrome launch, pause and settings. Verify locked audio on phones |
-| QA-001 | M03 | P0 | Ready | SET-009 | Establish transfer and perf baselines | QA/PLAYTESTS |
+| QA-001 | M03 | P0 | In progress | SET-009 | Establish transfer and perf baselines | Driving frame baselines in QA/DRIVING. Transfer tests after integration |
 | AM-001 | M04 | P0 | Verified | ART-002 | Author vehicle dynamics | Four physics and timing tests passed including opposite lock and a rail impact |
 | AM-002 | M04 | P0 | Verified | AM-001 | Play one route and tune | Eight signals in 85.5s with sliding reference driver. Replay input and recovery tests |
 | AM-003 | M05 | P0 | Verified | ART-002 | Model hero coupe in Blender | GLB imported on M3 Pro, six rigid groups batched to five calls including steering pivots |
 | AM-004 | M05 | P0 | Verified | AM-002 | Art direct road lighting and sky | QA/DRIVING.md captures A–C. Bridge, waterfront, amber tunnel, plate and tail reflections |
 | AUD-002 | M05 | P0 | Review | AUD-001 | Layer music and engine | 92s master and isolated 67s music and FX bounces. See QA/AUDIO.md |
 | AM-005 | M05 | P0 | Review | AM-004 | Review first fully scored route | Local racing export at port 4198, three passes logged. Optional feedback requested |
-| AM-006 | M06 | P0 | In progress | AM-005 | Build all routes and chassis | Authored route set, modelling two more cars |
-| AM-007 | M06 | P0 | In progress | AM-005 | Medal, replay, ghost and customization | Deterministic replay and local ghost store in place. UI and event rewards next |
-| PERF-001 | M07 | P0 | Ready | AM-006 | Tune graphics and release candidate | Frame budget, three passes and resource cleanup |
-| LL-001 | M08 | P0 | Ready | ART-003 | Prototype movement | Gravity, coyote, buffered jumps and dash |
-| LL-002 | M08 | P0 | Ready | LL-001 | Design flame combat | Light puzzles, dash-through, parry and return |
+| AM-006 | M06 | P0 | Verified | AM-005 | Build all routes and chassis | Three Blender chassis and ten events, wins across all thirty combinations. See QA/DRIVING |
+| AM-007 | M06 | P0 | Verified | AM-005 | Medal, replay, ghost and customization | Medals, paint, car selection, replay input tests and IndexedDB ghosts on two reference runs |
+| PERF-001 | M07 | P0 | Review | AM-006 | Tune graphics and release candidate | Three candidate passes. Chrome p95 16.7 ms desktop, 33.4 ms capped portrait. Real phones pending |
+| LL-001 | M08 | P0 | In progress | ART-003 | Prototype movement | Fixed step traversal and playable route |
+| LL-002 | M08 | P0 | In progress | LL-001 | Design flame combat | Returning light and binding interactions |
 | LL-003 | M09 | P0 | Ready | LL-002 | Animate keeper and environment | Legibility and landing review |
 | AUD-003 | M09 | P0 | Ready | AUD-001 | Compose lantern cues | Positional motif, danger and restoration |
 | LL-004 | M09 | P0 | Ready | LL-003 | Review first playable rooftop | Capture and iterate three times |

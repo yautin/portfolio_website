@@ -39,13 +39,14 @@ export const broadcast:Score=r=>{
   const rain=noiseLoop(4480,.72,r.buses.ambience)
   const intake=noiseLoop(223,.93,engine)
   let lastRpm=0
-  const bpm=116
-  const step=15/bpm
+  let bpm=116,step=15/bpm
   return {
-    bpm,
+    get bpm(){return bpm},
     automate(frame,t){
+      bpm=[116,131,103][frame.area]
+      step=15/bpm
       const {rpm=.17,gas=0,speed=0,tunnel=false,skid=0}=frame
-      const pitch=19+rpm*94
+      const pitch=(19+rpm*94)*[1,1.17,.83][frame.model??0]
       const base=pitch*(1+.0033*Math.sin(t*37))
       const load=clamp(.34+.19*rpm+.29*gas-.15*speed+.072*skid)
       if(lastRpm-rpm>.031&&lastRpm>.72&&gas>.35){
@@ -66,12 +67,13 @@ export const broadcast:Score=r=>{
     },
     beat(index,t,frame){
       const i=index%16,bar=Math.floor(index/16)%32
-      const local=sequence[bar],d=harmony[local]
+      const city=frame.area===1, ridge=frame.area===2
+      const local=sequence[(bar+(city?8:ridge?18:0))%32],d=harmony[local]
       const transpose=[0,3,5][frame.area]
       const intensity=clamp(frame.energy*1.24)
-      const half=bar>=24&&bar<28
+      const half=(bar>=24&&bar<28)||(ridge&&bar<4)
       const lift=(bar%8>=6)
-      const kick=(!half&&i%4===0)||(half&&(i===0||i===7||i===11))||(i===14&&bar%4===3)
+      const kick=city?[0,3,7,10,14].includes(i):(!half&&i%4===0)||(half&&(i===0||i===7||i===11))||(i===14&&bar%4===3)
       if(kick){
         r.tone(176,t,.303,.365,{end:45,attack:.001,decay:.19})
         r.tone(75,t,.324,.19,{end:43,attack:.003,decay:.26})
@@ -93,7 +95,15 @@ export const broadcast:Score=r=>{
         r.hiss(1700,t,.14,(i-11)*.027,.92,{pan:(i-14)*.2})
         if(i%2)r.tone(196,t,.19,.054,{end:79,tone:'triangle'})
       }
-      const bass=half?[0,6,8,13]:[0,3,6,8,11,14]
+      if(city&&[1,6,9,13].includes(i)){
+        const b=d[0]+transpose+12
+        r.note(b,t,step*2.42,.078,{tone:'wire',cut:i===6?3428:1471,pan:.24,send:.52})
+      }
+      if((ridge||frame.finale)&&[0,3,6,8,10,12,15].includes(i)){
+        const j=[1,3,4,2,1,4,2,3][Math.floor(i/2)]
+        r.note(d[j]+transpose+12,t,.664,.039,{tone:'glass',pan:.44*Math.cos(bar*1.99),send:.89})
+      }
+      const bass=city?[0,3,5,7,10,13,14]:half?[0,6,8,13]:[0,3,6,8,11,14]
       if(bass.includes(i)){
         const midi=d[0]+transpose+(i===6||i===14?12:0)
         r.note(midi,t+.013,step*(i%4?1.79:2.76),.18,{tone:'bass',cut:779+intensity*680,attack:.009,decay:.54})
@@ -116,9 +126,9 @@ export const broadcast:Score=r=>{
       if(phrase&&(bar%8<6||lift)){
         const [,midi,n]=phrase
         const vol=.069+.032*intensity
-        const f=hz(midi+transpose+(bar>=16&&bar<24?0:-12))
+        const f=hz(midi+transpose+((bar>=16&&bar<24)||ridge?0:-12))
         const length=(n+1.11)*step
-        r.tone(f*.986,t,length,vol,{tone:'lead',end:f,cut:2200+intensity*2300,send:1.11,vibrato:8,attack:.025,decay:.59})
+        r.tone(f*.986,t,length,vol,{tone:ridge?'breath':city?'wire':'lead',end:f,cut:2200+intensity*2300,send:1.11,vibrato:8,attack:.025,decay:.59})
         r.tone(f*1.003,t+.018,length*1.11,.041,{tone:'pad',pan:.42,send:.72,attack:.044,decay:.62})
         if(intensity>.39){
           r.tone(f*2,t+.016,length*.99,.042*intensity,{tone:'glass',pan:-.38,send:1.12,attack:.022,decay:.56})
