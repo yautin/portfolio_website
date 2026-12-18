@@ -44,5 +44,7 @@ One row per unit. Prioritize the first available milestone. Ready means scoped f
 | PLT-006 | M13 | P0 | Verified | PLT-005 | Retire old launchers | Original game runtimes retired. Build and 22 route, isolation and account checks passed. |
 | QA-002 | M14 | P0 | In progress | PLT-006 | Run full regression | Performance, device, access and interaction checks on local builds |
 | QA-003 | M14 | P1 | Blocked | QA-002 | Observe external players and devices | Tester and device access pending |
+| QA-004 | M14 | P1 | In progress | QA-002 | Player feedback and controller comfort | Refine the results, rewards, portable controls and opening legibility after the campaign run |
+| QA-005 | M14 | P2 | Ready | QA-004 | Make game links portable | Title-specific share previews, marketing copy and direct-link checks |
 | REL-001 | M15 | P0 | Ready | QA-002 | Assemble local release | Build, manifest and rollback |
 | REL-002 | M15 | P1 | Blocked | REL-001 | Publish only on explicit instruction | No deployment approved |

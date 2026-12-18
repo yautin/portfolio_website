@@ -3,11 +3,8 @@
     Example: npx tsx arcade/tools/drive-browser.mjs 0 1440 900 */
 import {mkdir,writeFile} from 'node:fs/promises'
 import {chromium} from 'playwright'
-import {Journey} from '../packages/last-lantern/journey.ts'
-import {Walker,visit} from '../tests/walker.ts'
+import {path} from './path.mjs'
 import {chapters} from '../packages/last-lantern/chapters.ts'
-import {Race} from '../packages/after-midnight/physics.ts'
-import {drive,testDrive,defaults} from '../tests/drive.ts'
 import {courses} from '../packages/after-midnight/routes.ts'
 
 const [level=0,width=1440,height=900]=process.argv.slice(2).map(Number)
@@ -16,15 +13,7 @@ const tag=(keeper?'crossing-':'drive-')+level+'-'+width
 const root='../Arcade-Studio'
 await mkdir(root+'/Logs',{recursive:true})
 await mkdir(root+'/Captures',{recursive:true})
-const race=keeper?new Journey(visit(level),()=>{}):new Race(testDrive(level),()=>{})
-const bot=new Walker()
-const inputs=[]
-while(keeper?!race.won:race.state==='playing'){
-  const keys=keeper?bot.choose(race):drive(race)
-  inputs.push([keys.right-keys.left,keys.up,keys.down,keys.a,keys.b,keys.c,keys.d])
-  race.step(keys,defaults)
-  if(inputs.length>36000)throw Error('Path unavailable')
-}
+const {race,inputs}=path(level,keeper)
 const b=await chromium.launch({channel:'chrome',args:['--enable-webgl','--disable-renderer-backgrounding']})
 const errors=[]
 try{
