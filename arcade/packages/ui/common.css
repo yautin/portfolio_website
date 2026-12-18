@@ -67,9 +67,9 @@
 .ar-slider output{text-align:right;font-variant-numeric:tabular-nums}
 @keyframes ar-opacity{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){
-  .arcade *,.arcade *::after,.arcade *::before{animation-duration:1ms!important;transition-duration:1ms!important;scroll-behavior:auto!important}
+  .arcade *,.arcade *::after,.arcade *::before{animation:none!important;transition-duration:1ms!important;scroll-behavior:auto!important}
 }
-.arcade.is-still *{animation-duration:1ms!important;transition-duration:1ms!important}
+.arcade.is-still *,.arcade.is-still *::after,.arcade.is-still *::before{animation:none!important;transition-duration:1ms!important}
 @media(forced-colors:active){
   .ar-setting input[type=checkbox]{appearance:auto}
   .arcade button{border:1px solid ButtonText}
@@ -101,3 +101,8 @@
 .ll-mark span:first-child{display:flex;gap:.59em;align-items:center;font-size:.36em;letter-spacing:.3em;margin:0 0 .25em .19em}
 .ll-mark span:first-child::before,.ll-mark span:first-child::after{content:"";height:1px;background:currentColor;opacity:.67;flex:1}
 @media(max-width:440px){.ar-title-icons>span{padding:0 10px 0 0;margin-right:0;font-size:13px}.ar-title-icons{gap:0}.ar-keyguide{gap:8px}.ar-keyguide span{font-size:12px}}
+
+html:has(.arcade), body:has(.arcade){scroll-padding:0;scroll-behavior:auto}
+html:has(.arcade){background-color:#0f0e12}
+html:has(.arcade dialog[open]){overflow:hidden}
+main.arcade:focus{outline:0}

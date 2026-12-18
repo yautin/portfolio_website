@@ -39,8 +39,8 @@ One row per unit. Prioritize the first available milestone. Ready means scoped f
 | LL-005 | M10 | P0 | Verified | LL-004 | Author remaining encounters | 12 illustrated stages, reachable cranes and three elites. Tested 192 combinations of timing, routes and assists |
 | LL-006 | M10 | P0 | Verified | LL-005 | Integrate memories, trials, ending | Memories and best times, trial cost, replay, prologue and ending. QA/LANTERN |
 | PERF-002 | M11 | P0 | Review | LL-006 | Tune illustrations and performance | Three candidate passes. 33.4 ms p95 portrait at 30 FPS, physical phones pending |
-| PLT-004 | M12 | P0 | In progress | ART-003 | Design double bill and routes | Build muted game captures, poster hub and direct links |
-| PLT-005 | M13 | P0 | Ready | PLT-004 | Preserve history and account boundaries | Synthetic saves and existing claims |
+| PLT-004 | M12 | P0 | Verified | ART-003 | Design double bill and routes | /fun with both direct links, captured previews and keyboard focus. QA/FOYER |
+| PLT-005 | M13 | P0 | In progress | PLT-004 | Preserve history and account boundaries | Account boundary and archive tests next |
 | PLT-006 | M13 | P0 | Ready | PLT-005 | Retire old launchers | No previous game runtime in production |
 | QA-002 | M14 | P0 | Ready | PLT-006 | Run full regression | Browser projects, captures, audio and load tests |
 | QA-003 | M14 | P1 | Blocked | QA-002 | Observe external players and devices | Tester and device access pending |

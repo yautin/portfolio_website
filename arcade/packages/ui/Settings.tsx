@@ -1,4 +1,4 @@
-import {useState,useEffect,useRef} from 'react'
+import {useState,useEffect,useLayoutEffect,useRef} from 'react'
 import type {ReactNode} from 'react'
 import {Icon} from './Icons'
 import {actions,bind,binding,defaultPrefs,supported} from '../platform/settings'
@@ -9,7 +9,7 @@ export type Config={prefs:Preferences;setPrefs:(p:Preferences)=>void}
 type Close={close:()=>void}
 export function Sheet({children,close,title}:{children:ReactNode;title:string}&Close){
   const ref=useRef<HTMLDialogElement>(null)
-  useEffect(()=>{
+  useLayoutEffect(()=>{
     const dialog=ref.current!
     dialog.showModal()
     return ()=>{dialog.close()}

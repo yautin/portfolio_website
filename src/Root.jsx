@@ -15,9 +15,9 @@ const Root = () => (
       <Routes>
         <Route path="/" element={<App />} />
         <Route
-          path="/fun"
+          path="/fun/:game?"
           element={
-            <Suspense fallback={null}>
+            <Suspense fallback={<main role="status" style={{minHeight:'100dvh',background:'#0f0e12',color:'#fff6e5',display:'grid',placeItems:'center'}}>Opening the arcade…</main>}>
               <FunPage />
             </Suspense>
           }

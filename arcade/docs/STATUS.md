@@ -2,6 +2,6 @@
 
 Branch feature/arcade from main 7f00ae5. Untracked .hermes and molecule-motion-run are outside the project. Masters and captures live in ../Arcade-Studio.
 
-M00–11 have local evidence. Both full candidates run in /arcade/apps/playground/?menu and /arcade/apps/playground/?menu&ll on the local Vite server. After Midnight has ten events, three cars, personal ghosts and replays. The Last Lantern has twelve stages, memories, trials and three guardian encounters. Eighteen arcade tests pass. See QA/DRIVING, QA/LANTERN and QA/AUDIO.
+M00–12 have local evidence. Both full candidates run in /arcade/apps/playground/?menu and /arcade/apps/playground/?menu&ll on the local Vite server. After Midnight has ten events, three cars, personal ghosts and replays. The Last Lantern has twelve stages, memories, trials and three guardian encounters. Eighteen arcade tests pass. See QA/DRIVING, QA/LANTERN and QA/AUDIO.
 
-M12 is active. Capture the previews and implement /fun, then verify profile, legacy and private route boundaries. Real hardware, independent playtests, secondary storage, Sage compatibility and any publication remain open.
+The local site opens at /fun. See QA/FOYER for M12. M13 is active. Verify profile, legacy and private route boundaries before retiring the original runtimes. Real hardware, independent playtests, secondary storage, Sage compatibility and any publication remain open.

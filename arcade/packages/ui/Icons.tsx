@@ -1,4 +1,9 @@
 const paths={
+  coffee:'M4 8h13v5a6 6 0 0 1-6 6H9a5 5 0 0 1-5-5ZM17 9h2a3 3 0 1 1 0 6h-2M3 21h16M7 5V3m4 2V2m4 3V3',
+  film:'M3 8h18v12H3ZM3 8 2 4l18-2 1 4M9 4 7 7m8-4-2 4m-3 5 5 2-5 3Z',
+  screen:'M3 4h18v13H3ZM12 17v3M7 20h10',
+  keyboard:'M2 5h20v14H2ZM6 9h.2m3.7 0h.2m3.9 0h.2m3.7 0h.2M6 12h.2m3.7 0h.2m3.9 0h.2m3.7 0h.2M8 15h8',
+  mobile:'M7 2h10q1 0 1 1v18q0 1-1 1H7q-1 0-1-1V3q0-1 1-1ZM11 18h2',
   back:'M20 12H4m7-7-7 7 7 7',
   next:'M4 12h16m-7-7 7 7-7 7',
   pause:'M8 5v14M16 5v14',

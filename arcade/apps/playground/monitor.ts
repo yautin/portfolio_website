@@ -8,7 +8,7 @@ import {drive,defaults,testDrive} from '../../tests/drive'
 import type {DriverCue} from '../../packages/platform/types'
 type Scope=Window & {sample?:(chunk:string)=>Promise<void>}
 
-export async function monitor(seconds:number,mode:'mix'|'music'|'fx'|'mute',level=0){
+export async function monitor(seconds:number,mode:'mix'|'music'|'fx'|'mute',level=0,vehicle=0){
   const rate=44100
   const ctx=new OfflineAudioContext(2,Math.round(seconds*rate),rate)
   const ll=new URLSearchParams(location.search).has('ll')
@@ -21,7 +21,7 @@ export async function monitor(seconds:number,mode:'mix'|'music'|'fx'|'mute',leve
     deck.cue(event,pan,t)
   }
   const bot=new Walker()
-  const r=ll?new Journey(visit(level),play):new Race(testDrive(level),play)
+  const r=ll?new Journey(visit(level),play):new Race(testDrive(level,vehicle),play)
   // Release expired voices during long bounces. Keep two seconds ahead.
   let next=0
   const fill=(end:number)=>{

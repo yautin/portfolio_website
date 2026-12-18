@@ -42,6 +42,20 @@
     "rights": "Portfolio game release"
   },
   {
+    "name": "after-midnight/preview.mp4",
+    "bytes": 5611641,
+    "sha256": "fd129638c229c0917ea77521240c6e343b2cebc3606aee2f43efceae68a83c50",
+    "origin": "Original Arcade production",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "after-midnight/preview.vtt",
+    "bytes": 359,
+    "sha256": "fd6402dc27b6b90c154748a6ad1e976f112e58040c26cce1d44ffaedf3c8ef94",
+    "origin": "Original Arcade production",
+    "rights": "Portfolio game release"
+  },
+  {
     "name": "after-midnight/summit.webp",
     "bytes": 198722,
     "sha256": "d0023ea273a4e670233b7d8a9b4a929a65c823d5cb866a8e8ff69d895f845bd3",
@@ -172,6 +186,20 @@
     "bytes": 322438,
     "sha256": "9c19a4b337904ab4f11b1f0f20690ca9c03d9292ba1fec37fd2abd6374e3a2b3",
     "origin": "Imagegen, see Studies/prompts.md",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "last-lantern/preview.mp4",
+    "bytes": 5043492,
+    "sha256": "29914e332fd97f2b3b43a03e6e0bceb27317f72a8fc11b37ff86175e8dbe8a3a",
+    "origin": "Original Arcade production",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "last-lantern/preview.vtt",
+    "bytes": 378,
+    "sha256": "c02f73fab0c8b993f6fd737d0ebf3ada4df62aab29453b6dc46634b36277e286",
+    "origin": "Original Arcade production",
     "rights": "Portfolio game release"
   },
   {
