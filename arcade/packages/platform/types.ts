@@ -4,7 +4,7 @@ export type Action='left'|'right'|'up'|'down'|'a'|'b'|'c'|'d'
 export type Controls = Record<Action,number>
 export type AudioSettings = { master:number; music:number; fx:number; ambience:number; mute:boolean; soft:boolean }
 export type Preferences = {
-  audio:AudioSettings; quality:Quality; reduce:boolean; assist:boolean; throttle:boolean; sensitivity:number; deadzone:number
+  audio:AudioSettings; quality:Quality; touch:boolean; reduce:boolean; assist:boolean; throttle:boolean; sensitivity:number; deadzone:number
   bindings:Partial<Record<GameID,Partial<Record<Action,string>>>>
 }
 export type Launch = { id:GameID; level:number; vehicle:number; paint:number; trial:boolean; ghost:boolean; profile:string }
@@ -35,11 +35,12 @@ export interface Session {
   watching?():boolean
   saveReplay?():Promise<void>
   debug?():unknown
+  summary?():string
 }
 export type Create = (launch:Launch, cue:Cue)=>Session
 export interface GameMeta {
   id:GameID; title:string; genre:string; description:string
   controls:Partial<Record<Action,[label:string,key:string,short:string]>>
   levels:LevelInfo[]
-  load:()=>Promise<{create:Create}>
+  load:()=>Promise<{create:Create;score:import('../audio/rack').Score}>
 }

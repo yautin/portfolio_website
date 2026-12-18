@@ -5,7 +5,7 @@ type Turn=[distance:number,heading:number,elevation:number]
 export type Course={
   name:string; area:0|1|2; turns:Turn[]; tunnels:Span[]; bridges:Span[]
   kind:'run'|'drift'|'sprint'|'finale'; cutoff:number; silver:number; gold:number; target:number
-  signals:Span[]; required:number; spacing:number; seed:number; wet:number; narrative:string
+  transfers?:[number,number]; signals:Span[]; required:number; spacing:number; seed:number; wet:number; narrative:string
 }
 export const districts=['Harbour','Central','Summit']
 export const models=[
@@ -33,7 +33,10 @@ export const courses:Course[]=[first]
 
 export const distance=(course:Course)=>course.turns.reduce((n,k)=>n+k[0],0)
 export const spans=(ranges:Span[],s:number)=>ranges.some(([a,b])=>a<=s&&s<b)
-export const environment=(course:Course,_s:number)=>course.area
+export function environment(course:Course,s:number){
+  if(!course.transfers)return course.area
+  return s<course.transfers[0]?0:s<course.transfers[1]?1:2
+}
 export const width=(area:number)=>[8.15,7.9,7.2][area]
 
 /** Road-fixed coordinates. s measures distance along the centre, u to the right. */
