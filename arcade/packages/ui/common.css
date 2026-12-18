@@ -106,3 +106,12 @@ html:has(.arcade), body:has(.arcade){scroll-padding:0;scroll-behavior:auto}
 html:has(.arcade){background-color:#0f0e12}
 html:has(.arcade dialog[open]){overflow:hidden}
 main.arcade:focus{outline:0}
+
+.arcade[data-pad=true] :where(a,button,input,select,video):focus{outline:3px solid #fff0ac;outline-offset:3px}
+.arcade[data-pad=true] .af-poster:has(.af-play:focus){outline:3px solid var(--paper);outline-offset:5px}
+
+.arcade .ar-unlock{display:inline-flex;gap:7px;color:var(--gold);padding:0 11px;align-items:center;font-size:13px;font-weight:700;min-height:44px}
+@media(max-width:490px){
+  .arcade .ar-unlock{font-size:12px;max-width:84px;line-height:1.11;padding:0 5px}
+  .arcade .ar-unlock svg{display:none}
+}

@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Routes, Route } from 'react-router'
 import App from './App.jsx'
+import ArcadeBoundary from './fun/ArcadeBoundary.jsx'
 import { TransitionProvider } from './components/PageTransition.jsx'
 
 // Code-split the games hub: Supabase + the hub UI only load when a visitor
@@ -17,9 +18,11 @@ const Root = () => (
         <Route
           path="/fun/:game?"
           element={
-            <Suspense fallback={<main role="status" style={{minHeight:'100dvh',background:'#0f0e12',color:'#fff6e5',display:'grid',placeItems:'center'}}>Opening the arcade…</main>}>
-              <FunPage />
-            </Suspense>
+            <ArcadeBoundary>
+              <Suspense fallback={<main className="arcade-entry" role="status">Opening the arcade…</main>}>
+                <FunPage />
+              </Suspense>
+            </ArcadeBoundary>
           }
         />
         {/* Direct-link access only: deliberately absent from public navigation. */}

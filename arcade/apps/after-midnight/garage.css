@@ -95,3 +95,16 @@
   .am-swap b{font-size:23px}
   .am-swatches button{height:38px;width:39px}
 }
+
+.am-display:not(.ready){cursor:default}
+.am-unsupported{max-width:min(94%,425px);gap:6px;text-align:center;text-wrap:balance;line-height:1.36}
+.am-unsupported strong{color:var(--gold);font-size:clamp(16px,1.34vw,22px)}
+.am-unsupported span{font-size:clamp(13px,1.14vw,16px)}
+.am-garage:has(.am-unsupported) .am-fade{background:linear-gradient(90deg,#0d0b16fb 2%,#100b20c7 34%,transparent 61%),linear-gradient(0deg,#0f0e1b 1%,#100b1b8c 26%,transparent 49%)}
+@media(max-width:820px) and (min-height:531px),(max-aspect-ratio:109/100),(max-width:540px){
+  .am-garage:has(.am-unsupported) .am-fade{background:linear-gradient(0deg,#100e1a 1%,transparent 44%,#0f0d19 99%)}
+  .am-unsupported{margin-top:calc(var(--poster) - 107px);padding-inline:11px}
+}
+@media(max-height:530px) and (min-width:541px) and (min-aspect-ratio:11/10){
+  .am-unsupported{padding-bottom:15px}
+}

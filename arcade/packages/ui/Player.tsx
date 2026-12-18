@@ -1,4 +1,6 @@
 import {useState,useEffect,useRef,useEffectEvent} from 'react'
+import {useAudioGate} from './useAudioGate'
+import {useMenuPad} from '../input/menus'
 import {Engine,type Report} from '../platform/engine'
 import {Settings,type Config} from './Settings'
 import {Hud} from './Hud'
@@ -49,6 +51,8 @@ export function Player({game,launch,prefs,setPrefs,audio,exit,next,ending,save,r
   const [settings,showSettings]=useState(false)
   const [full,setFull]=useState(!!document.fullscreenElement)
   const {mode,replay,result,text}=report
+  useMenuPad(mode!=='playing'&&mode!=='loading')
+  const locked=useAudioGate(audio,mode==='playing')
   const racing=game.id==='after-midnight'
   const level=game.levels[launch.level]
   const currentPrefs=useEffectEvent(()=>prefs)
@@ -91,7 +95,10 @@ export function Player({game,launch,prefs,setPrefs,audio,exit,next,ending,save,r
     window.addEventListener('keydown',onKey)
     return ()=>window.removeEventListener('keydown',onKey)
   },[mode,settings,exit])
-  const toggleSound=()=>setPrefs({...prefs,audio:{...prefs.audio,mute:!prefs.audio.mute}})
+  const toggleSound=()=>{
+    if(locked&&prefs.audio.mute)void audio?.resume().catch(()=>warn('Audio is unavailable.'))
+    setPrefs({...prefs,audio:{...prefs.audio,mute:!prefs.audio.mute}})
+  }
   const end=mode==='won'||mode==='lost'
   const playNext=mode==='won'&&(next||ending)
   const resume=()=>controller.current?.resume()
@@ -107,13 +114,17 @@ export function Player({game,launch,prefs,setPrefs,audio,exit,next,ending,save,r
     mode==='lost'?racing?'Off air':'Light lost':done?racing?'On air':'Daybreak':racing?'Finish':launch.trial?'Trial complete':'Bell restored'
   const resetLabel=racing?'Restart drive':'Restart stage'
   return <div className={'ar-player '+(racing?'ar-drive':'ar-light')+(prefs.touch?' has-touch':'')} ref={ref} role="region" aria-label={game.title}>
-    <div ref={stage} className="ar-stage" tabIndex={-1} aria-label={game.title+' · '+level.name}/>
+    <div ref={stage} className="ar-stage" tabIndex={-1} role="group" aria-label={level.name+'. '+level.goal.replace(/\.$/,'')+'. Press P or Escape to pause.'}/>
     {mode==='playing'&&<>
       {!replay?<Hud game={game} data={snapshot} launch={launch} prefs={prefs}/>:<div className="ar-film">Replay · {time(snapshot.time)}</div>}
       <div className="ar-transport">
-        <button type="button" className="ar-icon" aria-label={prefs.audio.mute?'Enable sound':'Mute sound'} onClick={toggleSound}><Icon name={prefs.audio.mute?'muted':'sound'} size={19}/></button>
+        {audio&&(locked&&!prefs.audio.mute?
+          <button className="ar-unlock" data-unlock onClick={()=>void audio.resume().catch(()=>warn('Audio is unavailable.'))}>
+            <Icon name="muted" size={16}/>Enable sound
+          </button>:
+          <button type="button" className="ar-icon" aria-label={prefs.audio.mute?'Enable sound':'Mute sound'} onClick={toggleSound}><Icon name={prefs.audio.mute?'muted':'sound'} size={19}/></button>)}
         {document.fullscreenEnabled&&<button type="button" className="ar-icon ar-full" aria-label={full?'Exit fullscreen':'Fullscreen'} onClick={expand}><Icon name={full?'restore':'full'} size={20}/></button>}
-        <button type="button" className="ar-icon" aria-label="Pause" onClick={()=>controller.current?.pause()}><Icon name="pause" size={19}/></button>
+        <button type="button" className="ar-icon" aria-label="Pause" aria-keyshortcuts="P Escape" onClick={()=>controller.current?.pause()}><Icon name="pause" size={19}/></button>
       </div>
       {prefs.touch&&!replay&&<Touch game={game} engine={controller} throttle={prefs.throttle}/>}
     </>}
@@ -126,7 +137,7 @@ export function Player({game,launch,prefs,setPrefs,audio,exit,next,ending,save,r
     {mode!=='playing'&&mode!=='loading'&&<div className="ar-curtain">
       <div className="ar-curtain-inner">
         <div className="ar-kicker">{level.area} · {level.name}</div>
-        <h2 role="status">{title}</h2>
+        <h2 aria-live="polite">{title}</h2>
         {mode==='paused'&&<p>{replay?'Watching your drive':level.goal}</p>}
         {end&&result&&<div className="ar-finish">
           {medal&&<b><Icon name="medal" size={23}/>{medal}</b>}
@@ -135,7 +146,7 @@ export function Player({game,launch,prefs,setPrefs,audio,exit,next,ending,save,r
         {text&&<p>{text}</p>}
         {warning&&<p className="ar-help">{warning}</p>}
         <div className="ar-stack">
-          <button ref={focus} className="ar-primary" onClick={mode==='paused'?resume:mode==='error'?retry:playNext||restart}>
+          <button ref={focus} data-resume={mode==='paused'?'':undefined} className="ar-primary" onClick={mode==='paused'?resume:mode==='error'?retry:playNext||restart}>
             <Icon name={mode==='paused'?'play':playNext?'next':'retry'} size={18}/>
             {mode==='paused'?'Resume':mode==='error'?'Reload scene':playNext?racing?'Next event':ending?'See the ending':'Continue':resetLabel}
           </button>

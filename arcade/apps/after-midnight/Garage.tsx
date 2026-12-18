@@ -11,15 +11,23 @@ import './garage.css'
 const carLocks=[0,3,6]
 const paintLocks=[0,1,2,4,7,10]
 const routeNames={run:'Signal run',drift:'Drift',sprint:'Sprint',finale:'Finale'}
-function Display({vehicle,paint,reduce}:{vehicle:number;paint:number;reduce:boolean}){
+type Preview='starting'|'ready'|'unsupported'|'failed'
+function Display({vehicle,paint,reduce,status,setStatus}:{
+  vehicle:number;paint:number;reduce:boolean;status:Preview;setStatus:(value:Preview)=>void
+}){
   const view=useRef<HTMLDivElement>(null)
   const adapter=useRef<{changePaint:(n:number)=>void}|null>(null)
-  const [status,setStatus]=useState('starting')
   const current=useEffectEvent(()=>paint)
   useEffect(()=>{
     const controller=new AbortController()
     const host=view.current!
     const {signal}=controller
+    host.addEventListener('webglcontextlost',e=>{
+      e.preventDefault()
+      setStatus('failed')
+      controller.abort()
+      adapter.current=null
+    },{signal,capture:true})
     import('../../packages/after-midnight/turntable')
       .then(async module=>{
         if(signal.aborted)return
@@ -29,19 +37,23 @@ function Display({vehicle,paint,reduce}:{vehicle:number;paint:number;reduce:bool
         api.changePaint(current())
         setStatus('ready')
       })
-      .catch(()=>{if(!signal.aborted)setStatus('failed')})
+      .catch(err=>{
+        if(!signal.aborted)setStatus(err?.name==='NotSupportedError'?'unsupported':'failed')
+      })
     return ()=>{controller.abort();adapter.current=null}
-  },[vehicle,reduce])
+  },[vehicle,reduce,setStatus])
   useEffect(()=>{adapter.current?.changePaint(paint)},[paint])
   return <div className={'am-display '+status} tabIndex={status==='ready'?0:-1} ref={view}
-    aria-label={models[vehicle].name+' in '+finishes[paint].name+'. Drag or use left and right arrows to rotate the car.'} role="img">
-    {status==='failed'&&<p>3D preview unavailable. Driving requires WebGL 2.</p>}
-  </div>
+    aria-label={status==='ready'?models[vehicle].name+' in '+finishes[paint].name+'. Drag or use left and right arrows to rotate the car.':'A car above the harbour'} role="img"/>
 }
 export default function Garage(props:TitleProps){
   const {game,last,profile,prefs,enter,book}=props
   const [selected,select]=useState(last?.level)
   const level=selected!==undefined&&unlocked(book,selected)?selected:firstOpen(game.id,book)
+  const [preview,status]=useState<Preview>('starting')
+  const [attempt,remount]=useState(0)
+  const failed=preview==='unsupported'||preview==='failed'
+  const retry=()=>{status('starting');remount(n=>n+1)}
   const [vehicle,choose]=useState(last?.vehicle??0)
   const [paint,color]=useState(last?.paint??0)
   const [ghost,giveGhost]=useState(last?.ghost??true)
@@ -58,7 +70,7 @@ export default function Garage(props:TitleProps){
   const reset=()=>{choose(0);color(0)}
   return <div className="am-garage">
     <TitleTools {...props}/>
-    <Display vehicle={vehicle} paint={paint} reduce={prefs.reduce}/>
+    <Display key={attempt} vehicle={vehicle} paint={paint} reduce={prefs.reduce} status={preview} setStatus={status}/>
     <div className="am-fade"/>
     <div className="am-program">
       <h1><MidnightMark/></h1>
@@ -69,22 +81,32 @@ export default function Garage(props:TitleProps){
         {best&&<div className="am-best"><Medals n={best.medal}/> Best {score(route.target?best.score:best.time)}</div>}
       </div>
       <div className="am-decide">
-        <button className="ar-primary" onClick={locked?reset:go}><Icon name={locked?'retry':'play'} size={17}/>{locked?'Use starter car':'Start event'}</button>
+        <button className="ar-primary" onClick={failed?retry:locked?reset:go}>
+          <Icon name={failed||locked?'retry':'play'} size={17}/>{failed?'Retry 3D':locked?'Use starter car':'Start event'}
+        </button>
         <button className="ar-secondary" onClick={()=>show('route')}>Events <span>{code(level)} / 10</span></button>
       </div>
       <div className="am-sub">
         <button className="ar-text" onClick={()=>show('guide')}><Icon name="pad" size={20}/> How to play</button>
-        <label><input type="checkbox" checked={ghost} onChange={e=>giveGhost(e.target.checked)}/> Personal ghost</label>
+        {!failed&&<label><input type="checkbox" checked={ghost} onChange={e=>giveGhost(e.target.checked)}/> Personal ghost</label>}
       </div>
     </div>
-    <div className="am-chassis">
+    {failed?<div className="am-chassis am-unsupported" role="status">
+      {preview==='unsupported'?<>
+        <strong>Driving requires WebGL 2</strong>
+        <span>Enable graphics acceleration or return to the arcade to play The Last Lantern.</span>
+      </>:<>
+        <strong>The garage couldn’t load</strong>
+        <span>Check your connection and try again.</span>
+      </>}
+    </div>:<div className="am-chassis">
       <div className="am-swap">
-        <button className="ar-icon" aria-label="Previous car" onClick={()=>choose((vehicle+2)%3)}><Icon name="left"/></button>
+        <button className="ar-icon" aria-label="Previous car" onClick={()=>{status('starting');choose((vehicle+2)%3)}}><Icon name="left"/></button>
         <div aria-live="polite">
           <small>{models[vehicle].type}</small>
           <b>{models[vehicle].name}</b>
         </div>
-        <button className="ar-icon" aria-label="Next car" onClick={()=>choose((vehicle+1)%3)}><Icon name="right"/></button>
+        <button className="ar-icon" aria-label="Next car" onClick={()=>{status('starting');choose((vehicle+1)%3)}}><Icon name="right"/></button>
       </div>
       <div className="am-swatches" role="group" aria-label="Body colour">
         {finishes.map(({hex,name},i)=>
@@ -93,8 +115,8 @@ export default function Garage(props:TitleProps){
             <i style={{backgroundColor:hex}}>{paintLocks[i]>won&&<Icon name="lock" size={13}/>}</i>
           </button>)}
       </div>
-      <p aria-live="polite">{locked?'Win '+lock+' event'+(lock===1?'':'s')+' to unlock':finishes[paint].name+' · Drag car to rotate'}</p>
-    </div>
+      <p aria-live="polite">{preview==='starting'?'Preparing the garage…':locked?'Win '+lock+' event'+(lock===1?'':'s')+' to unlock':finishes[paint].name+' · Drag car to rotate'}</p>
+    </div>}
     {sheet==='route'&&<Sheet close={()=>show(null)} title="Events">
       <p className="ar-help">Win an event to open the next one. The Kite S unlocks after three wins and the Tempest after six.</p>
       <div className="am-list">{courses.map((r,i)=>{

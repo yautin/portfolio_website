@@ -188,3 +188,8 @@
 .arcade.is-still .af-art img{transform:none!important}
 @media(prefers-reduced-motion:reduce){.af-lobby .af-art img{transform:none!important}}
 @media(forced-colors:active){.af-lobby .af-art{display:none}.af-lobby .af-play{border:1px solid LinkText}}
+
+.af-pad-tips,.arcade[data-pad=true] .af-inputs{display:none}
+.arcade[data-pad=true] .af-pad-tips{display:flex;gap:10px;align-items:center;margin-right:auto}
+.af-pad-tips b{font:700 .89em/1 Booth,sans-serif;padding:5px 8px;color:var(--paper);border:1px solid var(--line);border-radius:4px}
+@media(max-width:710px){.af-pad-tips{width:100%;justify-content:space-between;gap:4px}}

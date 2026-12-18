@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {clamp,smooth} from '../platform/math'
 import type {Launch,View} from '../platform/types'
-import {backdrop,discardTree,lighting,loadScene,skyFunctions} from './graphics'
+import {backdrop,discardTree,lighting,openScene,skyFunctions} from './graphics'
 import {tarmac} from './asphalt'
 import {structures} from './harbour'
 import {cityMaterial,glows,Block} from './scenery'
@@ -30,9 +30,7 @@ function clearGeometry(node:T.Object3D){
   node.removeFromParent()
 }
 export async function buildCity(host:HTMLElement,track:Track,launch:Launch,signal:AbortSignal,loaded:(p:number)=>void){
-  const {sky,model,skies,trees}=await loadScene(launch.vehicle,signal,loaded,track.course.area,!!track.course.transfers)
-  signal.throwIfAborted()
-  const renderer=new T.WebGLRenderer({alpha:false,antialias:true,powerPreference:'high-performance'})
+  const {sky,model,skies,trees,renderer}=await openScene('high-performance',launch.vehicle,signal,loaded,track.course.area,!!track.course.transfers)
   renderer.setClearColor(0x181329)
   host.append(renderer.domElement)
   const lights=lighting(sky,launch.paint)
@@ -225,7 +223,7 @@ export async function buildCity(host:HTMLElement,track:Track,launch:Launch,signa
     atlas.dispose()
     for(const texture of skies){texture.dispose();texture.image.close()}
     renderer.dispose()
-    renderer.forceContextLoss()
+    if(!renderer.getContext().isContextLost())renderer.forceContextLoss()
     renderer.domElement.remove()
   }
   const stats=()=>({...renderer.info.render,...renderer.info.memory,programs:renderer.info.programs?.length})

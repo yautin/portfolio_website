@@ -1,4 +1,5 @@
-import {useEffect,useRef} from 'react'
+import {useEffect,useEffectEvent,useRef} from 'react'
+import {useAudioGate} from '../../packages/ui/useAudioGate'
 import {Rack} from '../../packages/audio/rack'
 import {Icon} from '../../packages/ui/Icons'
 import type {Config} from '../../packages/ui/Settings'
@@ -33,16 +34,27 @@ function phrase(ctx:AudioContext,after:boolean){
 export default function Fable({after,audio,launch,prefs,setPrefs,close}:Props){
   const btn=useRef<HTMLButtonElement>(null)
   const deck=useRef<Rack|null>(null)
+  const locked=useAudioGate(audio)
+  const levels=useEffectEvent(()=>prefs.audio)
   useEffect(()=>{
     btn.current?.focus({preventScroll:true})
     if(!audio)return
-    try{deck.current=phrase(audio,after)}catch{return}
+    function begin(){
+      if(!audio||audio.state!=='running'||deck.current)return
+      try{
+        deck.current=phrase(audio,after)
+        deck.current.settings(levels())
+      }catch{return}
+    }
+    begin()
+    audio.addEventListener('statechange',begin)
     function visibility(){
       if(document.hidden)void audio?.suspend().catch(()=>{})
       else void audio?.resume().catch(()=>{})
     }
     document.addEventListener('visibilitychange',visibility)
     return ()=>{
+      audio?.removeEventListener('statechange',begin)
       document.removeEventListener('visibilitychange',visibility)
       deck.current?.destroy()
       deck.current=null
@@ -64,10 +76,12 @@ export default function Fable({after,audio,launch,prefs,setPrefs,close}:Props){
     <header className="ar-title-tools">
       <button className="ar-text" onClick={()=>close(false)}><Icon name="back"/> Chapters</button>
       {launch&&<button className="ar-text ll-skip" onClick={()=>close(true)}>Skip <Icon name="skip" size={19}/></button>}
+      {audio&&(locked&&!mute?<button className="ar-unlock" data-unlock onClick={()=>void audio.resume().catch(()=>{})}>
+        <Icon name="muted" size={16}/>Enable sound</button>:
       <button className="ar-icon" aria-label={mute?'Enable sound':'Mute sound'}
         onClick={()=>setPrefs({...prefs,audio:{...prefs.audio,mute:!mute}})}>
         <Icon name={mute?'muted':'sound'}/>
-      </button>
+      </button>)}
     </header>
     <div className="ll-page">
       <div className="ar-kicker"><Icon name={after?'crane':'lantern'} size={21}/>{after?'Epilogue':'Prologue'}</div>

@@ -9,10 +9,15 @@ type Listeners={
   progress:(fraction:number)=>void; state:(report:Report)=>void; hud:(snapshot:ScoreDisplay)=>void
   record:(result:Result)=>void; warning:(message:string)=>void
 }
+function resumeAudio(audio:AudioContext){
+  if(audio.state!=='running'&&(!navigator.userActivation||navigator.userActivation.hasBeenActive)){
+    void audio.resume().catch(()=>{})
+  }
+}
 export function unlockAudio(){
   try{
     const audio=new AudioContext({latencyHint:'interactive'})
-    void audio.resume().catch(()=>{})
+    resumeAudio(audio)
     return audio
   }catch{return null}
 }
@@ -49,6 +54,11 @@ export class Engine {
       e.preventDefault()
       this.fail('The graphics connection was lost. Reload the scene to retry.')
     },{...options,capture:true})
+    audio?.addEventListener('statechange',()=>{
+      if(this.status!=='playing'||this.disposed)return
+      if(audio.state==='running')this.startScore()
+      else if(this.deck&&!this.prefs.audio.mute)this.pause()
+    },options)
     if(!audio)notify.warning('Audio is unavailable on this device. You can still play.')
   }
   async load(){
@@ -56,10 +66,13 @@ export class Engine {
       const {create,score}=await this.game.load()
       if(this.disposed)return
       this.compose=score
-      this.session=create(this.launch,(event,pan)=>this.deck?.cue(event,pan))
+      this.session=create(this.launch,(event,pan)=>{
+        if(this.audio?.state==='running')this.deck?.cue(event,pan)
+      })
       await this.session.mount(this.host,this.abort.signal,p=>{if(!this.disposed)this.notify.progress(p)})
       if(this.disposed||this.status==='error')return
       this.resize()
+      this.notify.hud(this.session.hud())
       this.resumeOrPause()
     }catch(err){
       if(this.disposed)return
@@ -93,21 +106,22 @@ export class Engine {
     this.change('error',text)
     void this.audio?.suspend().catch(()=>{})
   }
+  private startScore(){
+    const {audio,compose}=this
+    if(this.deck||!audio||!compose||audio.state!=='running')return
+    try{
+      this.deck=new Rack(audio,compose)
+      this.deck.settings(this.prefs.audio)
+    }catch{this.notify.warning('Sound could not start. You can still play.')}
+  }
   private start(){
     if(this.disposed||!this.session)return
     this.clock.reset()
     this.last=-1
     this.lastHud=-1
-    if(this.audio&&this.compose){
-      void this.audio.resume().catch(()=>{})
-      if(!this.deck){
-        try{
-          this.deck=new Rack(this.audio,this.compose)
-          this.deck.settings(this.prefs.audio)
-        }catch{this.notify.warning('Sound could not start. You can still play.')}
-      }
-    }
+    if(this.audio)resumeAudio(this.audio)
     this.change('playing')
+    this.startScore()
     this.raf=requestAnimationFrame(this.update)
   }
   pause(){
@@ -132,10 +146,11 @@ export class Engine {
   press(pointer:number,action:Action){this.controls.press(pointer,action)}
   release(pointer:number){this.controls.release({pointerId:pointer})}
   configure(prefs:Preferences){
+    const visual=this.prefs.quality!==prefs.quality||this.prefs.reduce!==prefs.reduce
     if(this.prefs.quality!==prefs.quality){this.low=false;this.samples=[]}
     this.controls.prefs=this.prefs=prefs
     this.deck?.settings(prefs.audio)
-    if(this.session&&this.status!=='loading')this.resize()
+    if(visual&&this.session&&this.status!=='loading')this.resize()
   }
   private resize(){
     if(!this.session||this.disposed||this.status==='error')return
@@ -161,7 +176,7 @@ export class Engine {
         if(this.controls.active)session.step(input,this.prefs)
       })
       if(!this.controls.active)return
-      this.deck?.update(session.sound())
+      if(this.audio?.state==='running')this.deck?.update(session.sound())
       const status=session.status()
       session.render(status==='playing'?alpha:1)
       if(this.lastHud<0||ms-this.lastHud>=32||status!=='playing'){

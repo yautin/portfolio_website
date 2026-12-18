@@ -14,3 +14,11 @@ Use Node 22.23 or newer with the project's npm lock, Chrome and Playwright. Run 
 ## Verification
 
 Run the Node suite, application and arcade TypeScript checks, repository lint excluding ignored context, then the browser suites. Keep synthetic private fixtures outside the served tree. Record platform, build, quality, view size and frame statistics beside captures. Authenticate only against local fixtures during testing.
+
+## Local release checks
+
+Build with `npm run build`. Start `node arcade/tools/preview.mjs` to serve the static output on 127.0.0.1:4212 using the public headers from vercel.json. Set ARCADE_PORT to override it. This preview intentionally excludes private routes and server functions.
+
+For the browser lab, the sibling Tools workspace has axe-core 4.14.1 and Deno 2.9.9. Use `node arcade/tools/browser-check.mjs chrome --capture --axe` to inspect the two launch paths, dialog states, previews, playing, pause and return. Use `--mobile` for the touch profile. Run without `--axe` for the CSP-only smoke pass. Replace chrome with webkit or firefox after installing the matching Playwright browser. This workstation has WebKit in the Playwright cache and Firefox under `PLAYWRIGHT_BROWSERS_PATH="$PWD/../Arcade-Studio/Tools/browsers"`. The worker writes under the sibling Captures and Logs folders. Override ARCADE_STUDIO for a different root or ARCADE_TAKE for a run label. The script rejects non-loopback requests.
+
+Use `PLAYWRIGHT_CHANNEL=chrome npm run test:e2e` for the host and public controls. The mobile multitouch test uses Chrome DevTools touch events. Keyboard fullscreen testing uses the desktop profile. These are deliberately separate cases.

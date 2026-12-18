@@ -28,7 +28,7 @@ function Dash({game,data:d,launch,prefs}:Panel){
       <strong className={remaining<15?'is-late':''}>{time(remaining)}</strong>
     </div>
     <div className="am-route">
-      <div className="am-track">
+      <div className="am-track" role="progressbar" aria-label="Event progress" aria-valuenow={Math.round(clamp(d.progress)*100)}>
         <span style={{width:percent(d.progress)}}/>
         {c.signals.map(([at])=><i key={at} aria-hidden="true" style={{left:percent(at/distance(c))}}/>)}
       </div>
@@ -39,7 +39,7 @@ function Dash({game,data:d,launch,prefs}:Panel){
     </div>
     <div className="am-speed">
       <div className="am-velocity"><strong>{d.speed}</strong><small>km/h</small><span>{d.gear}</span></div>
-      <div className="am-meter" aria-label="RPM"><span style={{width:percent(d.rpm||0)}}/></div>
+      <div className="am-meter" role="meter" aria-label="Engine speed" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(clamp(d.rpm||0)*100)}><span style={{width:percent(d.rpm||0)}}/></div>
       <div className={'am-charge'+(shifter?' is-on':'')}><Icon name="lightning" size={15}/><span>Boost</span><div><i style={{width:percent(d.boost||0)}}/></div></div>
     </div>
     <div className={'am-score'+(slide?' is-drifting':'')}>
@@ -51,7 +51,7 @@ function Dash({game,data:d,launch,prefs}:Panel){
     <div className="am-read">
       {d.message&&d.message!=='Accelerate'?<span role="status" className={d.time<.6?'am-count':'am-note'}>{d.message}</span>:
         close?<span className="am-guide">{last[1]<-3.15?'←':last[1]>3.15?'→':'◆'} {Math.ceil(last[0]/10)*10} m</span>:
-        Math.abs(turn)>.35&&<span className="am-guide" aria-label={turn<0?'Bend to the left':'Bend to the right'}>{turn<0?'‹‹':'››'}</span>}
+        Math.abs(turn)>.35&&<span className="am-guide" role="img" aria-label={turn<0?'Bend to the left':'Bend to the right'}>{turn<0?'‹‹':'››'}</span>}
     </div>
     {tutorial&&<div className="am-hint">{hint}</div>}
   </>
@@ -95,7 +95,7 @@ function Light({data:d,game,prefs,launch}:Panel){
   const guardian=launch.level===3?'Heron of the ford':launch.level===7?'The last dancer':'The guardian  ·  Vow '+['I','II','III'][d.vow||0]
   return <>
     <div className="ll-vitals">
-      <div className="ll-hearts" role="img" aria-label={d.hearts+' of '+d.health+' health'}>
+      <div className="ll-hearts" role="img" aria-label={(d.hearts??5)+' of '+(d.health??5)+' health'}>
         {Array.from({length:d.health||5},(_,i)=><i className={i<(d.hearts??0)?'lit':''} key={i}>
           <svg aria-hidden="true" viewBox="0 0 22 31"><path d="M11 1Q20 11 20 19A9 9 0 0 1 2 19Q2 11 11 1Z"/><path d="M11 13Q16 19 15 22A4.3 4.3 0 0 1 7 22Q6 19 11 13Z"/></svg>
         </i>)}
@@ -104,18 +104,18 @@ function Light({data:d,game,prefs,launch}:Panel){
         <span className={d.charge?'is-lit':''}>Dash{d.charge?' ✓':' …'}</span>
       </div>
     </div>
-    <div className="ll-line"><i style={{width:percent(d.progress)}}/></div>
+    <div className="ll-line" role="progressbar" aria-label="Stage progress" aria-valuenow={Math.round(clamp(d.progress)*100)}><i style={{width:percent(d.progress)}}/></div>
     <div className="ll-collect"><b>{launch.trial?time(d.time):d.score.toLocaleString('en-US')}</b>
-      {(d.combo||0)>1&&<span>×{d.combo}</span>}<span className={d.found?'is-lit':''} aria-label={d.found?'Memory found':'Find the crane'}><Icon name="crane" size={23}/></span>
+      {(d.combo||0)>1&&<span>×{d.combo}</span>}<span className={d.found?'is-lit':''} role="img" aria-label={d.found?'Memory found':'Find the crane'}><Icon name="crane" size={23}/></span>
     </div>
-    {d.boss!=null&&<div className="ll-vow"><span>{guardian}</span><div><b style={{width:percent(d.boss)}}/></div></div>}
+    {d.boss!=null&&<div className="ll-vow"><span>{guardian}</span><div role="meter" aria-label="Guardian strength" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(clamp(d.boss)*100)}><b style={{width:percent(d.boss)}}/></div></div>}
     <div className="ll-prompt" role="status">
       {d.message?<span className="ll-note">{d.message}</span>:hint&&<span className="ll-caption">{hint}</span>}
     </div>
   </>
 }
 export function Hud(props:Panel){
-  return <div className="ar-hud" aria-label="Game status">
+  return <div className="ar-hud" role="group" aria-label="Game status">
     {props.launch.id==='after-midnight'?<Dash {...props}/>:<Light {...props}/>}
   </div>
 }

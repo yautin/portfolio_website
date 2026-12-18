@@ -8,6 +8,17 @@ export const keyName=(key:string)=>key.replace(/^Key|^Digit/,'').replace('ShiftL
 const arrows:Partial<Record<Action,string>>={left:'ArrowLeft',right:'ArrowRight',up:'ArrowUp',down:'ArrowDown'}
 const padIndex:Record<Action,number>={left:14,right:15,up:12,down:13,a:0,b:2,c:1,d:3}
 
+// Access may be denied by an embedding page's permissions policy.
+export function controller(){
+  try{return Array.from(navigator.getGamepads?.()??[]).find(p=>p?.connected)}
+  catch{return undefined}
+}
+
+// A button that just started or resumed play belongs to the menu until
+// released. Otherwise Start immediately pauses again, and A can spend a jump.
+let menuButton:number|undefined
+export function consumeButton(index?:number){menuButton=index}
+
 export function axis(x:number,deadzone:number) {
   return Math.sign(x)*clamp((Math.abs(x)-deadzone)/(1-deadzone))
 }
@@ -18,7 +29,7 @@ export class Input {
   fingers = new Map<number,Action>()
   private taps=new Set<Action>()
   private startWasDown=false
-  private connected=false
+  private connected?:number
   padActive=false
   private root=new AbortController()
   active=false
@@ -33,6 +44,7 @@ export class Input {
       this.padActive=false
       const a=this.resolve(e.code)
       if(a) {
+        if(e.code==='Space'&&e.target instanceof HTMLElement&&e.target.closest('button, input, select, a'))return
         e.preventDefault()
         this.held.add(e.code)
         if (!e.repeat)this.taps.add(a)
@@ -42,9 +54,11 @@ export class Input {
     window.addEventListener('pointerup',this.release,opts)
     window.addEventListener('pointercancel',this.release,opts)
     window.addEventListener('blur',()=>this.reset(),opts)
-    window.addEventListener('gamepaddisconnected',()=>{
-      if(this.active && this.connected)this.pause()
-      this.connected=false
+    window.addEventListener('gamepaddisconnected',event=>{
+      if(this.connected===undefined||event.gamepad&&this.connected!==event.gamepad.index)return
+      if(this.active)this.pause()
+      this.startWasDown=false
+      this.connected=undefined
       this.padActive=false
     },opts)
   }
@@ -71,15 +85,18 @@ export class Input {
     for(const a of this.fingers.values())values[a]=1
     for(const a of this.taps)values[a]=1
     this.taps.clear()
-    const pad=navigator.getGamepads?.()?.find(p=>p?.connected)
+    const pad=controller()
     if(pad){
-      this.connected=true
-      const pressed=!!pad.buttons[9]?.pressed
+      this.connected=pad.index??0
+      if(menuButton!=null&&!pad.buttons[menuButton]?.pressed)menuButton=undefined
+      const pressed=menuButton!==9&&!!pad.buttons[9]?.pressed
       if(pressed && !this.startWasDown)this.pause()
       this.startWasDown=pressed
       const x=axis(pad.axes[0]||0,this.prefs.deadzone)
       if(Math.abs(x)>.1||pad.buttons.some(b=>b.pressed))this.padActive=true
-      for(const a of Object.keys(values) as Action[])values[a]=Math.max(values[a],pad.buttons[padIndex[a]]?.value||0)
+      for(const a of Object.keys(values) as Action[]){
+        if(padIndex[a]!==menuButton)values[a]=Math.max(values[a],pad.buttons[padIndex[a]]?.value||0)
+      }
       values.left=Math.max(values.left,-x)
       values.right=Math.max(values.right,x)
       if(this.game.id==='after-midnight'){

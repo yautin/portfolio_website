@@ -34,6 +34,6 @@ export function KeyGuide({game,prefs}:Pick<TitleProps,'game'|'prefs'>){
   </div>
 }
 export function Medals({n}:{n:number}){
-  return <span className="ar-medals" aria-label={n+' of 3 stars'}>{[1,2,3].map(i=>
+  return <span className="ar-medals" role="img" aria-label={n+' of 3 stars'}>{[1,2,3].map(i=>
     <i key={i} data-lit={n>=i}><Icon name="medal" size={14}/></i>)}</span>
 }

@@ -1,4 +1,5 @@
 import {lazy,Suspense,useState,useCallback,useEffect,useLayoutEffect} from 'react'
+import {useMenuPad} from '../input/menus'
 import {unlockAudio} from '../platform/engine'
 import type {GameMeta,Launch,RecordBook,Result} from '../platform/types'
 import {Player} from './Player'
@@ -15,6 +16,7 @@ type GameProps=Config&{
 export function Game(props:GameProps){
   const {game,save,prefs,setPrefs}=props
   const [play,setPlay]=useState<{launch:Launch;audio:AudioContext|null;at:number}>()
+  useMenuPad(!play)
   const [last,setLast]=useState<Launch|null>(null)
   const [story,read]=useState<{after:boolean;audio:AudioContext|null;launch?:Launch}>()
   const openStory=(after:boolean,launch?:Launch,bookmark?:Launch)=>{

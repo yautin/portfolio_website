@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {clamp} from '../platform/math'
-import {loadScene,lighting,palette,backdrop,discardTree,skyFunctions} from './graphics'
+import {openScene,lighting,palette,backdrop,discardTree,skyFunctions} from './graphics'
 import {rig} from './vehicle'
 import {idle} from './physics'
 import {finishes,models} from './routes'
@@ -63,9 +63,7 @@ function dock(){
 
 /** Stationary garage display. Render on a change or a short drag glide only. */
 export async function turntable(host:HTMLElement,model:number,paint:number,reduce:boolean,signal:AbortSignal){
-  const {sky,model:source}=await loadScene(model,signal,()=>{})
-  signal.throwIfAborted()
-  const renderer=new T.WebGLRenderer({alpha:false,antialias:true,powerPreference:'low-power'})
+  const {sky,model:source,renderer}=await openScene('low-power',model,signal,()=>{})
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(39,1,.12,348)
   const light=lighting(sky,paint)
   const body=rig(source,light,model)
@@ -135,7 +133,10 @@ export async function turntable(host:HTMLElement,model:number,paint:number,reduc
       update()
     }
   },opts)
+  let disposed=false
   const release=()=>{
+    if(disposed)return
+    disposed=true
     cancelAnimationFrame(raf)
     watch.disconnect()
     boundary.traverse(o=>{if(o instanceof T.InstancedMesh)o.dispose()})
@@ -143,9 +144,10 @@ export async function turntable(host:HTMLElement,model:number,paint:number,reduc
     sky.dispose()
     sky.image.close()
     renderer.dispose()
-    renderer.forceContextLoss()
+    if(!renderer.getContext().isContextLost())renderer.forceContextLoss()
     canvas.remove()
   }
+  if(signal.aborted){release();signal.throwIfAborted()}
   signal.addEventListener('abort',release,{once:true})
   try{resize()}catch(error){release();throw error}
   return {

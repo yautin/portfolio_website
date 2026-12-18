@@ -1,5 +1,6 @@
 import {useState} from 'react'
 import type {ReactNode} from 'react'
+import {useMenuPad} from '../../packages/input/menus'
 import {Link} from 'react-router'
 import {Icon} from '../../packages/ui/Icons'
 import {LanternMark,MidnightMark} from '../../packages/ui/Marks'
@@ -45,6 +46,7 @@ function Poster({game,clears,watch}:{game:GameMeta;clears:number;watch:()=>void}
   </article>
 }
 export default function Foyer({books,signedIn,account,prefs,setPrefs,support,extra}:Props){
+  useMenuPad()
   const [open,show]=useState<'settings'|'credits'|GameMeta>()
   return <div className="af-lobby">
     <header className="af-top">
@@ -66,6 +68,7 @@ export default function Foyer({books,signedIn,account,prefs,setPrefs,support,ext
         <span><Icon name="pad" size={19}/> Controller</span>
         <span><Icon name="mobile" size={17}/> Touch</span>
       </span>
+      <span className="af-pad-tips"><b>A</b> Select <b>B</b> Back <b>LB / RB</b> Cycle</span>
       <button className="ar-text" onClick={()=>show('credits')}>Credits</button>
       {support&&<a href={support} target="_blank" rel="noopener noreferrer" className="ar-text">
         <Icon name="coffee" size={17}/>Buy me a coffee<Icon name="external" size={14}/></a>}

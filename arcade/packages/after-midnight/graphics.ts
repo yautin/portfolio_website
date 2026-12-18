@@ -101,3 +101,29 @@ export function backdrop(lights:Lights){
   mesh.renderOrder=-1000
   return mesh
 }
+
+// Make the WebGL check on the actual drawing surface. Holding a second probe
+// context can evict the garage on devices with a small context limit.
+export async function openScene(powerPreference:WebGLPowerPreference,...args:Parameters<typeof loadScene>) {
+  const signal=args[1]
+  signal.throwIfAborted()
+  const canvas=document.createElement('canvas')
+  const options:WebGLContextAttributes={alpha:false,antialias:true,powerPreference}
+  const context=canvas.getContext('webgl2',options) as WebGL2RenderingContext|null
+  if(!context)throw new DOMException('WebGL 2 is unavailable','NotSupportedError')
+  let renderer:T.WebGLRenderer|undefined
+  try{
+    renderer=new T.WebGLRenderer({canvas,context,...options})
+    const data=await loadScene(...args)
+    if(signal.aborted||context.isContextLost()){
+      discardTree(data.model)
+      for(const texture of data.skies){texture.dispose();texture.image.close()}
+      throw new Error('Renderer interrupted')
+    }
+    return {...data,renderer}
+  }catch(error){
+    renderer?.dispose()
+    if(!context.isContextLost())context.getExtension('WEBGL_lose_context')?.loseContext()
+    throw error
+  }
+}

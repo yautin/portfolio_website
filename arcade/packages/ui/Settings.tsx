@@ -47,7 +47,7 @@ export function Settings({prefs,setPrefs,game,close}:Config&Close&{game?:GameMet
       if(!listening||!game||e.metaKey||e.ctrlKey||e.altKey)return
       e.preventDefault()
       e.stopPropagation()
-      if(e.code==='Escape'){listen(undefined);return}
+      if(e.code==='Escape'){listen(undefined);setNotice('');return}
       if(!supported(e.code)){
         setNotice('Choose a letter other than P, a digit, Shift, space or punctuation.')
         return
@@ -70,7 +70,7 @@ export function Settings({prefs,setPrefs,game,close}:Config&Close&{game?:GameMet
     setNotice('')
   }
   return <Sheet title="Settings" close={close}>
-    <div className="ar-tabs">{tabs.map((t,i)=><button key={t} onClick={()=>{change(i);listen(undefined)}} aria-pressed={tab===i}>{t}</button>)}</div>
+    <div className="ar-tabs" role="group" aria-label="Settings sections">{tabs.map((t,i)=><button key={t} onClick={()=>{change(i);listen(undefined)}} aria-pressed={tab===i}>{t}</button>)}</div>
     {tab===0&&<>
       <label className="ar-setting">Graphics<select value={prefs.quality} onChange={e=>setPrefs({...prefs,quality:e.target.value as Preferences['quality']})}>
         <option value="auto">Automatic</option><option value="high">High</option><option value="low">Low · 30 fps</option>
@@ -93,7 +93,7 @@ export function Settings({prefs,setPrefs,game,close}:Config&Close&{game?:GameMet
       <p className="ar-help">Select a key, then press its replacement. Used keys swap places. Arrow keys also work. Press Esc or P to pause.</p>
       {actions.map(a=>game.controls[a]&&<div className="ar-setting" key={a}>
         {game.controls[a]![0]}
-        <button className="ar-key" aria-pressed={listening===a} onClick={()=>listen(listening===a?undefined:a)}>{listening===a?'Press key…':keyName(binding(game,prefs,a))}</button>
+        <button className="ar-key" aria-label={game.controls[a]![0]+(listening===a?' · Press a key':' · '+keyName(binding(game,prefs,a)))} aria-pressed={listening===a} onClick={()=>listen(listening===a?undefined:a)}>{listening===a?'Press key…':keyName(binding(game,prefs,a))}</button>
       </div>)}
       <p role="status" className="ar-help">{notice}</p>
       <p className="ar-help"><Icon name="pad" size={18}/> {game.id==='after-midnight'?'Stick to steer. RT accelerates, LT brakes, A drifts and X boosts.':'Stick to move. A jumps, X strikes, B dashes and Y places or recalls the light.'} Start pauses.</p>
