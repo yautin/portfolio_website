@@ -8,7 +8,7 @@ import { defineConfig, globalIgnores } from 'eslint/config'
 export default defineConfig([
   // dist = build output; contracts = Foundry/Solidity; supabase = Deno edge
   // functions (linted by Deno, not the app's ESLint — they use npm: imports).
-  globalIgnores(['dist', 'contracts', 'supabase']),
+  globalIgnores(['dist', 'contracts', 'supabase', 'context']),
   {
     files: ['**/*.{js,jsx}'],
     extends: [

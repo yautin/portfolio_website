@@ -1,0 +1,569 @@
+[
+  {
+    "name": "cell-sentinels/cover.webp",
+    "bytes": 168516,
+    "sha256": "f94bbe9078cc35b2f3f48d259f032e03cdefbc28f1508108b34e2fbc6f030978",
+    "origin": "Original Capillary Crossing poster composition using supplied character illustrations, tools/cell-art.mjs",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "cell-sentinels/heroes.webp",
+    "bytes": 149250,
+    "sha256": "fd46e17b05ef2362924664fe570267d4301aab26f437ca6d8a1e8d952cec13c3",
+    "origin": "UI portraits compiled from the supplied Sentinels and Invaders art sheets, tools/cell-art.mjs",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "cell-sentinels/invaders.webp",
+    "bytes": 125976,
+    "sha256": "438fb662a07d124f2588bb665cbdff98073dec3ab8fe43a4e3572a0c235ad38c",
+    "origin": "UI portraits compiled from the supplied Sentinels and Invaders art sheets, tools/cell-art.mjs",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "cell-sentinels/mark.svg",
+    "bytes": 3382,
+    "sha256": "2f844756aa62ec9dc66bb61d8fc2430cc50fb732fc223c6a5ad5ed22afd2f8c4",
+    "origin": "Original hand-lettered Cell Sentinels title mark",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "fonts/barlow-condensed-OFL.txt",
+    "bytes": 6167,
+    "sha256": "046ee27d8bddc6b6ee08eee53c96dbf3ec1f6df561644e018507dd8ffcb11d31",
+    "origin": "Fontsource, see bundled licence",
+    "rights": "SIL OFL 1.1"
+  },
+  {
+    "name": "fonts/barlow-condensed.woff2",
+    "bytes": 22464,
+    "sha256": "2515494e8cc2ca07c86ea78766cfa104b796aa6ed5d66821c01d51dbb0b52bce",
+    "origin": "Fontsource, see bundled licence",
+    "rights": "SIL OFL 1.1"
+  },
+  {
+    "name": "fonts/cormorant-garamond-OFL.txt",
+    "bytes": 4504,
+    "sha256": "732f37009943e7f4378cf37113c9bcc4716af002a8583511aa91ed5d37683e73",
+    "origin": "Fontsource, see bundled licence",
+    "rights": "SIL OFL 1.1"
+  },
+  {
+    "name": "fonts/cormorant-garamond.woff2",
+    "bytes": 23396,
+    "sha256": "ae062b6d5ae308e7edf61b28b07b9984bbb6e961b1f34d9b2c2f4389c33f21ea",
+    "origin": "Fontsource, see bundled licence",
+    "rights": "SIL OFL 1.1"
+  },
+  {
+    "name": "fonts/space-grotesk-OFL.txt",
+    "bytes": 4401,
+    "sha256": "18a4de52385f6b988782639d5d0cc1326e5a8c2de9a7f01d7b20d9aedcc60943",
+    "origin": "Fontsource, see bundled licence",
+    "rights": "SIL OFL 1.1"
+  },
+  {
+    "name": "fonts/space-grotesk.woff2",
+    "bytes": 22288,
+    "sha256": "0640890476fc1198ab4de571fb658de443c4d85b66466ec09534a8737ab1ce9d",
+    "origin": "Fontsource, see bundled licence",
+    "rights": "SIL OFL 1.1"
+  },
+  {
+    "name": "last-lantern/after.webp",
+    "bytes": 434166,
+    "sha256": "6e6724b37c8379614e2c1340e65d769ef8dd0eb2efc20de57d18116797ab8c68",
+    "origin": "Imagegen, see Studies/prompts.md",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "last-lantern/before.webp",
+    "bytes": 312020,
+    "sha256": "3fa449bcd1b0cfcca77324e7a9707df1965211aa9465e9a84b072edca6894adc",
+    "origin": "Imagegen, see Studies/prompts.md",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "last-lantern/boats.webp",
+    "bytes": 431664,
+    "sha256": "04fa9f24b7bf7f664ec50b8825475223ccec7f926acbe0fc3dc0266f99c0a6f4",
+    "origin": "Imagegen, see Studies/prompts.md",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "last-lantern/cover.webp",
+    "bytes": 408534,
+    "sha256": "87b10779061ff145c5ccc59fc2a176161796464b46f341796d0400683bc143df",
+    "origin": "Imagegen, see Studies/prompts.md",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "last-lantern/curtain.webp",
+    "bytes": 527438,
+    "sha256": "51c2717e59f183c132c1fa4a3be3dbc0de1d68a375a3be2518e3670f5050719a",
+    "origin": "Imagegen, see Studies/prompts.md",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "last-lantern/eaves.webp",
+    "bytes": 303128,
+    "sha256": "12fdc7218140844adc6b96fa618b6b0dd76c9778bc705dabb38d39861dde0534",
+    "origin": "Imagegen, see Studies/prompts.md",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "last-lantern/ferry.webp",
+    "bytes": 316980,
+    "sha256": "e3ce2582fd5315a232e5a2635273b6a18508190d281faf329761dd09e27803f1",
+    "origin": "Imagegen, see Studies/prompts.md",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "last-lantern/ford.webp",
+    "bytes": 335566,
+    "sha256": "03cb60739b8423870f085c6728ea9963c7b72864721811e5a8cafd8ac4260db3",
+    "origin": "Imagegen, see Studies/prompts.md",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "last-lantern/gallery.webp",
+    "bytes": 505262,
+    "sha256": "886899f50a4688c969b8f4419f4cc021327af546129674265c1990551ad50448",
+    "origin": "Imagegen, see Studies/prompts.md",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "last-lantern/lion.webp",
+    "bytes": 449160,
+    "sha256": "8eaa0e596f0e8b276949386bdd54a75aeadc36402b524a22311d2e8ef1511c75",
+    "origin": "Imagegen, see Studies/prompts.md",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "last-lantern/loom.webp",
+    "bytes": 322438,
+    "sha256": "9c19a4b337904ab4f11b1f0f20690ca9c03d9292ba1fec37fd2abd6374e3a2b3",
+    "origin": "Imagegen, see Studies/prompts.md",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "last-lantern/rain.webp",
+    "bytes": 317264,
+    "sha256": "36b9a7e085557ed19e8785630bab3216111aaba49c17c7162f31108fa9e776d2",
+    "origin": "Imagegen, see Studies/prompts.md",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "last-lantern/sanctuary.webp",
+    "bytes": 307566,
+    "sha256": "1617da68ce4caec781d6305f501db7f4baeb57408531418f8f84ca28b7cd1c52",
+    "origin": "Imagegen, see Studies/prompts.md",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "last-lantern/silk.webp",
+    "bytes": 423118,
+    "sha256": "496015e4ad45e6c329cbc08e487194becc25af10202138f80e164854309e0229",
+    "origin": "Imagegen, see Studies/prompts.md",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "last-lantern/spire.webp",
+    "bytes": 258840,
+    "sha256": "e86b5019e054a99eb5fb2d95ee076a7090c287a60a6746d1951bd105c1faa165",
+    "origin": "Imagegen, see Studies/prompts.md",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "last-lantern/theatre.webp",
+    "bytes": 307388,
+    "sha256": "954cce8904304eba553018eb94a6d264b3604213d7f778946e7c1d0f42474f53",
+    "origin": "Imagegen, see Studies/prompts.md",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "last-lantern/title.webp",
+    "bytes": 551124,
+    "sha256": "d2b6ee3f398fc5ab4d2897dc3aa5552ed78490523dabc099f3130d5d4ae6f340",
+    "origin": "Imagegen, see Studies/prompts.md",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "last-lantern/updraft.webp",
+    "bytes": 447230,
+    "sha256": "b5e25cd7db2eb543d1f21759d0a6c74a8cdd3a92a62edf8c52f8169fc7b228bf",
+    "origin": "Imagegen, see Studies/prompts.md",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "links/arcade.jpg",
+    "bytes": 268206,
+    "sha256": "c9ea7106a92497b9646d2245b4922f3d4adb3a2fa2c7879d7dece14f0c21e740",
+    "origin": "Cover art and title layouts, see tools/posters.mjs",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "links/cell-sentinels.jpg",
+    "bytes": 155586,
+    "sha256": "547b3eac28af08688fcb49572eabc359d19ef4b1e2c153b5070004b77d44b2de",
+    "origin": "Cover art and title layouts, see tools/posters.mjs",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "links/crownpaw-grand-prix.jpg",
+    "bytes": 165870,
+    "sha256": "d01099115977f906b837e053e09b31471ad6c52ce58a6e8c06183798eef2b152",
+    "origin": "Cover art and title layouts, see tools/posters.mjs",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "links/last-lantern.jpg",
+    "bytes": 270774,
+    "sha256": "c6045c9ff911b9c681cae9386ffeb241966aaebe6592ec764354bbcd13e692ba",
+    "origin": "Cover art and title layouts, see tools/posters.mjs",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "long-dog-grand-prix/circuits.webp",
+    "bytes": 112316,
+    "sha256": "f852bbc0a3ae7afd767cbe9f7f83156cee940a7366de60f4655b67a106085227",
+    "origin": "Original Classic cup models and scenery, tools/lineup.mjs and tools/circuits.mjs",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "long-dog-grand-prix/cover.webp",
+    "bytes": 177688,
+    "sha256": "66963df5ace898debb1cf583d7e8664dddb216483133491615ee36b9a5f9ab09",
+    "origin": "Original in-engine cover, tools/cover.mjs",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "long-dog-grand-prix/crown/biscuit.glbz",
+    "bytes": 65092,
+    "sha256": "b8e924f3500c2189b6ba5e9c75b9c53bddebc2e4dff2f5432355dcc9a3065b38",
+    "origin": "Original Pocket Racers skinned character, tools/crown-models.mjs. See QA/POCKET.md, QA/SIGNATURES.md and QA/PERFORMANCES.md for the original designs and rig revisions",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "long-dog-grand-prix/crown/bosun.glbz",
+    "bytes": 52760,
+    "sha256": "6167c58c1cd06fe8eef191e904d5f8f6ffcd05abf468491b084af8b8d85de710",
+    "origin": "Original Pocket Racers skinned character, tools/crown-models.mjs. See QA/POCKET.md, QA/SIGNATURES.md and QA/PERFORMANCES.md for the original designs and rig revisions",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "long-dog-grand-prix/crown/bramble.glbz",
+    "bytes": 313647,
+    "sha256": "30e026ecf6f2009a4fcdc4119de281946c9c579bc8513bcea80fa652ed1396b0",
+    "origin": "Original Blender vehicle, reduced and packed locally with tools/crown-models.mjs. See QA/PERFORMANCES.md for the grip refit",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "long-dog-grand-prix/crown/button-box.mp3",
+    "bytes": 25965,
+    "sha256": "e904a2d1b46e0bb3a0314e03307c408cc4c043e73cfa8ec172b90b13b92a2f4a",
+    "origin": "Ten locally designed arcade switch sounds with original ElevenLabs foley. See QA/OPENING.md",
+    "rights": "Original local layers and ElevenLabs sound effects. Verify plan before release"
+  },
+  {
+    "name": "long-dog-grand-prix/crown/coast-road.mp3",
+    "bytes": 721101,
+    "sha256": "7ef9fb33366908e6b16533041e50f944bb21c5c75defde6eb0db4bbb60be2230",
+    "origin": "Coast Road, original instrumental from an Eleven Music v2 session. Edited and mastered locally. See QA/OPENING.md",
+    "rights": "ElevenLabs Music Terms, local review. Verify plan before release"
+  },
+  {
+    "name": "long-dog-grand-prix/crown/colomba.glbz",
+    "bytes": 217239,
+    "sha256": "fb5e880df7997fb221c899187ef691661e8e1615131fa6e8ff1df8f44ad32772",
+    "origin": "Original Blender vehicle, reduced and packed locally with tools/crown-models.mjs. See QA/PERFORMANCES.md for the grip refit",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "long-dog-grand-prix/crown/crests/anchor.svg",
+    "bytes": 6157,
+    "sha256": "0261a9d5b7fe9647a9fbdc2c4ac68166cfc56179758905081f55bf59499fdc00",
+    "origin": "Original enamel course badges and die. See tools/crown/crests.mjs",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "long-dog-grand-prix/crown/crests/kingdom.svg",
+    "bytes": 5435,
+    "sha256": "89e315f94fb13f2912ab6e2288d1d2bd744a759184081c4aa25f48d7087692b0",
+    "origin": "Original enamel course badges and die. See tools/crown/crests.mjs",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "long-dog-grand-prix/crown/crests/lunar.svg",
+    "bytes": 6180,
+    "sha256": "50307867935e059e4e516bde72bde002b7927f6ce0566c914014b7455cae20a5",
+    "origin": "Original enamel course badges and die. See tools/crown/crests.mjs",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "long-dog-grand-prix/crown/crests/post.svg",
+    "bytes": 7558,
+    "sha256": "59253ea83ab195e5c15ccd10aa4d34e8096fb51875b23f7fb60081731ec5715b",
+    "origin": "Original enamel course badges and die. See tools/crown/crests.mjs",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "long-dog-grand-prix/crown/crests/shadow.svg",
+    "bytes": 8194,
+    "sha256": "54cd6d119d11f71457cd9d9c87e910c1f5e3cbb23499fff0a5bf76b0de78ae57",
+    "origin": "Original enamel course badges and die. See tools/crown/crests.mjs",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "long-dog-grand-prix/crown/crests/shuffle.svg",
+    "bytes": 5216,
+    "sha256": "ce7a5b3596e2dd25ec74d43ad2f4208cbad9366cc247231f11b3aa440b8724f1",
+    "origin": "Original enamel course badges and die. See tools/crown/crests.mjs",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "long-dog-grand-prix/crown/crests/sugar.svg",
+    "bytes": 6160,
+    "sha256": "d9317475b02b367d49ef2a50e30cbc4f21082f2bf1f22d8dbdec504924f76fc8",
+    "origin": "Original enamel course badges and die. See tools/crown/crests.mjs",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "long-dog-grand-prix/crown/crests/tram.svg",
+    "bytes": 6786,
+    "sha256": "89b3672c101006004fc5cdfe5fe87aa146412a93f0a6713ada708f3b0fa8433a",
+    "origin": "Original enamel course badges and die. See tools/crown/crests.mjs",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "long-dog-grand-prix/crown/crests/vinyl.svg",
+    "bytes": 4865,
+    "sha256": "4e52f4197fe8dfb1a679f033ca73db91d1874a037f12c0485cef7462b436ac57",
+    "origin": "Original enamel course badges and die. See tools/crown/crests.mjs",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "long-dog-grand-prix/crown/crew.webp",
+    "bytes": 48460,
+    "sha256": "c055b7046783c7fa73d62221fec9c9297a2e47c404c7dc9af12fd04286c3d278",
+    "origin": "Original UV face art from Pocket Racers vector masters, tools/crown-models.mjs",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "long-dog-grand-prix/crown/dingding.glbz",
+    "bytes": 134973,
+    "sha256": "a539b37acc23c9d45c79d73f3edb74db8b60c4760e47baa666cbcc6f761e45f6",
+    "origin": "Original custom vehicle mesh, tools/crown-models.mjs. See QA/SIGNATURES.md and QA/PERFORMANCES.md",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "long-dog-grand-prix/crown/firefly.glbz",
+    "bytes": 235080,
+    "sha256": "9a1d7b55186b988c2c07c62b1e7759e5f55b9458a37528c3227cdcd9fd9c7ab1",
+    "origin": "Original Blender vehicle, reduced and packed locally with tools/crown-models.mjs. See QA/PERFORMANCES.md for the grip refit",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "long-dog-grand-prix/crown/gliders.glbz",
+    "bytes": 274458,
+    "sha256": "48658470b0f3764582b063e0308b1cd45d916d08f66905062afab744afb3773c",
+    "origin": "Seven original articulated gliders, tools/crown-models.mjs. See QA/SIGNATURES.md",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "long-dog-grand-prix/crown/guide.webp",
+    "bytes": 279706,
+    "sha256": "329b3fcfc18cca0c01b5eb172fb5c20cea247a7961abe75244779e03af0e35fc",
+    "origin": "Original in-game demonstration frames from tools/crown/guide.mjs",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "long-dog-grand-prix/crown/kage.glbz",
+    "bytes": 132662,
+    "sha256": "39fa46fd8e1ca0c768696b74fab3ca14f8d18e9d1dec07ae793def0da916cb6e",
+    "origin": "Original custom vehicle mesh, tools/crown-models.mjs. See QA/SIGNATURES.md and QA/PERFORMANCES.md",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "long-dog-grand-prix/crown/kingdom.pack",
+    "bytes": 2403690,
+    "sha256": "5ad00f6348edbac6b9d3dc5b37322f68078c9181f225058f9b34eab2381af2f0",
+    "origin": "Original Crownpaw Kingdom meshes, lighting and placements from tools/crown/build.ts",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "long-dog-grand-prix/crown/mallow.glbz",
+    "bytes": 79454,
+    "sha256": "92436a9e4ad0fe0385a90272e1047eb7f89ae495153d2b8d7255c95302a79e1a",
+    "origin": "Original Pocket Racers skinned character, tools/crown-models.mjs. See QA/POCKET.md, QA/SIGNATURES.md and QA/PERFORMANCES.md for the original designs and rig revisions",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "long-dog-grand-prix/crown/maple.glbz",
+    "bytes": 63475,
+    "sha256": "d6719ec870fd60e9ccb0a46b4f9a94483b71cb123668c7bd72a0d2d1a8f2c399",
+    "origin": "Original Pocket Racers skinned character, tools/crown-models.mjs. See QA/POCKET.md, QA/SIGNATURES.md and QA/PERFORMANCES.md for the original designs and rig revisions",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "long-dog-grand-prix/crown/mochi.glbz",
+    "bytes": 72289,
+    "sha256": "6497151c46322e8ed95a5e40586101914b2333d1260fee7be6c05f6cfcd69c20",
+    "origin": "Original Pocket Racers skinned character, tools/crown-models.mjs. See QA/POCKET.md, QA/SIGNATURES.md and QA/PERFORMANCES.md for the original designs and rig revisions",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "long-dog-grand-prix/crown/orbit.glbz",
+    "bytes": 142821,
+    "sha256": "489656fc3ce48070db79bf486b460ef68b0fe3e5dbb42ec51b27345e3f0f0c73",
+    "origin": "Original custom vehicle mesh, tools/crown-models.mjs. See QA/SIGNATURES.md and QA/PERFORMANCES.md",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "long-dog-grand-prix/crown/pilots.webp",
+    "bytes": 69878,
+    "sha256": "4ffdce7ffa978905a474e85a0ff575d0030adf39ad45ebf9629603968b382134",
+    "origin": "In-engine portraits from tools/crown/portraits.mjs",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "long-dog-grand-prix/crown/pip.glbz",
+    "bytes": 60025,
+    "sha256": "bc6437fc6e096922082b46cb91a71650d480ce70946481df7041db92e7aa0203",
+    "origin": "Original Pocket Racers skinned character, tools/crown-models.mjs. See QA/POCKET.md, QA/SIGNATURES.md and QA/PERFORMANCES.md for the original designs and rig revisions",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "long-dog-grand-prix/crown/postcard.webp",
+    "bytes": 189912,
+    "sha256": "11d5dde8070cdd50e59ded91eea8d8c2bed0e6768c29087a9e13747cebf0afd7",
+    "origin": "Sky Falls race photograph and circuit plan via tools/crown/postcard.mjs",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "long-dog-grand-prix/crown/prizes.webp",
+    "bytes": 38196,
+    "sha256": "ced64dbff5331bb31ecf559bedf78c899badacfac5a4ba289dd461db008eb4ab",
+    "origin": "Eight enamel item models rendered in Three.js via tools/crown/prizes.mjs",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "long-dog-grand-prix/crown/reflections.webp",
+    "bytes": 119000,
+    "sha256": "b57dca3226eb1739cb8ea4f5f4ba009813e8e5273ecf0d8163cba6446d663655",
+    "origin": "Eight original environment panoramas captured inside the game using tools/crown/reflections.mjs",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "long-dog-grand-prix/crown/rides.webp",
+    "bytes": 119946,
+    "sha256": "5fb995fa4c2fbaf62d64b687db0ba481f3acad4d7a07af13cfff81bd000328db",
+    "origin": "In-engine vehicle cutouts via tools/crown/showroom.mjs",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "long-dog-grand-prix/crown/roll-call.mp3",
+    "bytes": 70965,
+    "sha256": "3800f456fe01d323bd0b0629d6feccbe36557af7f87d136d311031802eb4e4b5",
+    "origin": "Seven original driver greetings performed with ElevenLabs v4. See QA/OPENING.md",
+    "rights": "Original lines with ElevenLabs library voices. Verify voice rights and plan before release"
+  },
+  {
+    "name": "long-dog-grand-prix/crown/route.svg",
+    "bytes": 2554,
+    "sha256": "48b698449ab2638d9223869f74b1978aa5fe0d1b5f572cd3135e90db9d387d0c",
+    "origin": "Sky Falls race photograph and circuit plan via tools/crown/postcard.mjs",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "long-dog-grand-prix/crown/royal-mark.svg",
+    "bytes": 5059,
+    "sha256": "49a0a5fb113fe40819462b1e2eea35682519216f743d08b0e538f76d3a7cb77b",
+    "origin": "Original racing logotype from tools/crown/mark.mjs",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "long-dog-grand-prix/crown/shortcake.glbz",
+    "bytes": 160182,
+    "sha256": "7aa8eaf8e8ee92ce2365ccd288bc1a13f355ee875501ac34a499381c6e7a399a",
+    "origin": "Original custom vehicle mesh, tools/crown-models.mjs. See QA/SIGNATURES.md and QA/PERFORMANCES.md",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "long-dog-grand-prix/crown/sky.webp",
+    "bytes": 117500,
+    "sha256": "fccd73427f9c2deac840ac46c08c60b0e5e37890a65402aca04af8e387b32b19",
+    "origin": "Original two-layer cloud and cirrus atlas from tools/crown/clouds.mjs",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "long-dog-grand-prix/crown/special-delivery-intro.mp3",
+    "bytes": 74925,
+    "sha256": "eff3c2e03329e99a0f403f2742280e1682010de3d2ac37b42a8ccd4db9739ec8",
+    "origin": "Special Delivery, instrumental performances generated with Eleven Music v2. Unlayered recording with local trims and fades. See QA/CROWNPAW-AUDIO.md",
+    "rights": "ElevenLabs Music Terms, local review. Verify plan before release"
+  },
+  {
+    "name": "long-dog-grand-prix/crown/special-delivery-loop.mp3",
+    "bytes": 1676205,
+    "sha256": "9471661033dd01f579ee974e7f7bdfc803506243d54ab58af6817ee073561aee",
+    "origin": "Special Delivery, instrumental performances generated with Eleven Music v2. Unlayered recording with local trims and fades. See QA/CROWNPAW-AUDIO.md",
+    "rights": "ElevenLabs Music Terms, local review. Verify plan before release"
+  },
+  {
+    "name": "long-dog-grand-prix/crown/sprout.glbz",
+    "bytes": 71022,
+    "sha256": "350593215b290ac244f317557e2ef22ab40dd3e851e93bec137fa464f4458856",
+    "origin": "Original Pocket Racers skinned character, tools/crown-models.mjs. See QA/POCKET.md, QA/SIGNATURES.md and QA/PERFORMANCES.md for the original designs and rig revisions",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "long-dog-grand-prix/crown/tiles.webp",
+    "bytes": 429346,
+    "sha256": "0047200e350a78d0bde10a7413ee3980144167c36095e7e7181593e4f45f680e",
+    "origin": "Original UV paint and environment textures, see Long-Dog-Grand-Prix/CROWNPAW.md",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "long-dog-grand-prix/crown/title-h264.mp4",
+    "bytes": 2501592,
+    "sha256": "6005c8b8148b6fdeb827e5f6e69712af326d872a00d910ce409bfb4d3b410370",
+    "origin": "Silent 19.2 second race film and first frame. In-engine Crownpaw footage from tools/crown/title-film.mjs",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "long-dog-grand-prix/crown/title.mp4",
+    "bytes": 2442321,
+    "sha256": "5bdff4acaf0f19fb58f96e8bfb806c0c2edbca85790680fcec4f79f0d706198c",
+    "origin": "Silent 19.2 second race film and first frame. In-engine Crownpaw footage from tools/crown/title-film.mjs",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "long-dog-grand-prix/crown/title.webp",
+    "bytes": 147342,
+    "sha256": "ad2d79ccfce697a903dca78a75307e0cc61746a700e480a06b5b46ecdc9c5409",
+    "origin": "Silent 19.2 second race film and first frame. In-engine Crownpaw footage from tools/crown/title-film.mjs",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "long-dog-grand-prix/lineup.webp",
+    "bytes": 83008,
+    "sha256": "3b2c77862fd67e4140ad71a2eb23a371b45a28e973086ac62b2edce659444149",
+    "origin": "Original Classic cup models and scenery, tools/lineup.mjs and tools/circuits.mjs",
+    "rights": "Portfolio game release"
+  },
+  {
+    "name": "long-dog-grand-prix/preview.mp4",
+    "bytes": 7453609,
+    "sha256": "1c32819e238de19c03178555238a99f9d3401c878af1fca655a7ca8742a01d49",
+    "origin": "Captured gameplay with Special Delivery, tools/movie.mjs and hand-timed captions. See QA/CROWNPAW-AUDIO.md",
+    "rights": "ElevenLabs Music Terms, local review. Verify plan before release"
+  },
+  {
+    "name": "long-dog-grand-prix/preview.vtt",
+    "bytes": 692,
+    "sha256": "82a3d15ab175aac25b183ea6fcc3b5635af83be0c455f5adf0435382edff59b2",
+    "origin": "Captured gameplay with Special Delivery, tools/movie.mjs and hand-timed captions. See QA/CROWNPAW-AUDIO.md",
+    "rights": "Portfolio game release"
+  }
+]

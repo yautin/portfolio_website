@@ -2,7 +2,7 @@
 
 A personal portfolio for **Marco Ng**, a medical writer who specialises in promotional and educational content for healthcare professionals (HCPs).
 
-The site is a single-page React application with an interactive 3D hero, scroll-driven animations, and purpose-built sections that reframe a traditional developer portfolio around medical communications. Motion is used deliberately and respects the visitor's reduced-motion preference throughout. Tucked in the footer is a **"For Fun" games hub** with two Phaser mini-games — **Immune Defense** (a browser tower-defense) and **Microwell** (a live-cell microfluidics minesweeper) — each lazy-loaded so it never affects the site's initial load.
+The site is a single-page React application with an interactive 3D hero, scroll-driven animations, and purpose-built sections that reframe a traditional developer portfolio around medical communications. Motion is used deliberately and respects the visitor's reduced-motion preference throughout. The **For Fun** link in the footer opens the arcade. **Crownpaw Grand Prix** is playable. **The Last Lantern** and **Cell Sentinels** are in progress.
 
 Live site: https://marco-ng.com/
 
@@ -10,7 +10,7 @@ Live site: https://marco-ng.com/
 
 - **Interactive 3D hero** — a DNA-helix scene (React Three Fiber) with a rotating headline and an experience strip above “See my work”. The figures count up once on entry, or display immediately with reduced motion.
 - **Purpose-built content sections** with a consistent type scale and alternating background bands for a clear reading rhythm.
-- **Two mini-games** behind the footer's "For Fun" button (see below): **Immune Defense**, a 15-level PvZ-style lane tower defense, and **Microwell**, a single-cell-microfluidics twist on minesweeper.
+- **For Fun** has three illustrated posters. Crownpaw Grand Prix has a gameplay trailer and supports keyboard, touch and controller input.
 - **Accessible & responsive** — honours `prefers-reduced-motion`, keyboard-focusable, anchor-aware navigation, and mobile-friendly layouts.
 
 ## Sections
@@ -26,57 +26,40 @@ Live site: https://marco-ng.com/
 
 The direct-link-only `/medical-portfolio` route is intentionally absent from the navbar, homepage, footer and sitemap. It uses a server-side password gate, not a public `VITE_*` password. After authentication, a responsive, filterable PDF gallery shows private cover previews and view/download controls. Real catalog and assets stay outside this repository: production uses private Supabase Storage, with authenticated previews and sixty-second signed PDF links; development can use a private local directory. Cloud logins use a shared, service-role-only rate limiter. Local sample storage is **not uploaded by a Git/Vercel deployment**. See [setup, security boundaries and tests](docs/medical-portfolio.md) before deployment or adding work samples.
 
-## "For Fun" games hub (`/fun`)
+## For Fun
 
-The footer's **🎮 For Fun** button links to a dedicated **`/fun`** page — a games hub listing everything playable (two games: **Immune Defense** and **Microwell**). Visitors can play in-browser with progress saved locally; if accounts are configured, they can **sign in to sync progress across devices** and **reset progress per game**. A discreet **"Buy me a coffee"** button lives here (hidden until a Stripe Payment Link is set).
+Open `/fun` for the racing ticket and trailer. The hub loads the posters first. The trailer, game engines and MetaMask wallet load on demand. The two games in development have direct local routes for playtesting.
 
-- **Optional accounts** — email + password and Google sign-in via **Supabase Auth**. Cloud saves live in a single `game_saves` table protected by row-level security (each user only ever touches their own rows).
-- **Graceful degradation** — with no Supabase env vars configured, `/fun` still works fully: games play, progress persists in `localStorage`, and Supabase is **tree-shaken out of the build entirely** (zero added weight). Configure the env vars and Supabase moves into the code-split `/fun` chunk — never the portfolio landing bundle.
-- **Zero risk to gameplay** — each game keeps reading/writing its own `localStorage` keys unchanged; a thin sync layer (`src/fun/saveSync.js`) snapshots them to the cloud on change (debounced) and hydrates them on sign-in, driven per-game by a `save` descriptor in the registry.
-- **Optional Web3 reward easter egg** — when configured, beating a level lets signed-in players connect MetaMask and claim a `$CULT` ERC-20 reward on Base Sepolia. It's off (and zero-bundle-cost) unless the env vars are set; the wagmi/viem stack is a separate lazy chunk fetched only when a reward is actually offered. Minting is admin-only + server-side (a Supabase edge function using viem) with a per-level, per-account emission cap and an on-chain supply cap. Full write-up + setup: [docs/web3-setup.md](docs/web3-setup.md).
+| Game | How to play | Keyboard defaults |
+| --- | --- | --- |
+| **Crownpaw Grand Prix**<br>`/fun/crownpaw-grand-prix` | Pick one of seven drivers and one of seven vehicles for a six-racer field in [Crownpaw Kingdom](arcade/docs/Long-Dog-Grand-Prix/CROWNPAW.md). Classic cups still offer twelve dogs and sixteen circuits. WebGL 2 required. | A / D to steer, turn and hold Space to drift, release to boost, S to brake, E for item. W dives and S flares the wing. R recovers |
+| **The Last Lantern** · In progress<br>`/fun/last-lantern` | Carry a flame across twelve rooftops and temple stages. Throw light back through the knots, counter attacks, find memories and replay for time. | A / D to move, Space to jump, J to strike or parry, K to place or recall light, Shift to dash |
+| **Cell Sentinels** · In progress<br>`/fun/cell-sentinels` | Place Sentinels and guard the heart through 15 waves on Capillary Crossing. | See the [control guide](arcade/docs/QA/CELL-SENTINELS.md) |
 
-See [Optional: accounts, cloud saves & the coffee button](#optional-accounts-cloud-saves--the-coffee-button) for setup.
+Previous racing links at `/fun/long-dog-grand-prix` keep the selected driver, vehicle and glider. The save ID remains unchanged. Use P or Escape to pause. The racing guide covers remapping, sound, reduced effects, quality tiers and assists. The optional support link uses a hosted Stripe Payment Link.
 
-## Immune Defense (the game)
+The **Account** panel shows progress and allows a confirmed reset of one game. Each player has a separate record on this device. With [optional Supabase accounts](#optional-accounts-cloud-saves--the-coffee-button), signed-in records also sync across devices through the existing `game_saves` table. Copying a guest record to an account requires confirmation. Settings, ghosts and the three Crownpaw bests remain local. Only Classic cup records sync for the racing title.
 
-Immune Defense is a self-contained tower-defense game built with **Phaser 3**, themed around the immune system.
+Under **Account → History**, Immune Defense and Microwell are available as read-only records. Open the **Rewards** chest beside **Account** to connect MetaMask or check a legacy claim. The [wallet](docs/web3-setup.md) also remains available from History. Only the two earlier games qualify. No arcade title generates token rewards. See [continuity tests](arcade/docs/QA/CONTINUITY.md).
 
-- **Campaign** — 15 levels; lanes grow from 1 → 5 and a new defender unlocks after each level (up to 7).
-- **7 defenders** (a Plants-vs-Zombies-style role triangle re-skinned as immune cells): Antibody, Mitochondrion, Macrophage, Complement Mine, Interferon, Mast Cell, and Neutrophil — each with distinct cost, HP, and behaviour, plus in-run upgrades.
-- **6 pathogens** with escalating abilities (armoured, fast-vaulting, airborne, swarming) and **boss encounters** on levels 5/10/15.
-- **Meta & QoL** — a 20-second planning phase, star ratings and best scores, saved progress and level select (via `localStorage`), an Easy/Normal difficulty toggle, mute, and a fullscreen mode.
-- **Presentation** — hand-authored SVG art, synthesised Web-Audio SFX (no audio files), HiDPI rendering, device-responsive sizing (immersive full-screen on small screens with a rotate-to-landscape prompt in portrait).
-- **Performance** — Phaser (~1.2 MB) is loaded through a dynamic `import()`, so it is **code-split into its own chunk** and only fetched when a visitor opens the game; it never bloats the main bundle.
-
-## Microwell (the game)
-
-Microwell is a biology-themed **minesweeper** built with **Phaser 3**, framed as a **live-cell microfluidic assay (Lab-on-a-Chip)**: the board is a grid of microwell traps each holding a live cell, hidden **infected cells** (hijacked and fragile) replace mines, and the goal is to probe every healthy cell without rupturing an infected one. Under the hood it is true minesweeper (first-click-safe seeding, flood-fill reveal, 1–8 adjacency counts, flagging, chording). The live-cell framing makes the mechanics airtight — you actively *probe* cells (microinjection / electroporation / optical tweezers), and a ruptured cell's payload rides the microfluidic channels to its neighbours.
-
-- **Reframed mechanics** — a reveal is a physical **probe**; the number is the **viral load** from infected neighbours, colour-graded cyan→teal→violet→amber→red; flags are **antibody (IgG) markers**; a win is **Assay Complete**, a loss is **Contamination** (a fragile infected cell ruptures and its payload spreads through the flow).
-- **Signature twist — non-invasive scans** — each board grants a few 🔬 scans (3 Easy / 2 Normal / 2 Hard). Arm one and click any trap to image it **safely** (non-destructively): a healthy cell reveals (flooding if empty), while an infected cell is **auto-flagged with an antibody** instead of rupturing. A limited strategic lifeline.
-- **Three difficulties** — Easy 9×9 / 10 infected cells, Normal 12×12 / 26, Hard 20×16 / 58 — with per-difficulty best times and a total "assays cleared" tally saved to `localStorage`.
-- **Presentation** — brand cyan→violet gradient titles, a lab-on-a-chip menu motif, live-cell wells (cyan/teal viability glow) linked by faint microfluidic channels, synthesised Web-Audio SFX, and juice (a staggered "healing wave" on flood, an assay-complete pulse on win, a contamination ripple + shake on loss) — all gated on `prefers-reduced-motion`.
-
-Balance and persistence live in **`src/games/microwell/td/defs.js`** (difficulties, palette, save helpers).
-
-Each game is a self-contained, framework-agnostic folder under `src/games/<id>/` (`immune-defense/`, `microwell/`), consumed exclusively through its facade (`src/games/<id>/index.js`) — never its internals. The facade's `loadFactory` keeps Phaser behind a dynamic `import()` in its own lazy chunk. One generic React shell (`src/fun/GameShell.jsx`) renders any game from the registry: **adding a game = a folder in `src/games/`, sprites in `public/games/<id>/`, and one entry in `src/fun/games.js`** (whose `progress()` returns a `{ label }` the hub card shows verbatim) — hub card, cloud saves, modal chrome, and code-splitting all come free.
+For the production board, design notes, source recipes and QA evidence, start with [the arcade handbook](arcade/docs/START-HERE.md).
 
 ## Easter eggs
 
 - **Tab title** — switch away from the tab and the browser title changes to a cheeky line ("👀 The kinesin misses you"), restored on return.
 - **Kinesin divider** — clicking the walking kinesin triggers a speech-bubble complaint.
-- **The game** — described above.
+- **For Fun footer** — with motion enabled, poke the baby kinesin for a reply or tap its left portal to send out another.
 
 ## Tech stack
 
 - **React 19** + **Vite 8** — UI and build tooling.
-- **Tailwind CSS v4** (via `@tailwindcss/vite`) — styling; the theme and component classes live entirely in `src/index.css` (there is no `tailwind.config.js`).
+- **Tailwind CSS v4** for the portfolio. The arcade uses scoped styles loaded with each route.
 - **GSAP** (`@gsap/react`, `ScrollTrigger`) — entrance and scroll-driven animations.
-- **React Three Fiber** (`@react-three/fiber`, `@react-three/drei`, `@react-three/postprocessing`, `three`) — the 3D hero scene.
-- **Phaser 3** — the two code-split mini-games ("Immune Defense" and "Microwell").
-- **react-responsive** — device/orientation detection for the games' responsive shell.
-- **React Router** — client-side routing (`/` portfolio, `/fun` games hub).
-- **Supabase** (`@supabase/supabase-js`) — optional managed auth + Postgres for game accounts and cloud saves (lazy-loaded with `/fun`; omitted from the build when unconfigured).
+- **React Three Fiber** for the portfolio helix and **Three.js** directly for driving.
+- **Phaser 3** with Canvas for The Last Lantern. **Web Audio** for music, effects and ambience.
+- **react-responsive** for the hero's media queries.
+- **React Router** for portfolio and game routes.
+- **Supabase** for optional accounts, history and progress sync.
 - **Web3Forms** — serverless contact-form submissions (no backend required).
 
 ## Getting started
@@ -110,47 +93,36 @@ Then open the local URL printed in the terminal (default: `http://localhost:5173
 | `npm run build`   | Build the production bundle to `dist/`             |
 | `npm run preview` | Serve the production build locally                 |
 | `npm run lint`    | Run ESLint over the project                        |
+| `npm run typecheck` | Check Web3 and arcade TypeScript |
+| `npm test` | Run the host unit tests |
+| `npm run arcade:test` | Run game, archive and persistence tests |
+| `npm run test:e2e` | Run Playwright against the loopback test server |
+| `npm run arcade:assets -- --check` | Verify game assets against the register |
 
 ## Project structure
 
 ```
+arcade/
+  apps/              Foyer, title menus and local developer playground
+  packages/          Game simulations, renderers, audio, shared UI and input
+  tools/             Blender export, trailer capture and production board
+  tests/             Deterministic drivers, timing and record tests
+  docs/              Design documents, QA evidence, asset register and tasks
 public/
-  images/            Icons and section assets (SVG)
-  games/             Per-game sprite folders (immune-defense/, microwell/)
-  favicon.svg
+  images/            Portfolio icons and section art
+  arcade/            Optimized art, models, fonts, licences and racing trailer
 src/
-  components/        Reusable site UI and the hero 3D scene (HeroModels/)
-  sections/          Full-width page sections (Hero, Work, DrugProducts,
-                     DataDistilled, Contact)
-  games/             One self-contained folder per game (framework-agnostic)
-    immune-defense/
-      index.js           public facade — the ONLY entry point for outside code
-      factory.js         Phaser factory (createGame; entry for the lazy import)
-      scenes/            Boot / Menu / Game / Interlude scenes
-        game/              GameScene method modules, split by concern:
-                           field, hud, toolbar, placement, pause, combat, fx
-      td/                defs.js (all tuning data) + entities.js
-      ui.js              shared canvas UI kit + HiDPI camera helper
-      audio.js           synthesised Web-Audio SFX
-    microwell/           live-cell microfluidics minesweeper (same contract)
-      index.js  factory.js  audio.js  ui.js
-      scenes/            Boot / Menu / Game / End scenes
-      td/                defs.js (difficulties, palette, save helpers)
-  fun/               The /fun games hub (code-split): FunPage, AuthCard,
-                     GameShell (one generic React modal shell for any game),
-                     the games registry (per-game card + facade wiring +
-                     save descriptor), and the game-agnostic cloud save-sync
-  lib/               supabase.js — null-safe Supabase client
-  constants/         All site content/data in a single module
-  index.css          Stylesheet entry point (ordered @imports; order = cascade)
-  styles/            base / theme (tokens, dark+light) / utilities / animations
-    components/        one stylesheet per page region (navbar, hero, work,
-                       drugs, distill, contact, footer, fun, game, kinesin…)
-  App.jsx            Portfolio page composition
-  Root.jsx           Router (/ portfolio, /fun hub)
-  main.jsx           App entry point
+  components/        Site components and the hero scene
+  sections/          Portfolio sections
+  fun/               Account, history, sync and route integration
+  web3/              Optional wallet for the two earlier games
+  constants/         Portfolio content and contact links
+  styles/            Portfolio theme and presentation
+  Root.jsx           React Router entry
 supabase/
-  schema.sql         game_saves table + row-level-security policies
+  schema.sql         game_saves table and policies
+tests/
+  e2e/               Browser tests with local public and private fixtures
 ```
 
 ## Editing content
@@ -165,7 +137,7 @@ Nearly all site copy and data live in **`src/constants/index.js`**, so most upda
 - `contactEmail`, `contactLinks`, `web3formsKey` — contact details and form key
 - `supportUrl` — Stripe Payment Link for the `/fun` "Buy me a coffee" button (empty = hidden)
 
-Each game's balance and content live in its own `td/defs.js` — **`src/games/immune-defense/td/defs.js`** (defenders, pathogens, levels, difficulty) and **`src/games/microwell/td/defs.js`** (board sizes, infected-cell/scan counts, palette).
+The featured course is defined in [course.ts](arcade/packages/long-dog-grand-prix/crown/course.ts) and the Classic circuits are in [track.ts](arcade/packages/long-dog-grand-prix/track.ts). Lantern stages are defined in [chapters.ts](arcade/packages/last-lantern/chapters.ts). Each has a documented verification path in [arcade/docs](arcade/docs/START-HERE.md).
 
 > **Note:** the trial figures in `dataDistillExamples` are illustrative placeholders and should be verified against the primary publications before publishing.
 
@@ -194,7 +166,7 @@ The `/fun` hub works with no setup (local saves only). To enable **accounts + cr
    |---|---|
    | `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` | accounts + cloud saves |
    | `VITE_WEB3FORMS_KEY` | contact form (see [Contact form](#contact-form)) |
-   | `VITE_REWARD_TOKEN_ADDRESS` | `$CULT` token address — enables the reward easter egg |
+   | `VITE_REWARD_TOKEN_ADDRESS` | `$CULT` token address — configures the legacy Rewards chest alongside the functions URL |
    | `VITE_REWARD_FUNCTIONS_URL` | override for the edge-function base URL; defaults to `${VITE_SUPABASE_URL}/functions/v1` |
 
    Vite inlines these at **build** time, so changing one in Vercel requires a redeploy, not just a restart.
@@ -207,7 +179,7 @@ The `/fun` hub works with no setup (local saves only). To enable **accounts + cr
    - **Supabase** (*Authentication → Providers → Google*): paste the **Client ID + secret** from that *same* OAuth client (a mismatch between the branded/edited client and the one Supabase uses is the #1 cause of lingering issues).
    - **Consent-screen wording** (*Google Cloud → OAuth consent screen*): the **App name** controls the "Sign in to continue to …" text and must be set on the *same project* as the OAuth client; publish the app (basic email/profile scopes need no verification).
 
-Without any of this, the sign-in card shows a friendly "accounts unavailable" note and everything else still works.
+Without Supabase configuration, the panel shows guest records and device history. The sign-in controls stay hidden.
 
 ### Stripe — payments & invoicing (hosted surfaces only)
 
@@ -225,7 +197,7 @@ The site's Stripe integration uses **Stripe-hosted pages** — no Stripe API key
 ## Accessibility & performance
 
 - Animations (scroll reveals, the drug marquee, count-ups, and the kinesin animation) are disabled or reduced when the visitor has **`prefers-reduced-motion`** enabled, and anchored navigation accounts for the fixed navbar so section headings are never obscured.
-- The Phaser game **and** the `/fun` hub (with Supabase) are each **lazy-loaded on demand**, keeping both out of the portfolio's initial bundle so the landing page stays fast.
+- The hub, title screens and game engines are loaded independently. The homepage does not request game assets.
 - SPA routing uses [`vercel.json`](vercel.json) rewrites so deep links like `/fun` resolve to the app on refresh.
 
 ## Security

@@ -11,6 +11,7 @@ interface ImportMetaEnv {
 // Minimal injected-wallet (MetaMask) surface we touch directly.
 interface Window {
   ethereum?: {
+    isMetaMask?: boolean;
     request(args: { method: string; params?: unknown }): Promise<unknown>;
   };
 }
