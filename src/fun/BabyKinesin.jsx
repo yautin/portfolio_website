@@ -3,7 +3,7 @@ import KinesinFigure from "../components/KinesinFigure";
 import MicrotubuleTrack from "../components/MicrotubuleTrack";
 
 // The /fun page's own kinesins: small round ones toddling along a thin
-// microtubule at the foot of the hub, between two portals. Same anatomy
+// microtubule in the arcade footer, between two portals. Same anatomy
 // component as the portfolio's adult (src/components/KinesinFigure.jsx) with
 // baby proportions; the shorter, bouncier, waddling gait is CSS (kinesin.css).
 //
@@ -15,6 +15,8 @@ import MicrotubuleTrack from "../components/MicrotubuleTrack";
 // kinesin.css — the spawn spacing maths below is in those terms.
 const WALK_MS = 40000;
 const PORTAL_W = 56;
+// Let the first walker greet you out on the track, clear of the spawn portal.
+const HEAD_START = WALK_MS * 0.48;
 
 // How much clear track a new walker needs ahead of it. Roughly four body
 // widths, so they read as separate creatures rather than a conga line.
@@ -48,29 +50,48 @@ const Portal = ({ side, flaring }) => {
 // One walker. Its CSS animation starts when it mounts, so a freshly spawned one
 // begins at phase 0 — inside the left portal, about to step out. Each keeps its
 // own chirp so poking one doesn't make them all speak at once.
-const Walker = () => {
+const Walker = ({ headStart = 0 }) => {
   const [message, setMessage] = useState(null);
   const timerRef = useRef(null);
   const lastRef = useRef(-1);
 
-  const poke = () => {
+  const poke = (event) => {
     // never repeat the chirp that's just been shown
     let i = Math.floor(Math.random() * chirps.length);
     if (i === lastRef.current) i = (i + 1) % chirps.length;
     lastRef.current = i;
 
-    setMessage(chirps[i]);
+    const walker = event.currentTarget;
+    const lane = walker.parentElement.getBoundingClientRect();
+    const bounds = walker.getBoundingClientRect();
+    const centre = bounds.left + bounds.width / 2;
+    setMessage({ text: chirps[i], left: centre > lane.left + lane.width * 0.44 });
     clearTimeout(timerRef.current);
     timerRef.current = setTimeout(() => setMessage(null), 3500);
+  };
+
+  // A chirp can outlast the trip through the right portal. When the walker
+  // reappears on the left, face its reply into the track again.
+  const reenter = (event) => {
+    if (event.target === event.currentTarget && event.animationName === "baby-kinesin-walk") {
+      setMessage((current) => current?.left ? { ...current, left: false } : current);
+    }
   };
 
   useEffect(() => () => clearTimeout(timerRef.current), []);
 
   return (
-    <button type="button" className="baby-kinesin" aria-label="Poke the baby kinesin" onClick={poke}>
+    <button
+      type="button"
+      className="baby-kinesin"
+      style={{ animationDelay: `-${headStart}ms` }}
+      aria-label="Poke the baby kinesin"
+      onClick={poke}
+      onAnimationIteration={message ? reenter : undefined}
+    >
       {message && (
-        <span className="kinesin-bubble baby-kinesin-bubble" role="status">
-          {message}
+        <span className="kinesin-bubble baby-kinesin-bubble" data-left={message.left} role="status">
+          {message.text}
         </span>
       )}
       <KinesinFigure variant="baby" />
@@ -80,7 +101,7 @@ const Walker = () => {
 
 const BabyKinesin = () => {
   const stripRef = useRef(null);
-  const [walkers, setWalkers] = useState(() => [{ id: 0, bornAt: performance.now() }]);
+  const [walkers, setWalkers] = useState(() => [{ id: 0, bornAt: performance.now() - HEAD_START }]);
   const [flaring, setFlaring] = useState(false);
   // bumped by a timer purely to re-render when the cooldown ends; the value
   // itself is never read
@@ -131,14 +152,17 @@ const BabyKinesin = () => {
   // Derived at render rather than held in state: it is a function of the
   // walkers and the clock, and storing it would only create a second source of
   // truth to keep in sync.
+  // Leave a useful opening on a short phone-sized track, with at least
+  // one clear button width between walkers.
+  const minGap = Math.min(MIN_GAP_PX, Math.max(70, (stripW - PORTAL_W) / 4));
   const atCapacity = walkers.length >= MAX_WALKERS;
   const gap = gapToNearest();
-  const canSpawn = !atCapacity && gap >= MIN_GAP_PX;
+  const canSpawn = stripW > PORTAL_W && !atCapacity && gap >= minGap;
 
   const spawn = () => {
     // re-checked here rather than trusting the disabled attribute: that is an
     // affordance, this is the rule
-    if (atCapacity || gapToNearest() < MIN_GAP_PX) return;
+    if (!canSpawn || gapToNearest() < minGap) return;
 
     setWalkers((prev) => [...prev, { id: nextId.current++, bornAt: performance.now() }]);
     setFlaring(true);
@@ -171,7 +195,7 @@ const BabyKinesin = () => {
       <MicrotubuleTrack className="baby-kinesin-track" scale={0.6} />
 
       {walkers.map((w) => (
-        <Walker key={w.id} />
+        <Walker key={w.id} headStart={w.id === 0 ? HEAD_START : 0} />
       ))}
 
       {/* The portal itself is decorative (aria-hidden, pointer-events:none), so

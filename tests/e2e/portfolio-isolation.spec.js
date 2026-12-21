@@ -1,11 +1,17 @@
 import { test, expect } from '@playwright/test'
 
-for (const path of ['/', '/fun', '/fun/after-midnight', '/fun/last-lantern']) {
+for (const [path, selector] of [
+  ['/', 'main#main'],
+  ['/fun', '.af-bill'],
+  ['/fun/crownpaw-grand-prix', '.ar-title-tools'],
+  ['/fun/last-lantern', '.ar-title-tools'],
+  ['/fun/cell-sentinels', '.ar-cell .ar-transport'],
+]) {
   test(`${path} has no link to the medical portfolio`, async ({ page }) => {
     const requests = []
     page.on('request', (request) => requests.push(request.url()))
     await page.goto(path)
-    await expect(page.locator(path === '/' ? 'main#main' : path === '/fun' ? '.af-bill' : '.ar-title-tools')).toBeVisible()
+    await expect(page.locator(selector)).toBeVisible()
     await expect(page.locator('a[href*="medical-portfolio"]')).toHaveCount(0)
     expect(requests.some((url) => url.includes('/api/medical-portfolio'))).toBe(false)
   })

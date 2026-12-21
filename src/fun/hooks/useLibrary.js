@@ -3,9 +3,9 @@ import { Library } from "../../../arcade/packages/platform/library";
 import { cloud } from "../cloud";
 
 function clearReplays(id, profile, generation) {
-  if (id !== "after-midnight") return;
-  // The fresh generation cannot access earlier ghosts even without IndexedDB.
-  void import("../../../arcade/packages/after-midnight/replay")
+  if (id !== "long-dog-grand-prix") return;
+  // The fresh generation cannot access earlier ghosts even if local storage is unavailable.
+  void import("../../../arcade/packages/long-dog-grand-prix/replay")
     .then(({ clearLines }) => clearLines(profile, generation))
     .catch(() => {});
 }

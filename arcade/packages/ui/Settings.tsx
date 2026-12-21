@@ -41,6 +41,9 @@ export function Settings({prefs,setPrefs,game,close}:Config&Close&{game?:GameMet
   const [listening,listen]=useState<Action>()
   const [notice,setNotice]=useState('')
   const audio=prefs.audio
+  const cells=game?.id==='cell-sentinels'
+  const assist=cells?'Slow the invaders on both routes.':game?.id==='long-dog-grand-prix'?'Steering support after your first turn.':
+    game?'Extra health for the keeper.':'More steering support, extra health for the keeper and slower invaders.'
   useEffect(()=>{
     if(!listening||!game)return
     function remap(e:KeyboardEvent){
@@ -76,10 +79,10 @@ export function Settings({prefs,setPrefs,game,close}:Config&Close&{game?:GameMet
         <option value="auto">Automatic</option><option value="high">High</option><option value="low">Low · 30 fps</option>
       </select></label>
       <Toggle label="Reduced motion" checked={prefs.reduce} set={v=>setPrefs({...prefs,reduce:v})} hint="Limit shake, camera motion and particles."/>
-      <Toggle label="Touch controls" checked={prefs.touch} set={v=>setPrefs({...prefs,touch:v})}/>
-      <Toggle label="Assist" checked={prefs.assist} set={v=>setPrefs({...prefs,assist:v})} hint="More steering support and extra health for the keeper."/>
-      {game?.id==='after-midnight'&&<>
-        <Toggle label="Auto-accelerate" checked={prefs.throttle} set={v=>setPrefs({...prefs,throttle:v})} hint="Brake to slow down. Steer to catch signals."/>
+      {!cells&&<Toggle label="Touch controls" checked={prefs.touch} set={v=>setPrefs({...prefs,touch:v})}/>}
+      <Toggle label="Assist" checked={prefs.assist} set={v=>setPrefs({...prefs,assist:v})} hint={assist}/>
+      {game?.id==='long-dog-grand-prix'&&<>
+        <Toggle label="Auto-accelerate" checked={prefs.throttle} set={v=>setPrefs({...prefs,throttle:v})} hint="Brake to slow down. Drift through corners to earn a boost."/>
         <Slider label="Steering" value={prefs.sensitivity} min={.55} max={1.45} on={v=>setPrefs({...prefs,sensitivity:v})}/>
       </>}
       <Slider label="Stick dead zone" value={prefs.deadzone} min={.04} max={.38} on={v=>setPrefs({...prefs,deadzone:v})}/>
@@ -90,13 +93,15 @@ export function Settings({prefs,setPrefs,game,close}:Config&Close&{game?:GameMet
       <Toggle label="Quiet listening" checked={audio.soft} set={soft=>setPrefs({...prefs,audio:{...audio,soft}})} hint="Soften the loudest sounds in the mix."/>
     </>}
     {tab===2&&game&&<>
-      <p className="ar-help">Select a key, then press its replacement. Used keys swap places. Arrow keys also work. Press Esc or P to pause.</p>
+      <p className="ar-help">Select a key, then press its replacement. Used keys swap places. Arrow keys also work. {cells?'Esc cancels a preview. P pauses.':'Press Esc or P to pause.'}</p>
       {actions.map(a=>game.controls[a]&&<div className="ar-setting" key={a}>
         {game.controls[a]![0]}
         <button className="ar-key" aria-label={game.controls[a]![0]+(listening===a?' · Press a key':' · '+keyName(binding(game,prefs,a)))} aria-pressed={listening===a} onClick={()=>listen(listening===a?undefined:a)}>{listening===a?'Press key…':keyName(binding(game,prefs,a))}</button>
       </div>)}
       <p role="status" className="ar-help">{notice}</p>
-      <p className="ar-help"><Icon name="pad" size={18}/> {game.id==='after-midnight'?'Stick to steer. RT accelerates, LT brakes, A drifts and X boosts.':'Stick to move. A jumps, X strikes, B dashes and Y places or recalls the light.'} Start pauses.</p>
+      <p className="ar-help"><Icon name="pad" size={18}/> {cells?'Use the stick or D-pad. A confirms, X focuses controls, B cancels and Y slows cursor movement.':
+        game.id==='long-dog-grand-prix'?'Stick to steer. RT accelerates, LT brakes, A drifts and X uses an item.'+(game.controls.c?' B returns you to the road. In flight, RT dives and LT lifts.':''):'Stick to move. A jumps, X strikes, B dashes and Y places or recalls the light.'} Start pauses.</p>
+      {cells&&<p className="ar-help"><Icon name="mobile" size={18}/> Tap a sentinel, then tap or drag on the board to adjust its position. Confirm to spend ATP.</p>}
     </>}
     <div className="ar-sheet-bottom"><button className="ar-text" onClick={reset}>Reset {tab===0?'play settings':tab===1?'sound':'keys'}</button>
       <button className="ar-primary" onClick={close}>Done</button></div>

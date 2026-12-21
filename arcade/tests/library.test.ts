@@ -3,10 +3,10 @@ import test from 'node:test'
 import {blank,decode,guest,record,resetBook,storageKey} from '../packages/platform/book'
 import type {GameID,RecordBook} from '../packages/platform/types'
 import {Library, type Cloud} from '../packages/platform/library'
-import {routeKey} from '../packages/after-midnight/replay'
+import {routeKey} from '../packages/long-dog-grand-prix/replay'
 import {testDrive} from './drive'
 
-const AM='after-midnight',LL='last-lantern'
+const AM='long-dog-grand-prix',LL='last-lantern',CS='cell-sentinels'
 const a={score:800,time:139,medal:1},b={score:525,time:108,medal:2,memory:true,trialTime:82}
 function memory(){
   const data=new Map<string,RecordBook>()
@@ -148,6 +148,51 @@ test('blocked storage leaves session play intact, same-profile tabs follow bests
   assert.deepEqual(lib.snapshot().books[AM].results,{})
 })
 test('invalid levels, scores, memory flags and results are rejected',()=>{
-  const invalid={...blank(),results:{0:{...b,memory:77},1:{...a,score:Infinity},2:{...a,time:-1},10:a,90:b}}
+  const invalid={...blank(),results:{0:{...b,memory:77},1:{...a,score:Infinity},2:{...a,time:-1},16:a,90:b}}
   assert.deepEqual(decode(AM,invalid).results,{0:{score:b.score,medal:b.medal,time:b.time,trialTime:b.trialTime}})
+})
+
+test('Capillary Crossing has one compact result per local profile, even when signed in',async()=>{
+  const disk=memory(),{cloud,rows}=server(),reads:GameID[]=[]
+  const remote:Cloud={...cloud,async read(...args){reads.push(args[1]);return cloud.read(...args)}}
+  const visitor=new Library(guest,remote,disk)
+  await visitor.save(CS,0,b)
+  await visitor.save(CS,1,a)
+  const best={time:b.time,score:b.score,medal:b.medal}
+  const original=disk.read(CS,guest)
+  assert.deepEqual(original.results,{0:best})
+  assert.deepEqual(decode(CS,{...original,results:{0:{...best,medal:4}}}).results,{})
+  const alice=new Library('alice',remote,disk)
+  await alice.sync()
+  assert.deepEqual(reads,[AM,LL])
+  assert.deepEqual(alice.guestRecords(),[CS])
+  assert.deepEqual(alice.snapshot().books[CS],blank())
+  await alice.importGuest(CS)
+  await alice.save(CS,0,a)
+  const copy=disk.read(CS,'alice')
+  assert.deepEqual(copy.results,{0:{...best,score:a.score}})
+  assert.ok(Buffer.byteLength(JSON.stringify(copy))<1024)
+  const second=new Library('alice',remote,disk)
+  assert.deepEqual(second.snapshot().books[CS],copy)
+  await alice.reset(CS)
+  second.storage(storageKey(CS,'alice'))
+  assert.deepEqual(second.snapshot().books[CS].results,{})
+  assert.ok(second.snapshot().books[CS].reset!>copy.stamp)
+  assert.deepEqual(disk.read(CS,guest),original)
+  assert.deepEqual(disk.read(CS,'bob'),blank())
+  assert.deepEqual(reads,[AM,LL])
+  await alice.sync()
+  assert.deepEqual(reads,[AM,LL,AM,LL])
+  assert.equal(rows.size,0)
+})
+
+test('a full disk leaves Cell Sentinels results available in the current session only',async()=>{
+  const disk=memory(),{cloud,rows}=server()
+  const alice=new Library('alice',cloud,{...disk,write:()=>false})
+  await alice.sync()
+  await alice.save(CS,0,a)
+  assert.equal(alice.snapshot().volatile,true)
+  assert.deepEqual(alice.snapshot().books[CS].results[0],a)
+  assert.deepEqual(disk.read(CS,'alice'),blank())
+  assert.equal(rows.size,0)
 })

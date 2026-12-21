@@ -17,6 +17,18 @@ const server = await preview({
           res.end()
           return
         }
+        const url=req.url||'/'
+        const requestPath=url.split('?',1)[0]
+        const path=requestPath.replace(/\/$/,'')
+        const query=url.slice(requestPath.length)
+        const moved=config.redirects?.find(item=>item.source===path&&item.destination.startsWith('/fun/'))
+        if(moved){
+          res.writeHead(moved.permanent?308:307,{Location:moved.destination+query})
+          res.end()
+          return
+        }
+        const rule=config.rewrites.find(item=>item.source===path&&item.destination.startsWith('/entries/'))
+        if(rule)req.url=rule.destination+query
         next()
       })
     }

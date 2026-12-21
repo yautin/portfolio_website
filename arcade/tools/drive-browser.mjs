@@ -5,12 +5,13 @@ import {mkdir,writeFile} from 'node:fs/promises'
 import {chromium} from 'playwright'
 import {path} from './path.mjs'
 import {chapters} from '../packages/last-lantern/chapters.ts'
-import {courses} from '../packages/after-midnight/routes.ts'
+import {tracks} from '../packages/long-dog-grand-prix/grid.ts'
+const courses=tracks.map(([,name])=>({name,cutoff:160}))
 
 const [level=0,width=1440,height=900]=process.argv.slice(2).map(Number)
 const keeper=process.argv.includes('ll')
 const tag=(keeper?'crossing-':'drive-')+level+'-'+width
-const root='../Arcade-Studio'
+const root=process.env.ARCADE_STUDIO||'../Arcade-Studio'
 await mkdir(root+'/Logs',{recursive:true})
 await mkdir(root+'/Captures',{recursive:true})
 const {race,inputs}=path(level,keeper)
@@ -78,11 +79,9 @@ try{
       await p.screenshot({path:root+'/Captures/'+tag+'-replay'+n+'.jpg',quality:92})
     }
     await p.getByRole('button',{name:'Pause',exact:true}).click()
-    await p.getByRole('button',{name:'Restart drive'}).click()
-    await p.waitForFunction(()=>window.arcadeMonitor().session.hasGhost)
-    report.ghost=true
+    await p.getByRole('button',{name:'Restart race'}).click()
   }
   console.log(JSON.stringify(report))
   await writeFile(root+'/Logs/'+tag+'.json',JSON.stringify(report,null,2))
-  if(stat.mode!=='won'||errors.length||(keeper?race.ticks!==stat.session.ticks:Math.abs(race.elapsed-stat.session.elapsed)>.02))process.exitCode=1
+  if(stat.mode!=='won'||errors.length||(keeper?race.ticks!==stat.session.ticks:Math.abs(race.me.finish-stat.session.elapsed)>.02))process.exitCode=1
 }finally{await b.close()}

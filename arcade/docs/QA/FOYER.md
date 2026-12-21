@@ -1,4 +1,19 @@
-# Double bill
+# Arcade foyer
+
+## PLT-008 · 21 December 2026
+
+[For Fun](http://127.0.0.1:4250/fun) · [Desktop](http://127.0.0.1:4239/kingdom/encore/crownpaw-foyer.jpg) · [Phone](http://127.0.0.1:4239/kingdom/encore/crownpaw-phone.jpg) · [Poke response](http://127.0.0.1:4239/kingdom/encore/baby-kinesin.jpg)
+
+Crownpaw Grand Prix has the only Play and Trailer controls. The Last Lantern and Cell Sentinels retain their posters, **In progress** labels and direct development routes. The Lantern film and captions are archived outside the served tree. No request for either file was observed. The [race trailer](CROWNPAW-AUDIO.md) uses the new mix.
+
+With motion enabled, one baby kinesin starts near the middle of the footer track. Poke it for a short reply. The left portal adds another once there is room. The walker shares the desktop footer with input hints and the support link and takes a full row on narrower screens. Account history no longer hosts a second copy. The reduced-motion setting hides the strip.
+
+- Checked Chrome and WebKit at 320 × 568, 390 × 844, 568 × 320, 768 × 1024, 844 × 390, 1024 × 768, 1440 × 900 and 1920 × 1080. The speech bubble fit the lane and the lane stayed clear of the links and tickets. Both emulated touch profiles also accepted taps on a moving walker and the portal at 375 × 812 and retained both walkers on rotation to 812 × 375.
+- Poking the walker just before it reached the right portal originally clipped its reply after reentry. The reply now faces right when the walker returns. Rechecked the same text across the crossing in both engines at 320 and 1440 pixels. Six desktop and mobile regression cases passed after the change.
+- Checked Enter on the walker, portal cooldown, reduced motion, single-trailer focus, controller movement, dialog return, Account, Rewards and both development routes. The account tests use local fixtures. See `unplugged/logs/` and `unplugged/captures/` in the sibling studio.
+- The [arcade review](CROWNPAW-REVIEW.md) records build, accessibility and navigation checks. The December 18 notes below cover the older layout.
+
+## Original double bill
 
 ## Local development preview
 

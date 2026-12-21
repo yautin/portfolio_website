@@ -125,11 +125,10 @@
      Shares the anatomy and the leg-gait keyframes with the adult above; what
      makes it read as a baby is proportion (KinesinFigure's "baby" geometry)
      plus a quicker, bouncier, waddling gait set here. */
-  /* This optional interaction sits under the credits in the arcade. */
+  /* The strip fits between the controller hints and the arcade support link. */
   .baby-kinesin-strip {
     @apply relative w-full overflow-hidden;
     height: 100px;
-    margin-top: 2rem;
   }
 
   /* The microtubule passes THROUGH each ring: in front of the near arc (z2) and

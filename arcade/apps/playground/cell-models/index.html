@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cell Sentinels · Character study</title>
+  <style>
+    * { box-sizing:border-box }
+    body { margin:0; background:#112738; color:#fff7df; font:15px system-ui,sans-serif }
+    header { display:flex; padding:12px 20px; gap:16px; align-items:center; flex-wrap:wrap }
+    nav { display:flex; flex-wrap:wrap; gap:12px }
+    a { color:#9effde }
+    canvas { max-width:100%; display:block }
+    output, footer { margin:1em; display:block }
+    footer { max-width:68ch; line-height:1.55 }
+    footer a { display:inline-block; padding:5px 8px }
+  </style>
+</head>
+<body>
+<header><b>Cell Sentinels · Model lab</b><nav></nav></header>
+<main></main>
+<output></output>
+<footer>
+  <b>More studies</b>
+  <a href="?form=around&size=96">Four angles</a>
+  <a href="?form=around&size=96&silhouette=1">Silhouettes</a>
+  <a href="?form=wells&yaw=-16">Pearl states</a>
+  <a href="?form=base&poses=3&size=94">Attack poses</a>
+  <a href="?form=base&poses=3&size=94&ghost=1">Ghosts</a>
+  <a href="?form=final&play=1">Animated finals</a>
+  <p>Choose a Sentinel above to compare the base and five tiers from left to right.
+     Each branch has a front row followed by a rear row. Final forms show both
+     angles side by side, with two secondary upgrades where available.</p>
+  <p>For Gulp, compare <a href="?model=Gulp&form=secondary">secondary upgrades</a>
+     or <a href="?model=Gulp&form=collection&size=96&box=122&reduce=1">all 64 builds</a>.
+     Change the model name in the URL to inspect another Sentinel.</p>
+</footer>
+<script type="module" src="./view.ts"></script>
+</body>
+</html>

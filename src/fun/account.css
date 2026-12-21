@@ -59,6 +59,50 @@
 .af-archive .reward-wallet-label{font-size:13px;color:var(--ash)}
 .af-archive .reward-wallet-amount-row{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;color:var(--gold)}
 .af-archive .reward-wallet-pending,.af-archive .reward-wallet-settling{font-size:13px}
+
+/* The chest brings the wallet forward. Account history keeps its own layout. */
+.af-purse{display:grid;gap:16px}
+.af-currency{
+  display:flex;align-items:center;gap:14px;padding:16px;
+  background:radial-gradient(ellipse at 0 0,#75462f66,transparent 80%),#292128;
+  border:1px solid #ffcd843b;border-radius:5px
+}
+.af-token{width:clamp(54px,16vw,76px)}
+.af-currency strong{color:var(--gold);font:800 32px/.96 Broadcast,Impact,sans-serif;letter-spacing:.012em}
+.af-currency p{font-size:14px;line-height:1.4;margin-top:5px;text-wrap:pretty}
+.af-purse .af-ledger{font-size:14px;margin-bottom:12px;color:var(--gold);font-variant-numeric:tabular-nums}
+.af-purse .af-archive .ar-setting{margin-top:16px;border-bottom:0;padding-bottom:0}
+.af-purse .af-archive .reward-wallet{border:0;padding-top:0}
+.af-purse .reward-wallet-title{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+.af-purse .af-archive .reward-wallet-note{margin:0}
+.af-purse .reward-wallet-amount{font-size:22px;font-weight:700;margin:0}
+.af-purse .reward-wallet-addr{font-variant-numeric:tabular-nums}
+.af-purse .reward-btn{border-radius:3px}
+.af-purse .reward-btn.is-metamask{background:var(--paper);color:var(--ink);min-height:50px;font-size:15px;font-weight:700}
+.af-purse .reward-btn.is-metamask:hover{background:white}
+.af-purse .reward-btn.is-metamask svg{width:22px;height:22px}
+.af-purse .reward-wallet-actions{margin-top:12px}
+.af-purse .reward-wallet-actions .reward-btn{margin-top:0}
+.af-purse .reward-wallet .reward-wallet-disclaimer{
+  border-top:1px solid var(--line);padding-top:13px;margin-top:18px;line-height:1.52;text-wrap:pretty
+}
+.af-purse .af-archive [role=alert]{margin-top:0}
+.af-purse .af-archive .ar-text,.af-purse>.ar-text{color:var(--gold);justify-self:start}
+
+/* Keep the sign-in hint and its action on one line, after the wallet controls. */
+.af-purse[data-guest=true]{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:13px}
+.af-purse[data-guest=true] .af-archive,.af-purse[data-guest=true] .reward-wallet{display:contents}
+.af-purse[data-guest=true] .af-currency,.af-purse[data-guest=true] .af-archive>p,
+.af-purse[data-guest=true] .reward-wallet>*{grid-column:1/-1}
+.af-purse[data-guest=true] .reward-btn{margin-top:0}
+.af-purse[data-guest=true] .reward-wallet-signin{grid-column:1;order:1;margin:0}
+.af-purse[data-guest=true]>.ar-secondary{grid-column:2;order:1;min-height:44px;padding-inline:14px;border-radius:3px}
+.af-purse[data-guest=true] .reward-wallet-disclaimer{order:2;margin:0}
+@media(max-width:400px){
+  .af-currency{gap:10px;padding:12px}
+  .af-currency p{font-size:13px}
+  .af-purse[data-guest=true]>.ar-secondary{padding-inline:10px}
+}
 @media(max-width:400px){
   .af-log{font-size:13px;gap:5px 11px}
   .af-record{gap:12px}
@@ -69,6 +113,9 @@
 }
 
 @media(max-height:630px){
+  .ar-sheet:has(.af-purse) .ar-sheet-top{margin-bottom:9px}
+  .af-purse{gap:12px}
+  .af-purse .af-ledger{margin-bottom:5px}
   .ar-sheet:has(.af-auth) .ar-sheet-top{margin-bottom:5px}
   .ar-sheet:has(.af-auth) .ar-tabs{margin-bottom:8px}
   .af-auth .af-or,.ar-sheet .af-auth .ar-help{margin-block:8px}

@@ -1,8 +1,7 @@
 import { useCallback, useState } from "react";
 import { useAccount, useChainId, useConnect, useSignMessage, useSwitchChain } from "wagmi";
-import { injected } from "wagmi/connectors";
 import type { Address } from "viem";
-import { REWARD_CHAIN } from "../config";
+import { rewardConnector, REWARD_CHAIN } from "../config";
 import { claimRewards, requestNonce, RewardApiError } from "../api";
 import type { ClaimResponse, ClaimStatus, RewardItem } from "../types";
 
@@ -50,8 +49,6 @@ function messageFor(err: unknown): string {
   return "Something went wrong claiming your rewards.";
 }
 
-const hasInjectedWallet = () => typeof window !== "undefined" && "ethereum" in window;
-
 export interface UseBatchClaim {
   items: RewardItem[];
   getAccessToken: () => Promise<string | null>;
@@ -81,13 +78,13 @@ export function useBatchClaim({ items, getAccessToken, onClaimed }: UseBatchClai
     setError(null);
     setResult(null);
     try {
-      if (!hasInjectedWallet()) throw new RewardApiError("no_wallet");
       if (items.length === 0) throw new RewardApiError("bad_items");
 
       let addr = address as Address | undefined;
       if (!isConnected || !addr) {
         setStatus("connecting");
-        const connector = connectors.find((c) => c.id === "injected") ?? injected();
+        const connector = rewardConnector(connectors);
+        if (!connector) throw new RewardApiError("no_wallet");
         try {
           const res = await connectAsync({ connector });
           addr = res.accounts[0];
@@ -124,6 +121,6 @@ export function useBatchClaim({ items, getAccessToken, onClaimed }: UseBatchClai
     isConnected,
     onWrongNetwork,
     switchNetwork,
-    hasWallet: hasInjectedWallet(),
+    hasWallet: isConnected || Boolean(rewardConnector(connectors)),
   };
 }

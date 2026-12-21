@@ -1,5 +1,4 @@
 import type {Create} from '../platform/types'
-import {chapters} from './chapters'
 import {Journey} from './journey'
 import {theatre} from './theatre'
 
@@ -29,8 +28,8 @@ export const create:Create=(launch,cue)=>{
       world?.tick(g,true)
     },
     summary(){
-      const note=g.memory?chapters[launch.level].memory:'The paper crane is still hidden here.'
-      return note+'  ·  '+g.kills+' defeated  ·  '+g.parries+' parried'
+      const fights=g.kills+' defeated · '+g.parries+(g.parries===1?' parry':' parries')
+      return fights+' · '+g.falls+(g.falls===1?' fall':' falls')
     },
     debug:()=>({x:g.p.x,y:g.p.y,feet:g.p.grounded?.id,vx:g.p.vx,vy:g.p.vy,light:g.lamp.mode,
       health:g.p.hp,clock:g.clock,ticks:g.ticks,memory:g.memory,falls:g.falls,deaths:g.deaths,

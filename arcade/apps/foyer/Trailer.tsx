@@ -2,6 +2,8 @@ import {useLayoutEffect,useRef,useState} from 'react'
 import {Link} from 'react-router'
 import type {GameMeta} from '../../packages/platform/types'
 import {Icon} from '../../packages/ui/Icons'
+import {entry} from '../../packages/platform/catalogue'
+import {playable} from './programme'
 
 export function Trailer({game,close,resume}:{game:GameMeta;close:()=>void;resume:boolean}){
   const box=useRef<HTMLDialogElement>(null)
@@ -32,14 +34,14 @@ export function Trailer({game,close,resume}:{game:GameMeta;close:()=>void;resume
       <div className="af-theatre-head">
         <h2>{game.title}</h2><button className="ar-icon" aria-label="Close trailer" onClick={close}><Icon name="close"/></button>
       </div>
-      {failed?<p role="alert" className="af-missing">The trailer couldn’t load. You can still open the game.</p>:
+      {failed?<p role="alert" className="af-missing">The trailer couldn’t load.{playable(game.id)&&' You can still open the game.'}</p>:
         <video ref={film} muted controls playsInline src={base+'.mp4'} aria-label={game.title+' gameplay'}
           aria-describedby="af-about" onError={()=>unavailable(true)}>
           <track kind="captions" src={base+'.vtt'} srcLang="en" label="English"/>
         </video>}
       <div className="af-theatre-tail">
         <p id="af-about">{game.description}</p>
-        <Link state={{foyer:true}} to={'/fun/'+game.id} className="ar-primary"><Icon name="play" size={15}/>{resume?'Continue':'Play game'}</Link>
+        {playable(game.id)?<Link state={{foyer:true}} to={entry(game.id).path} className="ar-primary"><Icon name="play" size={15}/>{resume?'Continue':'Play game'}</Link>:<span className="af-progress">In progress</span>}
       </div>
     </div>
   </dialog>

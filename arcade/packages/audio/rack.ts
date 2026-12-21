@@ -9,11 +9,18 @@ type Voice={
 }
 export type Instrument={
   bpm:number
+  // Optional post-limiter trim for scores with a dense engine bed.
+  softTrim?:number
+  dispose?:()=>void
   beat:(step:number,t:number,frame:SoundFrame)=>void
   play:(event:DriverCue,t:number,pan:number,frame:SoundFrame)=>void
   automate:(frame:SoundFrame,t:number)=>void
 }
-export type Score=(rack:Rack)=>Instrument
+export type Score=((rack:Rack)=>Instrument)&{
+  // Optional, non-blocking pickup. The engine owns the signal for the
+  // whole session, including restarts that share the same audio context.
+  prepare?:(ctx:BaseAudioContext,signal:AbortSignal,enabled:boolean)=>void
+}
 const waves={
   glass:[1,.08,.018,.159,0,.02,.055,.009],
   pluck:[1,.62,.22,.18,.114,.091,.043,.12,.014,.006,.012,.024],
@@ -48,6 +55,7 @@ export class Rack {
   room:GainNode
   echo:GainNode
   duck:GainNode
+  private output:GainNode
   private clip:DynamicsCompressorNode
   private noise:AudioBuffer
   private bank=new Map<string,PeriodicWave>()
@@ -56,18 +64,19 @@ export class Rack {
   private score:Instrument
   private beatAt=0
   private step=0
+  musicEnabled=true
   private initial=true
   private done=false
   private last:SoundFrame={area:0,energy:0}
   constructor(public ctx:BaseAudioContext,compose:Score,dest:AudioNode=ctx.destination){
-    const output=line(ctx,.91,dest)
+    this.output=line(ctx,.91,dest)
     const limiter=ctx.createDynamicsCompressor()
     limiter.threshold.value=-6.4
     limiter.knee.value=3
     limiter.ratio.value=14
     limiter.attack.value=.002
     limiter.release.value=.112
-    limiter.connect(output)
+    limiter.connect(this.output)
     this.clip=ctx.createDynamicsCompressor()
     this.clip.threshold.value=-17
     this.clip.knee.value=12
@@ -121,11 +130,13 @@ export class Rack {
     return b
   }
   settings(p:AudioSettings,time=this.ctx.currentTime){
+    this.musicEnabled=!p.mute&&p.master>0&&p.music>0
     const level=(v:number)=>clamp(v)**1.43
     const set=(param:AudioParam,v:number)=>{
       if(this.initial)param.setValueAtTime(v,time)
       else smoothTo(param,v,time,.018)
     }
+    if(this.score.softTrim!==undefined)set(this.output.gain,.91*(p.soft?this.score.softTrim:1))
     set(this.master.gain,p.mute?0:level(p.master)*.91)
     for(const k of ['music','fx','ambience'] as const)set(this.buses[k].gain,level(p[k]))
     this.initial=false
@@ -146,9 +157,12 @@ export class Rack {
     source.loop=true
     return source
   }
-  sustain(source:AudioScheduledSourceNode){
-    source.start()
+  track<T extends AudioScheduledSourceNode>(source:T):T{
     this.loops.push(source)
+    return source
+  }
+  sustain(source:AudioScheduledSourceNode){
+    this.track(source).start()
   }
   send(input:AudioNode,dest:AudioNode,amount:number){
     input.connect(line(this.ctx,amount,dest))
@@ -249,6 +263,7 @@ export class Rack {
   destroy(){
     const t=this.ctx.currentTime
     this.master.disconnect()
+    this.score.dispose?.()
     for(const source of this.loops){
       source.stop(t+.005)
       source.disconnect()

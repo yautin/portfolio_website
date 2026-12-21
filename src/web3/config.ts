@@ -1,4 +1,4 @@
-import { createConfig, http } from "wagmi";
+import { type Connector, createConfig, http } from "wagmi";
 import { base, baseSepolia } from "wagmi/chains";
 import { injected } from "wagmi/connectors";
 import type { Address } from "viem";
@@ -24,6 +24,13 @@ export const wagmiConfig = createConfig({
     [base.id]: http(),
   },
 });
+
+// An EIP-6963 announcement identifies MetaMask even when another extension
+// occupies window.ethereum. Keep the existing injected-wallet fallback.
+export function rewardConnector(connectors: readonly Connector[]) {
+  return connectors.find(c => c.id === "io.metamask") ??
+    (typeof window !== "undefined" && window.ethereum ? connectors.find(c => c.id === "injected") : undefined);
+}
 
 // Feature configuration, read from Vite env at build time. All optional: when
 // unset, `rewardsConfigured` is false and the reward UI never renders (zero cost).

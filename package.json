@@ -14,7 +14,11 @@
     "test:e2e": "playwright test",
     "arcade:assets": "node arcade/tools/assets.mjs",
     "arcade:board": "node arcade/tools/board.mjs",
-    "arcade:test": "tsx --test arcade/tests/*.test.ts"
+    "arcade:test": "tsx --test arcade/tests/*.test.ts",
+    "arcade:preview": "node arcade/tools/preview.mjs",
+    "arcade:check": "node arcade/tools/browser-check.mjs",
+    "arcade:campaign": "tsx arcade/tools/campaign.mjs",
+    "arcade:bench": "node arcade/tools/bench.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

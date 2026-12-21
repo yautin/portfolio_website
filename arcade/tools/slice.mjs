@@ -12,6 +12,6 @@ await build({
   root:resolve('arcade/apps/playground'),publicDir:false,configFile:false,
   plugins:[react()],build:{target:'es2022',outDir,emptyOutDir:false}
 })
-for(const asset of ['fonts','after-midnight',...(name==='keeper'?['last-lantern']:[])]){
+for(const asset of ['fonts','long-dog-grand-prix',...(name==='keeper'?['last-lantern']:[])]){
   await cp(resolve('public/arcade',asset),resolve(outDir,'arcade',asset),{recursive:true})
 }

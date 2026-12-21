@@ -3,7 +3,17 @@ import { archive, deviceHistory, missingHistory, originals } from "./legacy";
 import { supabase } from "./supabaseClient";
 import { FLAGS } from "../config/flags";
 
-const WalletMount = lazy(() => import("../web3/WalletMount"));
+function WalletUnavailable() {
+  return (
+    <>
+      <p role="alert">The rewards wallet couldn’t load. Your game records haven’t changed.</p>
+      <button type="button" className="ar-text" onClick={() => window.location.reload()}>Reload For Fun</button>
+    </>
+  );
+}
+
+// A stale or unavailable wallet bundle should leave the rest of the arcade usable.
+const WalletMount = lazy(() => import("../web3/WalletMount").catch(() => ({ default: WalletUnavailable })));
 const rewards = FLAGS.rewards.enabled;
 
 async function readHistory(user, signal) {
@@ -35,11 +45,13 @@ function Summary({ history }) {
   );
 }
 
-export default function Archive({ user, getAccessToken }) {
+export default function Archive({ user, getAccessToken, walletOnly = false }) {
   const [device] = useState(deviceHistory);
   const [view, setView] = useState(() => user ? null : { records: device });
   const [local, include] = useState(false);
-  const [wallet, showWallet] = useState(false);
+  // Opening the chest already expresses wallet intent. History still
+  // waits for the separate button before loading any Web3 code.
+  const [wallet, showWallet] = useState(walletOnly);
   const [tick, refresh] = useState(0);
   const retry = () => { setView(null); refresh(n => n + 1); };
   useEffect(() => {
@@ -64,18 +76,24 @@ export default function Archive({ user, getAccessToken }) {
   const added = archive(extras);
   const history = archive(local ? { ...view.records, ...extras } : view.records, view.ledger);
   const hasExtra = user && (added.claimable.length || added.wins || added.stars);
+  const totals = history.settled + " claimed or submitted · " + history.claimable.length + " available";
+  const consent = hasExtra ? (
+    <label className="ar-setting">
+      <span>Include my earlier device records
+        <small>Only turn this on if these are your own games. This browser’s old saves were shared by everyone on the device.</small>
+      </span>
+      <input type="checkbox" role="switch" checked={local} onChange={e => include(e.target.checked)} />
+    </label>
+  ) : null;
   return (
     <div className="af-archive">
-      <p className="ar-kicker">{user ? "Account history" : "Device history"}</p>
-      <p className="ar-help">Records from the original two games. These games have retired.</p>
-      <Summary history={history} />
-      {!!hasExtra && (
-        <label className="ar-setting">
-          <span>Include my earlier device records
-            <small>Only turn this on if these are your own games. This browser’s old saves were shared by everyone on the device.</small>
-          </span>
-          <input type="checkbox" role="switch" checked={local} onChange={e => include(e.target.checked)} />
-        </label>
+      {!walletOnly && (
+        <>
+          <p className="ar-kicker">{user ? "Account history" : "Device history"}</p>
+          <p className="ar-help">Records from the original two games. These games have retired.</p>
+          <Summary history={history} />
+          {consent}
+        </>
       )}
       {rewards && (view.unavailable ? (
         <>
@@ -84,15 +102,15 @@ export default function Archive({ user, getAccessToken }) {
         </>
       ) : (
         <>
-          <p className="ar-help">Only the original games earn $CULT. {user
-            ? history.settled + " claimed or submitted · " + history.claimable.length + " available"
-            : "Sign in to check for unclaimed rewards."}</p>
+          {walletOnly ? user && <p className="af-ledger" role="status">{totals}</p> :
+            <p className="ar-help">Only the original games earn $CULT. {user ? totals : "Sign in to check for unclaimed rewards."}</p>}
           {wallet ? (
             <Suspense fallback={<p role="status">Opening rewards wallet…</p>}>
               <WalletMount isSignedIn={!!user} claimable={user ? history.claimable : []}
                 getAccessToken={getAccessToken} onClaimed={() => refresh(n => n + 1)} />
             </Suspense>
           ) : <button className="ar-secondary" onClick={() => showWallet(true)}>Rewards wallet</button>}
+          {walletOnly && consent}
         </>
       ))}
     </div>

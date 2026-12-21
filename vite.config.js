@@ -1,4 +1,5 @@
 import { defineConfig, loadEnv } from 'vite'
+import { arcadeEntries } from './arcade/tools/entries.mjs'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { featureFlags } from './src/config/features.js'
@@ -51,6 +52,7 @@ export default defineConfig(({ mode }) => ({
     react(),
     tailwindcss(),
     featureBanner(mode),
+    arcadeEntries(),
     portfolioDevApi(mode),
   ],
 }))

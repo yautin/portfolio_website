@@ -1,7 +1,8 @@
 import {blank, completed, decode, guest, merge, readBook, record, resetBook, storageKey, storeBook} from './book'
-import type {GameID, RecordBook, Result} from './types'
+import {cloudGameIds, gameIds, type GameID, type RecordBook, type Result} from './types'
 
-export const gameIds:GameID[] = ['after-midnight', 'last-lantern']
+export {gameIds}
+type RemoteGame=typeof cloudGameIds[number]
 export type Collection = Record<GameID, RecordBook>
 type State = {
   books: Collection
@@ -14,9 +15,9 @@ type Disk = {
   available: () => boolean
 }
 export type Cloud = {
-  read(user:string, game:GameID, signal:AbortSignal):Promise<{data:unknown; revision:string}|null>
+  read(user:string, game:RemoteGame, signal:AbortSignal):Promise<{data:unknown; revision:string}|null>
   // Only write if revision still matches. null means insert if absent.
-  put(user:string, game:GameID, book:RecordBook, revision:string|null, signal:AbortSignal):Promise<boolean>
+  put(user:string, game:RemoteGame, book:RecordBook, revision:string|null, signal:AbortSignal):Promise<boolean>
 }
 const disk:Disk = {
   read: readBook, write: storeBook,
@@ -27,8 +28,9 @@ const disk:Disk = {
 const equal = (a:RecordBook,b:RecordBook) => JSON.stringify(a)===JSON.stringify(b)
 function readAll(profile:string,store:Disk):Collection {
   return {
-    'after-midnight':store.read('after-midnight',profile),
-    'last-lantern':store.read('last-lantern',profile)
+    'long-dog-grand-prix':store.read('long-dog-grand-prix',profile),
+    'last-lantern':store.read('last-lantern',profile),
+    'cell-sentinels':store.read('cell-sentinels',profile)
   }
 }
 
@@ -81,15 +83,18 @@ export class Library {
     }
     return next
   }
+  private syncChange(id?:GameID){
+    return !id||cloudGameIds.some(game=>game===id)?this.sync():Promise.resolve()
+  }
   save(id:GameID,n:number,result:Result) {
     const next=record(this.state.books[id],n,result)
     this.refresh(id,next,true)
-    return this.sync()
+    return this.syncChange(id)
   }
   reset(id:GameID) {
     const latest=merge(this.state.books[id],this.store.read(id,this.profile))
     this.refresh(id,resetBook(latest),true)
-    return this.sync()
+    return this.syncChange(id)
   }
   // A deliberate, one-way copy never moves local ghosts or reset markers.
   guestRecords() {
@@ -108,15 +113,15 @@ export class Library {
       const book=this.state.books[id]
       this.refresh(id,{...book,results:other.results,stamp:Math.max(Date.now(),book.stamp+1)},true)
     }
-    return this.sync()
+    return this.syncChange(game)
   }
   storage(key:string|null) {
     const id=gameIds.find(id=>storageKey(id,this.profile)===key)
     if(!id)return
     this.refresh(id,blank(),true)
-    void this.sync()
+    void this.syncChange(id)
   }
-  private async reconcile(id:GameID,cloud:Cloud,signal:AbortSignal) {
+  private async reconcile(id:RemoteGame,cloud:Cloud,signal:AbortSignal) {
     for(let attempt=0;attempt<4;attempt++){
       if(signal.aborted)return
       const row=await cloud.read(this.profile,id,signal)
@@ -146,7 +151,7 @@ export class Library {
       this.publish({sync:'checking'})
       do {
         run.again=false
-        const results=await Promise.allSettled(gameIds.map(id=>this.reconcile(id,cloud,signal)))
+        const results=await Promise.allSettled(cloudGameIds.map(id=>this.reconcile(id,cloud,signal)))
         if(signal.aborted)return
         if(!run.again){
           this.active=undefined

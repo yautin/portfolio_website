@@ -1,13 +1,13 @@
 # Project Arcade
 
 ## Platform and stack
-Two self-contained browser games for touch, keyboard and controller. The publishing site uses React and Vite. Single-player simulation runs locally. WebGL 2 drives a Three.js racer and Phaser hosts a side-view adventure.
+Three self-contained browser games for touch, keyboard and controller. The publishing site uses React and Vite. Single-player simulation runs locally. WebGL 2 drives a Three.js racer and the articulated cast of a tower defence game. Phaser hosts a side-view adventure.
 
 ## Users and purpose
 A curious portfolio visitor can be in control within seconds. Returning players chase a personal best or find a memory. Someone opening a game directly should have no need to know Marco's profession. Games carry their own stories and visual identities.
 
 ## Positioning
-Two independently titled releases live in a curated double bill. In After Midnight the road is an instrument. In The Last Lantern the location of the light is the weapon. The player must feel these relationships through movement, illustration and sound.
+Each game has a poster and a direct route. Only the racer offers a Play ticket. The Last Lantern and Cell Sentinels show In progress. In Crownpaw Grand Prix the player balances the angle of a kart against the grip of its tyres. A clean drift buys speed on the way out of the bend. The featured [Crownpaw Kingdom](docs/Long-Dog-Grand-Prix/CROWNPAW.md) course offers three chassis and two glides. A pilot can dive onto a skyway or steer past it to an express lane. In The Last Lantern the location of the light is the weapon. In [Cell Sentinels](docs/Cell-Sentinels/GAME-DESIGN.md) a small shift on a bend can put a second lane in reach. The player must feel these relationships through movement, illustration and sound.
 
 ## Constraints and evidence
 The December 2026 brief specifies original design, local guest saves, cloud access when configured, no new tokens, preservation of legacy progress and no public rollout without approval. The current site has a private gallery, a footer linking to /fun and an opt-in games account. Keep the gallery isolated. Support the host's navigation contract. The 16 KiB cloud record excludes replays.

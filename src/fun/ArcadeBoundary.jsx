@@ -1,5 +1,4 @@
 import { Component, useEffect } from "react";
-import { Link } from "react-router";
 import { usePageTransition } from "../components/pageTransitionContext";
 
 function Unavailable() {
@@ -11,7 +10,7 @@ function Unavailable() {
         <h1>The arcade couldn’t open</h1>
         <p>Check your connection and reload the page to try again.</p>
         <button onClick={() => window.location.reload()}>Reload page</button>
-        <Link to="/">Back to Marco Ng</Link>
+        <a href="/">Back to Marco Ng</a>
       </div>
     </main>
   );

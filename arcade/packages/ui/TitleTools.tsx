@@ -10,16 +10,21 @@ import {actions,binding} from '../platform/settings'
 export type TitleProps=Config&{
   book:RecordBook;profile:string;last:Launch|null;enter:(l:Launch)=>void;back:()=>void;game:GameMeta
 }
-export function TitleTools({game,prefs,setPrefs,back,book}:TitleProps){
+export function TitleTools({game,prefs,setPrefs,back,book,backLabel='Arcade',extra,unlock}:TitleProps&{backLabel?:string;unlock?:()=>void;extra?:React.ReactNode}){
   const [open,toggle]=useState(false)
   return <header className="ar-title-tools">
-    <button className="ar-text" onClick={back}><Icon name="back" size={21}/> Arcade</button>
+    <button className="ar-text" onClick={back}><Icon name="back" size={21}/> {backLabel}</button>
     <div className="ar-title-icons">
+      {extra}
       <span><Icon name="medal" size={17}/> {stars(book)} / {game.levels.length*3}</span>
-      <button className="ar-icon" aria-label={prefs.audio.mute?'Enable sound':'Mute sound'}
+      {unlock&&!prefs.audio.mute?
+       <button className="ar-icon" type="button" data-unlock aria-label="Enable sound" onClick={unlock}>
+        <Icon name="wave" size={19}/><span>Play sound</span>
+       </button>:
+       <button className="ar-icon" aria-label={prefs.audio.mute?'Enable sound':'Mute sound'}
         onClick={()=>setPrefs({...prefs,audio:{...prefs.audio,mute:!prefs.audio.mute}})}>
         <Icon name={prefs.audio.mute?'muted':'sound'} size={20}/>
-      </button>
+      </button>}
       <button className="ar-icon" aria-label="Settings" onClick={()=>toggle(true)}><Icon name="settings" size={21}/></button>
     </div>
     {open&&<Settings game={game} prefs={prefs} setPrefs={setPrefs} close={()=>toggle(false)}/>}

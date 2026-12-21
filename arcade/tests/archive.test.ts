@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {archive,missingHistory} from '../../src/fun/legacy.js'
 import {rewardWei} from '../../supabase/functions/_shared/rewards.ts'
+import {gameIds} from '../packages/platform/types'
 
 const demo={
   'immune-defense':{immuneDefenseProgress:'3',immuneDefenseStars:'{"1":{"stars":2},"2":{"stars":3}}'},
@@ -17,7 +18,7 @@ test('retired saves project exactly their original level identifiers and preserv
   assert.equal(data.wins,17)
   assert.deepEqual(data.times,[{mode:'easy',ms:100},{mode:'normal',ms:12188}])
   for(const item of data.claimable)assert.ok(rewardWei(item.game,item.level))
-  for(const id of ['after-midnight','last-lantern']){
+  for(const id of gameIds){
     for(const level of ['1','easy','hard'])assert.equal(rewardWei(id,level),null)
   }
 })
@@ -41,5 +42,5 @@ test('corrupt or unknown inputs neither grant extra claims nor change an account
   assert.deepEqual(data.claimable.at(-1),{game:'immune-defense',level:'14'})
   assert.deepEqual(missingHistory({'immune-defense':{}},demo),{microwell:demo.microwell})
   assert.deepEqual(missingHistory(demo,stale),{})
-  assert.equal(archive({microwell:demo.microwell,'after-midnight':demo['immune-defense']}).claimable.length,2)
+  assert.equal(archive({microwell:demo.microwell,'long-dog-grand-prix':demo['immune-defense']}).claimable.length,2)
 })

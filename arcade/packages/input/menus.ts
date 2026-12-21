@@ -1,4 +1,4 @@
-import {useEffect} from 'react'
+import {useLayoutEffect} from 'react'
 import {consumeButton,controller} from './controls'
 
 type Direction='up'|'down'|'left'|'right'
@@ -61,15 +61,15 @@ function move(root:HTMLElement,action:Command){
   const scope=dialog??root
   const controls=Array.from(scope.querySelectorAll<HTMLElement>(
     'a[href],button:enabled,input:enabled,select:enabled,video[controls]'
-  )).filter(e=>e.tabIndex>=0&&e.getClientRects().length>0)
+  )).filter(e=>e.tabIndex>=0&&!e.closest('[inert]')&&e.getClientRects().length>0)
   if(!controls.length)return
   const selected=document.activeElement as HTMLElement
-  const initial=scope.querySelector<HTMLElement>('.af-play,.ar-primary,.ar-stack button')??controls[0]
+  const initial=controls.find(e=>e.matches('.af-play,.cp-go,.dg-go,.ar-primary,.ar-stack button'))??controls[0]
   const chosen=controls.includes(selected)?selected:initial
   root.dataset.pad='true'
   if(action==='back'){
     if(dialog)dialog.querySelector<HTMLButtonElement>('.ar-icon')?.click()
-    else root.querySelector<HTMLButtonElement>('[data-resume],.ar-stack button:last-child,.ar-title-tools>.ar-text')?.click()
+    else root.querySelector<HTMLButtonElement>('[data-resume],.ar-loading button,.ar-stack button:last-child,.ar-title-tools>.ar-text')?.click()
     return
   }
   if(action==='start'&&!dialog){
@@ -95,18 +95,21 @@ function move(root:HTMLElement,action:Command){
     return
   }
   if((action==='left'||action==='right')&&adjust(chosen,action==='right'?1:-1))return
-  if(chosen.closest('.af-bill')){
-    const card=chosen.closest('.af-poster')!
-    const same=chosen.matches('.af-play')?'.af-play':'.af-watch'
-    const other=card[action==='left'?'previousElementSibling':'nextElementSibling']
-    if((action==='left'||action==='right')&&other){
-      focus(other.querySelector<HTMLElement>(same)!)
-      return
-    }
-    if((action==='down'&&same==='.af-play')||(action==='up'&&same==='.af-watch')){
-      focus(card.querySelector<HTMLElement>(action==='up'?'.af-play':'.af-watch')!)
-      return
-    }
+  const poster=chosen.closest('.af-poster')
+  if(poster){
+    // Play and Trailer share one ticket. Never steer into a status label.
+    const forward=action==='right'||action==='down'
+    const adjacent=poster.querySelector<HTMLElement>(forward?'.af-watch':'.af-play')
+    if(adjacent&&adjacent!==chosen){focus(adjacent);return}
+    if(action==='left'||action==='right')return
+  }
+  // Some sheets keep the topic buttons pinned over a scrollable lesson.
+  // At either end, vertical input returns to normal focus navigation.
+  const pane=dialog?.querySelector<HTMLElement>('[data-pad-scroll]')
+  if(pane&&chosen.closest('[role=group]')&&(action==='up'||action==='down')){
+    const before=pane.scrollTop
+    pane.scrollBy(0,(action==='up'?-1:1)*Math.min(132,pane.clientHeight*.78))
+    if(before!==pane.scrollTop)return
   }
   const next=neighbour(chosen,action,controls)
   if(next)focus(next)
@@ -117,7 +120,9 @@ function move(root:HTMLElement,action:Command){
  * pads during play. Neutral on entry prevents a held action from opening
  * the next menu or immediately resuming an intentionally paused session. */
 export function useMenuPad(enabled=true) {
-  useEffect(()=>{
+  // Hand the pad to the game before its first paint. A passive cleanup
+  // can leave a queued menu poll in the first frame of a live race.
+  useLayoutEffect(()=>{
     const root=document.querySelector<HTMLElement>('main.arcade')
     if(!enabled||!root)return
     const abort=new AbortController()

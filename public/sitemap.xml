@@ -8,7 +8,25 @@
   </url>
   <url>
     <loc>https://marco-ng.com/fun</loc>
-    <lastmod>2026-07-06</lastmod>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://marco-ng.com/fun/crownpaw-grand-prix</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://marco-ng.com/fun/last-lantern</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://marco-ng.com/fun/cell-sentinels</loc>
+    <lastmod>2026-12-20</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.3</priority>
   </url>

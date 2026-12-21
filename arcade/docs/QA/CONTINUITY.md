@@ -1,5 +1,13 @@
 # Save and account review
 
+## Crownpaw integration · 21 December
+
+The public `/fun/crownpaw-grand-prix` path still resolves to the game ID `long-dog-grand-prix`. Guest books, signed-in saves, reset generations, local Crownpaw times and time-trial recordings keep their established keys. The two in-progress titles retain their own books and direct development routes.
+
+When configured, the treasure chest beside Account opens Rewards. Account → History remains an alternative that loads no wallet until explicitly requested. The device checkbox is off by default. A missing or failed ledger blocks claims. Opening a guest wallet does not grant a reward.
+
+Run `PLAYWRIGHT_CHANNEL=chrome npm run test:e2e -- arcade-rewards` with the local account fixture. It simulates no wallet, an injected wallet, competing extensions, a declined connection, retrying the connection, a failed wallet download and a synthetic token balance. The tests check both account and guest contexts. They perform no live signature or transaction.
+
 ## Scope
 
 The guest and each Supabase user have a separate book per title. A result updates local state before any network I/O. Copying a guest result to a signed-in account requires choosing that title and confirming. Signing out on this browser restores guest play. Settings are device-wide. The host uses the existing game_saves primary key, row policies and updated_at trigger. The release needs no schema migration.

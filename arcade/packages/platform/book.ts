@@ -3,7 +3,8 @@ import type {GameID,RecordBook,Result} from './types'
 export const guest='guest'
 export const storageKey=(game:GameID,profile:string)=>'arcade:book:1:'+profile+':'+game
 export const blank=(reset=0):RecordBook=>({version:1,stamp:reset,reset,results:{}})
-export const levelCount=(game:GameID)=>game==='after-midnight'?10:12
+import {count} from '../long-dog-grand-prix/grid'
+export const levelCount=(game:GameID)=>game==='long-dog-grand-prix'?count:game==='cell-sentinels'?1:12
 const usable=(value:unknown,max:number):value is number=>typeof value==='number'&&Number.isFinite(value)&&value>=0&&value<=max
 export function decode(game:GameID,raw:unknown){
   const c=raw as Partial<RecordBook>|null
@@ -14,8 +15,14 @@ export function decode(game:GameID,raw:unknown){
     const r=c.results[i]
     if(!r||!usable(r.time,86400)||r.time<=0||!usable(r.score,1e9)||!usable(r.medal,3)||!Number.isInteger(r.medal)||!r.medal)continue
     const item:Result={time:r.time,score:Math.floor(r.score),medal:r.medal}
-    if(r.memory===true)item.memory=true
-    if(usable(r.trialTime,86400)&&r.trialTime>0)item.trialTime=r.trialTime
+    if(game!=='cell-sentinels'){
+      if(r.memory===true)item.memory=true
+      if(usable(r.trialTime,86400)&&r.trialTime>0)item.trialTime=r.trialTime
+    }
+    if(game==='long-dog-grand-prix'&&item.trialTime){
+      if(r.trialOnly===true)item.trialOnly=true
+      if(usable(r.trialMedal,3))item.trialMedal=r.trialMedal
+    }
     book.results[i]=item
   }
   return book
@@ -29,9 +36,13 @@ export function merge(a:RecordBook,b:RecordBook):RecordBook{
     const k=Number(key)
     const left=a.results[k]
     if(!left){book.results[k]=right;continue}
+    const raceOnly=left.trialOnly?right:left
     const best:Result={
       time:Math.min(left.time,right.time),score:Math.max(left.score,right.score),medal:Math.max(left.medal,right.medal)
     }
+    if(left.trialOnly&&right.trialOnly)best.trialOnly=true
+    else if(left.trialOnly||right.trialOnly){best.time=raceOnly.time;best.medal=raceOnly.medal;best.score=raceOnly.score}
+    if(left.trialMedal||right.trialMedal)best.trialMedal=Math.max(left.trialMedal||0,right.trialMedal||0)
     if(left.memory||right.memory)best.memory=true
     if(left.trialTime||right.trialTime)best.trialTime=Math.min(left.trialTime||Infinity,right.trialTime||Infinity)
     book.results[k]=best
@@ -40,6 +51,10 @@ export function merge(a:RecordBook,b:RecordBook):RecordBook{
 }
 export function record(book:RecordBook,n:number,result:Result,at=Date.now()){
   if(!result.medal)return book
+  if(result.place){
+    const {time,score,medal,trialTime,trialMedal}=result
+    result=trialTime?{time,score:0,medal,trialTime,trialMedal,trialOnly:true}:{time,score,medal}
+  }
   return merge(book,{version:1,stamp:Math.max(at,book.stamp+1),reset:book.reset||0,results:{[n]:result}})
 }
 export function resetBook(book:RecordBook){

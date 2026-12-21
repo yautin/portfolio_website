@@ -1,6 +1,6 @@
 # Web3 token-reward setup
 
-The wallet is available under **For Fun → Account → History → Rewards wallet** when configured. Signed-in players can claim outstanding `$CULT` demo rewards from their earlier Immune Defense and Microwell saves on Base Sepolia. The current titles, After Midnight and The Last Lantern, have no reward schedule. The wallet chunk loads only when the player chooses to open it. See the [compatibility and test notes](../arcade/docs/QA/CONTINUITY.md).
+Open the **Rewards** treasure chest beside **Account** on the For Fun page. **Account → History → Rewards wallet** still opens the same wallet. Both require the existing rewards configuration. Guests can see the MetaMask controls and sign in. Signed-in players can claim outstanding `$CULT` demo rewards only from earlier Immune Defense and Microwell saves on Base Sepolia. Crownpaw Grand Prix, The Last Lantern and Cell Sentinels have no reward schedule. The wallet loads only after an explicit action. See the [compatibility and test notes](../arcade/docs/QA/CONTINUITY.md).
 
 ## How it's secured (read this)
 The games run entirely in the browser, so a win **cannot be cryptographically
@@ -75,7 +75,7 @@ npm run dev                         # frontend
 The edge functions are outside ESLint's scope (they're Deno, with `npm:` imports),
 so `lint:functions` is what actually checks the most security-sensitive code here.
 Needs [Deno](https://docs.deno.com/runtime/getting_started/installation/) installed.
-The local browser fixture in `tests/e2e/arcade-account.spec.js` exercises the history and wallet entry without live credentials, signatures or transactions.
+The local browser fixtures in `tests/e2e/arcade-account.spec.js` and `tests/e2e/arcade-rewards.spec.js` exercise History, the chest and a simulated MetaMask connection without live credentials, signatures or transactions.
 
 ## Files
 - `contracts/` — Foundry project (RewardToken + deploy + tests).

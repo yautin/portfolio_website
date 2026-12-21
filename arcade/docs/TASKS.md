@@ -4,6 +4,10 @@ One row per unit. Prioritize the first available milestone. Ready means scoped f
 
 | ID | Gate | Priority | State | Depends | Deliverable | Acceptance or evidence |
 |---|---|---|---|---|---|---|
+| CELL-001 | M14 | P0 | Verified | PLT-006 | Add Capillary Crossing with free placement, evolution and retry | [First seven waves, two Pips and a 50 ATP draw](QA/CELL-SENTINELS.md) |
+| CELL-002 | M14 | P0 | Verified | CELL-001 | Finish ten heroes, 150 upgrades, Recall, captain heat and the Prince | [Three legal 15-wave wins and bank comparisons](QA/CELL-SENTINELS.md) |
+| CELL-003 | M14 | P0 | Verified | CELL-002 | Review the figures, board, sound, controls and platform integration | [Equipment audit, responsive captures and local browser tests](QA/CELL-SENTINELS.md) |
+| CELL-004 | M14 | P1 | Review | CELL-003 | Observe first-time timing, touch placement and controller comfort | [Independent players and physical devices remain open](QA/CELL-SENTINELS.md) |
 | SET-001 | M00 | P0 | Complete | - | Verify baseline and create local branch | Git tree 7f00ae5 and preserved stashes |
 | SET-002 | M00 | P0 | Review | SET-001 | Isolate production storage | Sibling studio exists, secondary storage pending |
 | SET-003 | M00 | P0 | Complete | SET-001 | Install Game Studio | openai-curated b81fd9eb |
@@ -48,3 +52,26 @@ One row per unit. Prioritize the first available milestone. Ready means scoped f
 | QA-005 | M14 | P2 | Ready | QA-004 | Make game links portable | Title-specific share previews, marketing copy and direct-link checks |
 | REL-001 | M15 | P0 | Ready | QA-002 | Assemble local release | Build, manifest and rollback |
 | REL-002 | M15 | P1 | Blocked | REL-001 | Publish only on explicit instruction | No deployment approved |
+| KART-001 | M14 | P0 | Verified | PLT-006 | Replace skating with a kart chassis, steering and drift | QA/LONG-DOG.md · keyboard, pad simulation, touch and cancellation |
+| KART-002 | M14 | P0 | Verified | KART-001 | Author 16 courses and verify cup and trial progression | QA/LONG-DOG.md · preview campaign, Coast standings and replay |
+| KART-003 | M14 | P0 | Verified | KART-002 | Check lighting, asset isolation and surface disposal | QA/LONG-DOG.md · six cycles per profile, browser checks and budgets |
+| KART-004 | M14 | P1 | Review | KART-003 | Assess cornering and controls with independent players | QA/LONG-DOG.md · physical phones and gamepad remain open |
+| CROWN-001 | M14 | P0 | Verified | KART-003 | Direct one Crownpaw Kingdom race on the existing host | [Six drivers, three chassis, eight districts, two glides](Long-Dog-Grand-Prix/CROWNPAW.md) |
+| CROWN-002 | M14 | P0 | Verified | CROWN-001 | Compare the playable race with art and handling targets | [Browser playtests, controller traces, lifecycle checks and local captures](QA/CROWNPAW.md) |
+| CROWN-003 | M14 | P1 | Review | CROWN-001 | Assess the windmill jump, landing choice and vehicle balance | Independent players, physical gamepad and real mobile hardware remain open |
+| CROWN-004 | M14 | P0 | Verified | CROWN-002 | Rebuild the course with elevated alternatives, changing grip, open edges and a banked crossing | [Routes, camera, handling and local evidence](QA/CROWNPAW-SKYLINE.md) |
+| CROWN-005 | M14 | P0 | Verified | CROWN-004 | Fit Pocket Racers to the playable field, refresh media and verify saves | [Seven drivers, 21 combinations and local QA](QA/POCKET.md) |
+| CROWN-006 | M14 | P0 | Verified | CROWN-005 | Give each driver a signature vehicle and matching glider, then test the grid | [Seven drivers, vehicles and gliders](QA/SIGNATURES.md) |
+| CROWN-007 | M14 | P0 | Verified | CROWN-006 | Rebuild the sea, waterfalls and sky, animate the couriers and boost lanes, then retest both quality tiers | [Kingdom in motion](QA/TIDES.md) |
+| CROWN-008 | M14 | P0 | Verified | CROWN-006 | Score the race and differentiate the countdown, item and tyre sounds. CROWN-017 supersedes the original mix | [Special Delivery](QA/CROWNPAW-AUDIO.md) |
+| CROWN-009 | M14 | P0 | Verified | CROWN-006 | Cut a live race into a looping title film and build the course, driver and kart screens | [Film and setup](QA/MARQUEE.md) |
+| CROWN-010 | M14 | P0 | Verified | CROWN-009 | Locate each racer on a course map and give every driver a second timed item slot | [Race display and items](QA/MARQUEE.md) |
+| CROWN-011 | M14 | P0 | Verified | CROWN-009 | Score the title and setup, voice seven selections and test clicks, levels and teardown | [Coast Road and the cast](QA/OPENING.md) |
+| CROWN-012 | M14 | P0 | Verified | CROWN-009 | Refit arms, give each standing driver a solo and reaction, then keep seated hands on the controls | [Driver performances](QA/PERFORMANCES.md) |
+| CROWN-013 | M14 | P0 | Verified | CROWN-010 | Cut the mystery pickups into rainbow crystals and shatter their facets on contact | [Crystal pickups](QA/CRYSTALS.md) |
+| CROWN-014 | M14 | P0 | Verified | CROWN-013 | Model eight prizes and three triples, animate launches and test ricochets, homing and rare leader strikes | [Royal delivery](QA/DELIVERY.md) |
+| CROWN-015 | M14 | P0 | Verified | CROWN-012 | Continue driving after the line, show final standings and let each driver celebrate the podium | [Victory lap](QA/VICTORY.md) |
+| CROWN-016 | M14 | P0 | Verified | CROWN-015 | Rename the racer, refresh the title, trailer and share images and keep bookmarks and saves | [Title, trailer, 308 redirect and replay](QA/CROWNPAW-REVIEW.md) |
+| PLT-007 | M14 | P0 | Verified | CROWN-016 | Give the racer the only ticket, label in-progress games and open legacy Rewards beside Account | [Screens, keyboard focus and local wallet checks](QA/CROWNPAW-REVIEW.md) |
+| CROWN-017 | M14 | P0 | Verified | CROWN-016 | Play the recorded race music on its own, remove lead and lap changes and rescore the trailer | [Loop, level checks and full race](QA/CROWNPAW-AUDIO.md) |
+| PLT-008 | M14 | P0 | Verified | PLT-007 | Keep one trailer, return baby kinesin to the footer and verify motion, focus and touch | [Foyer checks](QA/FOYER.md) |

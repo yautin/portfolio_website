@@ -1,5 +1,6 @@
 import type {Action,Controls,GameMeta,Preferences} from '../platform/types'
 import {clamp} from '../platform/math'
+import {binding} from '../platform/settings'
 
 export const neutral=():Controls=>({left:0,right:0,up:0,down:0,a:0,b:0,c:0,d:0})
 export const keyName=(key:string)=>key.replace(/^Key|^Digit/,'').replace('ShiftLeft','Shift').replace('ShiftRight','R Shift')
@@ -29,6 +30,7 @@ export class Input {
   fingers = new Map<number,Action>()
   private taps=new Set<Action>()
   private startWasDown=false
+  private itemWasDown=false
   private connected?:number
   padActive=false
   private root=new AbortController()
@@ -37,16 +39,18 @@ export class Input {
     const opts={signal:this.root.signal}
     window.addEventListener('keydown',e=>{
       if(!this.active||e.metaKey||e.altKey||e.ctrlKey) return
+      if(this.game.id==='cell-sentinels'&&e.defaultPrevented)return
       if(e.code==='Escape' || e.code==='KeyP') {
         if(!e.repeat)this.pause()
         return
       }
       this.padActive=false
+      if(this.game.id==='cell-sentinels'&&e.target instanceof HTMLElement&&e.target.closest('input,select,textarea,[contenteditable]'))return
       const a=this.resolve(e.code)
       if(a) {
         if(e.code==='Space'&&e.target instanceof HTMLElement&&e.target.closest('button, input, select, a'))return
         e.preventDefault()
-        this.held.add(e.code)
+        if(!e.repeat)this.held.add(e.code)
         if (!e.repeat)this.taps.add(a)
       }
     },opts)
@@ -64,7 +68,7 @@ export class Input {
   }
   private resolve(code:string) {
     for(const a of Object.keys(this.game.controls) as Action[]){
-      const key=this.prefs.bindings[this.game.id]?.[a]||this.game.controls[a]?.[1]
+      const key=binding(this.game,this.prefs,a)
       if(key===code||arrows[a]===code||(key==='ShiftLeft'&&code==='ShiftRight'))return a
     }
   }
@@ -83,6 +87,10 @@ export class Input {
       if(a) values[a]=1
     }
     for(const a of this.fingers.values())values[a]=1
+    // An up and a second down can land between successive physics ticks.
+    // Preserve the actual down edge for multi-use prizes, even when the
+    // sampled level never went back to zero. Key repeat never adds a tap.
+    const tapB=this.taps.has('b')
     for(const a of this.taps)values[a]=1
     this.taps.clear()
     const pad=controller()
@@ -99,13 +107,26 @@ export class Input {
       }
       values.left=Math.max(values.left,-x)
       values.right=Math.max(values.right,x)
-      if(this.game.id==='after-midnight'){
+      if(this.game.id==='cell-sentinels'){
+        const y=axis(pad.axes[1]||0,this.prefs.deadzone)
+        if(Math.abs(y)>.1)this.padActive=true
+        values.up=Math.max(values.up,-y)
+        values.down=Math.max(values.down,y)
+      }
+      if(this.game.id==='long-dog-grand-prix'){
         values.up=Math.max(values.up,pad.buttons[7]?.value||0)
         values.down=Math.max(values.down,pad.buttons[6]?.value||0)
       }
     }
+    if(this.game.id==='long-dog-grand-prix'){
+      // A key can finish its tap on the tick just before X goes down.
+      // Detect the pad edge independently of the merged item level.
+      const item=menuButton!==padIndex.b&&(pad?.buttons[padIndex.b]?.value??0)>.2
+      if(tapB||item&&!this.itemWasDown)values.tapB=true
+      this.itemWasDown=item
+    }
     return values
   }
-  reset(){this.held.clear();this.fingers.clear();this.taps.clear()}
+  reset(){this.held.clear();this.fingers.clear();this.taps.clear();this.itemWasDown=false}
   destroy(){this.root.abort();this.reset();this.active=false}
 }

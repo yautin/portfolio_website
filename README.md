@@ -2,7 +2,7 @@
 
 A personal portfolio for **Marco Ng**, a medical writer who specialises in promotional and educational content for healthcare professionals (HCPs).
 
-The site is a single-page React application with an interactive 3D hero, scroll-driven animations, and purpose-built sections that reframe a traditional developer portfolio around medical communications. Motion is used deliberately and respects the visitor's reduced-motion preference throughout. The **For Fun** link in the footer opens two original browser games, **After Midnight** and **The Last Lantern**.
+The site is a single-page React application with an interactive 3D hero, scroll-driven animations, and purpose-built sections that reframe a traditional developer portfolio around medical communications. Motion is used deliberately and respects the visitor's reduced-motion preference throughout. The **For Fun** link in the footer opens the arcade. **Crownpaw Grand Prix** is playable. **The Last Lantern** and **Cell Sentinels** are in progress.
 
 Live site: https://marco-ng.com/
 
@@ -10,7 +10,7 @@ Live site: https://marco-ng.com/
 
 - **Interactive 3D hero** — a DNA-helix scene (React Three Fiber) with a rotating headline and an experience strip above “See my work”. The figures count up once on entry, or display immediately with reduced motion.
 - **Purpose-built content sections** with a consistent type scale and alternating background bands for a clear reading rhythm.
-- **Two games** with illustrated covers, captured trailers, reactive scores and their own keyboard, touch and controller settings.
+- **For Fun** has three illustrated posters. Crownpaw Grand Prix has a gameplay trailer and supports keyboard, touch and controller input.
 - **Accessible & responsive** — honours `prefers-reduced-motion`, keyboard-focusable, anchor-aware navigation, and mobile-friendly layouts.
 
 ## Sections
@@ -28,18 +28,19 @@ The direct-link-only `/medical-portfolio` route is intentionally absent from the
 
 ## For Fun
 
-Open `/fun` to play or watch the two trailers. The games have separate deep links. The hub loads the posters and programme first. Trailers and engines load on demand. Both titles support guest play.
+Open `/fun` for the racing ticket and trailer. The hub loads the posters first. The trailer, game engines and MetaMask wallet load on demand. The two games in development have direct local routes for playtesting.
 
 | Game | How to play | Keyboard defaults |
 | --- | --- | --- |
-| **After Midnight**<br>`/fun/after-midnight` | Race through ten events on the harbour, in Central and up to the summit. Collect signals, chain drifts and race a local ghost. WebGL 2 required. | W / S for gas and brake, A / D to steer, Space to drift, Shift for boost |
-| **The Last Lantern**<br>`/fun/last-lantern` | Carry a flame across twelve rooftops and temple stages. Throw light back through the knots, counter attacks, find memories and replay for time. | A / D to move, Space to jump, J to strike or parry, K to place or recall light, Shift to dash |
+| **Crownpaw Grand Prix**<br>`/fun/crownpaw-grand-prix` | Pick one of seven drivers and one of seven vehicles for a six-racer field in [Crownpaw Kingdom](arcade/docs/Long-Dog-Grand-Prix/CROWNPAW.md). Classic cups still offer twelve dogs and sixteen circuits. WebGL 2 required. | A / D to steer, turn and hold Space to drift, release to boost, S to brake, E for item. W dives and S flares the wing. R recovers |
+| **The Last Lantern** · In progress<br>`/fun/last-lantern` | Carry a flame across twelve rooftops and temple stages. Throw light back through the knots, counter attacks, find memories and replay for time. | A / D to move, Space to jump, J to strike or parry, K to place or recall light, Shift to dash |
+| **Cell Sentinels** · In progress<br>`/fun/cell-sentinels` | Place Sentinels and guard the heart through 15 waves on Capillary Crossing. | See the [control guide](arcade/docs/QA/CELL-SENTINELS.md) |
 
-Use P or Escape to pause. Each title has a guide, key remapping, mixer, reduced effects, quality tiers and assists. The optional support link uses a hosted Stripe Payment Link.
+Previous racing links at `/fun/long-dog-grand-prix` keep the selected driver, vehicle and glider. The save ID remains unchanged. Use P or Escape to pause. The racing guide covers remapping, sound, reduced effects, quality tiers and assists. The optional support link uses a hosted Stripe Payment Link.
 
-The **Account** panel shows progress and allows a confirmed reset of one game. Each player has a separate record on this device. With [optional Supabase accounts](#optional-accounts-cloud-saves--the-coffee-button), signed-in records also sync across devices through the existing `game_saves` table. Copying a guest record to an account requires confirmation. Settings and ghosts remain local.
+The **Account** panel shows progress and allows a confirmed reset of one game. Each player has a separate record on this device. With [optional Supabase accounts](#optional-accounts-cloud-saves--the-coffee-button), signed-in records also sync across devices through the existing `game_saves` table. Copying a guest record to an account requires confirmation. Settings, ghosts and the three Crownpaw bests remain local. Only Classic cup records sync for the racing title.
 
-Under **Account → History**, Immune Defense and Microwell are available as read-only records. When [rewards](docs/web3-setup.md) are enabled, this area retains the original wallet and claims. The new games generate no token rewards. See [continuity tests](arcade/docs/QA/CONTINUITY.md).
+Under **Account → History**, Immune Defense and Microwell are available as read-only records. Open the **Rewards** chest beside **Account** to connect MetaMask or check a legacy claim. The [wallet](docs/web3-setup.md) also remains available from History. Only the two earlier games qualify. No arcade title generates token rewards. See [continuity tests](arcade/docs/QA/CONTINUITY.md).
 
 For the production board, design notes, source recipes and QA evidence, start with [the arcade handbook](arcade/docs/START-HERE.md).
 
@@ -47,7 +48,7 @@ For the production board, design notes, source recipes and QA evidence, start wi
 
 - **Tab title** — switch away from the tab and the browser title changes to a cheeky line ("👀 The kinesin misses you"), restored on return.
 - **Kinesin divider** — clicking the walking kinesin triggers a speech-bubble complaint.
-- **Arcade credits** — a smaller kinesin crosses the track when motion is enabled.
+- **For Fun footer** — with motion enabled, poke the baby kinesin for a reply or tap its left portal to send out another.
 
 ## Tech stack
 
@@ -55,7 +56,7 @@ For the production board, design notes, source recipes and QA evidence, start wi
 - **Tailwind CSS v4** for the portfolio. The arcade uses scoped styles loaded with each route.
 - **GSAP** (`@gsap/react`, `ScrollTrigger`) — entrance and scroll-driven animations.
 - **React Three Fiber** for the portfolio helix and **Three.js** directly for driving.
-- **Phaser 3** with Canvas for The Last Lantern. **Web Audio** for both scores, effects and ambience.
+- **Phaser 3** with Canvas for The Last Lantern. **Web Audio** for music, effects and ambience.
 - **react-responsive** for the hero's media queries.
 - **React Router** for portfolio and game routes.
 - **Supabase** for optional accounts, history and progress sync.
@@ -109,7 +110,7 @@ arcade/
   docs/              Design documents, QA evidence, asset register and tasks
 public/
   images/            Portfolio icons and section art
-  arcade/            Optimized art, models, fonts, licences and trailers
+  arcade/            Optimized art, models, fonts, licences and racing trailer
 src/
   components/        Site components and the hero scene
   sections/          Portfolio sections
@@ -136,7 +137,7 @@ Nearly all site copy and data live in **`src/constants/index.js`**, so most upda
 - `contactEmail`, `contactLinks`, `web3formsKey` — contact details and form key
 - `supportUrl` — Stripe Payment Link for the `/fun` "Buy me a coffee" button (empty = hidden)
 
-Driving courses are defined in [routes.ts](arcade/packages/after-midnight/routes.ts). Lantern stages are defined in [chapters.ts](arcade/packages/last-lantern/chapters.ts). Each has a documented verification path in [arcade/docs](arcade/docs/START-HERE.md).
+The featured course is defined in [course.ts](arcade/packages/long-dog-grand-prix/crown/course.ts) and the Classic circuits are in [track.ts](arcade/packages/long-dog-grand-prix/track.ts). Lantern stages are defined in [chapters.ts](arcade/packages/last-lantern/chapters.ts). Each has a documented verification path in [arcade/docs](arcade/docs/START-HERE.md).
 
 > **Note:** the trial figures in `dataDistillExamples` are illustrative placeholders and should be verified against the primary publications before publishing.
 
@@ -165,7 +166,7 @@ The `/fun` hub works with no setup (local saves only). To enable **accounts + cr
    |---|---|
    | `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` | accounts + cloud saves |
    | `VITE_WEB3FORMS_KEY` | contact form (see [Contact form](#contact-form)) |
-   | `VITE_REWARD_TOKEN_ADDRESS` | `$CULT` token address — enables the reward easter egg |
+   | `VITE_REWARD_TOKEN_ADDRESS` | `$CULT` token address — configures the legacy Rewards chest alongside the functions URL |
    | `VITE_REWARD_FUNCTIONS_URL` | override for the edge-function base URL; defaults to `${VITE_SUPABASE_URL}/functions/v1` |
 
    Vite inlines these at **build** time, so changing one in Vercel requires a redeploy, not just a restart.

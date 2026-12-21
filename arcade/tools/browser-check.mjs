@@ -4,22 +4,29 @@ import { chromium, webkit, firefox } from 'playwright'
 import { mkdir, writeFile, readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { createRequire } from 'node:module'
+import assert from 'node:assert/strict'
+import {gate as kingdom,ready,raceSetup,exitGrid} from './crown-setup.mjs'
+import { catalogue, entry } from '../packages/platform/catalogue.ts'
 
-const choice = process.argv[2] || 'chrome'
+const choice = process.argv.slice(2).find(arg=>!arg.startsWith('--')) || 'chrome'
+const raceOnly=process.argv.includes('--race-only')
 const mobile = process.argv.includes('--mobile')
 const engine = ({chrome:chromium,webkit,firefox})[choice]
 if (!engine) throw Error('Use chrome, firefox or webkit')
-const base = 'http://127.0.0.1:' + (process.env.ARCADE_PORT || 4212)
+const base = 'http://127.0.0.1:' + Number(process.env.ARCADE_PORT || 4212)
 const studio = resolve(process.env.ARCADE_STUDIO || '../Arcade-Studio')
 const key = choice + (mobile ? '-mobile' : '') + (process.env.ARCADE_TAKE || '')
 const viewport = mobile ? {width:390,height:844} : {width:1440,height:900}
 const options = choice === 'chrome' ? {channel:'chrome', args:['--enable-webgl','--enable-unsafe-swiftshader']} : {}
+// A game-specific output folder can still use the sibling studio's shared lab.
 const axe = process.argv.includes('--axe') ?
-  await readFile(createRequire(resolve(studio,'Tools/package.json')).resolve('axe-core/axe.min.js'),'utf8') : null
+  await readFile(createRequire(import.meta.url).resolve('axe-core/axe.min.js',{
+    paths:[resolve(studio,'Tools'),resolve('../Arcade-Studio/Tools')]
+  }),'utf8') : null
 const browser = await engine.launch(options)
 const page = await browser.newPage({
   viewport,hasTouch:mobile,isMobile:mobile && choice!=='firefox',
-  deviceScaleFactor:mobile?2:1,reducedMotion:'no-preference',
+  deviceScaleFactor:mobile?2:1,reducedMotion:'no-preference',serviceWorkers:'block',
 })
 const results = { choice, viewport, browser:browser.version(), screens:{}, violations:{}, errors:[], requests:[], outside:[] }
 const {errors,requests,screens,violations} = results
@@ -32,7 +39,8 @@ page.on('request',r=>{
   else if(/^https?:/.test(r.url())) results.outside.push(origin)
 })
 // No external form, authentication or wallet requests are needed.
-await page.route(/^https?:\/\/(?!127\.0\.0\.1:)/,r=>r.abort())
+await page.context().route(url=>/^https?:$/.test(url.protocol)&&url.origin!==base,r=>r.abort())
+await page.context().routeWebSocket('**/*',ws=>{results.outside.push(new URL(ws.url()).origin);return ws.close()})
 await page.addInitScript(()=>{
   window.policyFailures=[]
   document.addEventListener('securitypolicyviolation',e=>window.policyFailures.push([e.effectiveDirective,e.blockedURI]))
@@ -73,14 +81,159 @@ async function record(name, check=true){
     })
   }
 }
-async function play(race) {
-  const side=race?'race':'tale'
-  await page.locator('.af-'+side+' .af-play').click()
+async function head(){
+  return page.evaluate(()=>({
+    title:document.title,
+    url:document.querySelector('link[rel="canonical"]').href,
+    theme:document.querySelector('meta[name="theme-color"]').content,
+    tags:Object.fromEntries([...document.head.querySelectorAll('meta')].map(el=>[el.name||el.getAttribute('property'),el.content])
+      .filter(([name])=>name==='description'||/^(og|twitter):/.test(name)))
+  }))
+}
+
+const racePath=entry('long-dog-grand-prix').path
+async function posterFocus(id){
+  const selector=id==='long-dog-grand-prix'?'.af-race .af-play':id==='last-lantern'?'article.af-tale':'article.af-cell'
+  assert.ok(await page.locator(selector).evaluate(el=>document.activeElement===el),id+' lost poster focus')
+}
+
+async function foyer(){
+  assert.equal(racePath,'/fun/crownpaw-grand-prix')
+  assert.equal(await page.locator('.af-bill .af-poster').count(),3)
+  assert.equal(await page.locator('.af-bill .af-play').count(),1)
+  assert.equal(await page.locator('.af-race .af-play').getAttribute('href'),racePath)
+  assert.equal(await page.locator('.af-race .af-watch').count(),1)
+  assert.equal(await page.locator('.af-bill .af-watch').count(),1)
+  for(const side of ['tale','cell']){
+    const poster=page.locator('article.af-'+side)
+    assert.equal(await poster.getAttribute('tabindex'),'-1')
+    assert.equal(await poster.locator('.af-play,.af-watch,a[href^="/fun/"]').count(),0)
+    const status=poster.locator('.af-ticket .af-progress')
+    await status.waitFor()
+    assert.equal((await status.textContent()).trim(),'In progress')
+  }
+  assert.equal(await page.getByRole('button',{name:'Credits',exact:true}).count(),0)
+  for(const name of ['Settings','Account']){
+    await press(name)
+    await record(name.toLowerCase())
+    await press('Close')
+  }
+  const wallet=()=>requests.filter(path=>/\/WalletMount[-.]/.test(path))
+  assert.deepEqual(wallet(),[],'Wallet loaded before Rewards')
+  results.rewards=!!await page.locator('.af-rewards').count()
+  if(results.rewards){
+    await press('Rewards')
+    const dialog=page.getByRole('dialog',{name:'Rewards',exact:true})
+    await dialog.locator('.reward-wallet').waitFor()
+    assert.ok(wallet().length,'Opening Rewards did not load the wallet')
+    await record('rewards')
+    await press('Close',dialog)
+  }
+}
+
+async function links(){
+  const count=requests.length
+  await page.goto(base+'/')
+  await wait('main#main')
+  await wait('a[href="/fun"]')
+  const home=await head()
+  assert.equal(home.title,'Marco Ng — Medical Writer')
+  results.homeArcadeRequests=requests.slice(count).filter(n=>/\/arcade\/|\/FunPage-|\/WalletMount-|\/last-lantern-|\/long-dog-grand-prix-|\/crownpaw-grand-prix-|\/cell-sentinels-/.test(n))
+  assert.deepEqual(results.homeArcadeRequests,[])
+  await page.locator('a[href="/fun"]').click()
+  await wait('.af-bill')
+  const poster=page.locator('.af-race .af-play')
+  await poster.click()
+  await kingdom(page)
+  await page.goBack()
+  await wait('.af-bill')
+  assert.ok(await poster.evaluate(el=>document.activeElement===el),'Back lost poster focus')
+  await page.goForward()
+  await kingdom(page)
+  await page.reload()
+  await kingdom(page)
+  assert.equal(new URL(page.url()).pathname,racePath)
+  results.history=true
+  const preset='?driver=sprout&ride=kage&glider=1'
+  const landing=await page.goto(base+'/fun/long-dog-grand-prix'+preset)
+  const redirect=await landing.request().redirectedFrom()?.response()
+  assert.equal(redirect?.status(),308,'Old racing bookmarks need a permanent redirect')
+  assert.equal(page.url(),base+racePath+preset)
+  await ready(page)
+  assert.equal((await page.locator('.cp-pair').textContent()).trim(),'Sprout · Kage')
+  assert.equal(await page.getByRole('button',{name:'Glider',exact:true}).getAttribute('aria-pressed'),'true')
+  assert.equal((await head()).url,entry('long-dog-grand-prix').url)
+  results.legacyRedirect=redirect.status()
+  results.links=[]
+  for(const id of Object.keys(catalogue)){
+    if(raceOnly&&id!=='arcade'&&id!=='long-dog-grand-prix')continue
+    const {path,url,tags,title}=entry(id)
+    const response=await page.goto(base+path)
+    const source=await response.text()
+    assert.ok(response.headers()['content-security-policy'])
+    assert.ok(source.includes('>'+title+'</title>')&&source.includes(tags['og:image']),'metadata in response '+path)
+    const cells=id==='cell-sentinels'
+    await wait(id==='arcade'?'.af-bill':cells?'.ar-cell .ar-transport':'.ar-title-tools')
+    if(id==='long-dog-grand-prix')await kingdom(page)
+    const data=await head()
+    assert.equal(data.title,title)
+    assert.equal(data.url,url)
+    for(const [name,text] of Object.entries(tags))assert.equal(data.tags[name],text)
+    if(id!=='arcade'){
+      if(cells){
+        await record('cell-live')
+        await press('Pause')
+        await wait('.ar-curtain')
+        await record('cell-pause')
+        await press('Back to arcade')
+      }else await press('Arcade')
+      await wait('.af-bill')
+      await posterFocus(id)
+      assert.equal((await head()).title,entry().title)
+    }
+    await page.locator('.af-home').click()
+    await wait('main#main')
+    assert.deepEqual(await head(),home)
+    results.links.push(path)
+  }
+  console.log('static and live head, direct links and return',results.links)
+}
+
+async function play(side) {
+  const race=side!=='tale'
+  if(race){
+    const poster=page.locator('.af-race .af-play')
+    if(mobile)await poster.tap()
+    else await poster.click()
+  }else await page.goto(base+entry('last-lantern').path)
   await wait('.ar-title-tools')
-  if(race)await wait('.am-display.ready,.am-display.failed')
+  if(race)await kingdom(page)
+  if(side==='classic'){
+    await press('Classic cups')
+    await wait('.dg-menu')
+    await wait('.dg-scene canvas,.dg-grid [role="alert"]')
+  }
   await record(side+'-title')
-  await press('How to play')
+  if(side==='race'){
+    await raceSetup(page,{touch:mobile,record})
+    const car=page.locator('.cp-cars strong')
+    const first=await car.textContent()
+    if(mobile)await press('Next vehicle')
+    else await page.keyboard.press('ArrowRight')
+    assert.notEqual(await car.textContent(),first)
+    if(mobile)await press('Previous vehicle')
+    else await page.keyboard.press('ArrowLeft')
+    assert.equal(await car.textContent(),first)
+  }
+  await press(race?'Controls':'How to play')
   await record(side+'-guide')
+  if(side==='race'){
+    for(const topic of ['Glide','Routes','Items','Medals']){
+      await press(topic)
+      await wait('.cp-page[aria-label="'+topic+'"]')
+      await record('race-guide-'+topic.toLowerCase())
+    }
+  }
   await press('Close')
   await press('Settings')
   await record(side+'-settings')
@@ -90,11 +243,20 @@ async function play(race) {
     await wait('.ll-fable')
     await record('tale-prologue')
   }
-  await press(race?'Start event':'Start stage')
+  if(side==='race'&&!mobile)await page.getByRole('button',{name:'Race now',exact:true}).press('Enter')
+  else await press(race?'Race now':'Start stage')
   await wait('.ar-transport,.ar-curtain')
   if(await page.locator('.ar-transport').count()){
+    assert.equal(await page.evaluate(()=>typeof window.arcadeMonitor),'undefined','Debug monitor in static build')
+    if(race)await wait(side==='classic'?'.dog-place':'.cp-dash .cp-lap')
     await page.keyboard.down(race?'w':'d')
     await page.waitForTimeout(race?3780:720)
+    if(race&&mobile)await page.locator('.ar-controls [data-action=right]').tap()
+    if(side==='race'){
+      await page.waitForFunction(()=>Number(document.querySelector('.cp-pace b')?.textContent)>0)
+      assert.equal(await page.locator('.cp-hold .cp-item').count(),2)
+      assert.equal(await page.locator('.cp-right .cp-place,.cp-right .cp-compass').count(),2)
+    }
     await record(side+'-live')
     await page.keyboard.up(race?'w':'d')
     await press('Pause')
@@ -108,10 +270,17 @@ async function play(race) {
     errors.push(await page.locator('.ar-curtain').innerText())
     await record(side+'-failed')
   }
-  await press('Back to '+(race?'garage':'chapters'))
+  await press('Back to '+(race?'grid':'chapters'))
   await wait('.ar-title-tools')
+  if(side==='race'){await ready(page);await exitGrid(page)}
+  if(side==='classic'){
+    await wait('.dg-scene canvas')
+    await press('Crownpaw Kingdom')
+    await kingdom(page)
+  }
   await press('Arcade')
   await wait('.af-bill')
+  await posterFocus(race?'long-dog-grand-prix':'last-lantern')
 }
 try{
   const response=await page.goto(base+'/fun')
@@ -119,32 +288,46 @@ try{
   await wait('.af-bill')
   await record('foyer')
   results.initial=requests.slice()
-  for(const name of ['Settings','Credits','Account']){
-    await press(name)
-    await record(name.toLowerCase())
-    await press('Close')
-  }
-  for(const side of ['race','tale']){
-    await page.locator('.af-'+side+' .af-watch').click()
-    await wait('dialog video,dialog .af-missing')
-    await page.waitForTimeout(650)
-    await record(side+'-trailer')
+  await foyer()
+  {
+    await page.locator('.af-race .af-watch').click()
+    await wait('dialog video')
+    const play=page.locator('dialog a[href^="/fun/"]')
+    assert.equal(await play.getAttribute('href'),racePath)
+    // A visible native control bar alone does not prove the trailer decodes.
+    const film=page.locator('dialog video')
+    await film.evaluate(video=>{video.textTracks[0].mode='hidden'})
+    await page.waitForFunction(()=>{
+      const video=document.querySelector('dialog video')
+      return video?.readyState>=2&&video.videoWidth>0&&video.currentTime>.33&&video.textTracks[0].cues?.length
+    })
+    results.trailer=await film.evaluate(v=>({
+      width:v.videoWidth,height:v.videoHeight,duration:v.duration,
+      captions:[...v.textTracks[0].cues].map(cue=>[cue.startTime,cue.endTime])
+    }))
+    const {duration,captions}=results.trailer
+    assert.ok(Math.abs(captions.at(-1)[1]-duration)<.1,'Last caption does not reach the finish')
+    await record('race-trailer')
     await press('Close trailer')
   }
-  for(const race of [true,false]){
-    try{await play(race)}
+  for(const side of raceOnly?['race','classic']:['race','classic','tale']){
+    try{await play(side)}
     catch(e){
       errors.push(String(e).slice(0,600))
-      await record('failure-'+(race?'race':'tale'),false)
+      await record('failure-'+side,false)
       await page.goto(base+'/fun')
       await wait('.af-bill')
     }
   }
   await record('return',false)
+  await links()
+} catch(e) {
+  errors.push(String(e).slice(0,600))
+  throw e
 } finally {
   await mkdir(resolve(studio,'Logs'),{recursive:true})
   await writeFile(resolve(studio,'Logs',key+'-browser.json'),JSON.stringify(results,null,2)+'\n')
   console.log('issues', [...new Set(Object.values(violations).flat().map(v=>v.rule))],errors.slice(0,5))
   await browser.close()
 }
-if(errors.length||results.outside.length||Object.values(screens).some(s=>s.policyFailures.length))process.exitCode=1
+if(errors.length||results.outside.length||Object.values(violations).some(r=>r.length)||Object.values(screens).some(s=>s.policyFailures.length))process.exitCode=1
