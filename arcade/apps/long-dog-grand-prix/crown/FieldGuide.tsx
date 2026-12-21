@@ -29,7 +29,7 @@ const Frame=({shot}:{shot:number})=><span className="cp-frame" aria-hidden="true
 function Drive({prefs}:{prefs:Preferences}){
  const key=(name:'left'|'right'|'up'|'down'|'a'|'b'|'c')=>keyName(binding(title,prefs,name))
  const keys=[
-  ['Steer',key('left')+' / '+key('right'),'← / →','Stick'],
+  ['Steer',key('left')+' / '+key('right'),prefs.steering==='buttons'?'← / →':'Drag left side','Stick'],
   ['Drift',key('a'),'Drift','A'],
   ['Use item',key('b'),'Item','X'],
   ['Gas / dive',key('up'),prefs.throttle?'Dive':'Gas / Dive','RT'],
@@ -47,6 +47,7 @@ function Drive({prefs}:{prefs:Preferences}){
   <section>
    <Frame shot={0}/>
    <h3>Drift for a boost</h3>
+   {prefs.touch&&prefs.steering!=='buttons'&&<p>Touch anywhere on the left half and slide sideways. The farther you slide, the tighter you turn. Lift to centre.</p>}
    <p>Hold <b>Drift</b> as you turn. Steer the other way to widen the arc. Release on <b className="cp-cyan">blue</b>, <b>amber</b> or <b className="cp-rose">pink</b> sparks. Each stage gives a longer boost.</p>
   </section>
   <p className="cp-note">{prefs.throttle?'Acceleration is automatic.':'Hold the gas to accelerate.'} {prefs.touch?'Recover appears when you get stuck.':'The arrow keys also work.'} Change assists and keys in Settings.</p>

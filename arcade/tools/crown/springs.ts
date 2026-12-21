@@ -25,48 +25,62 @@ export function cascade(b:Clay,seed:number){
  for(let j=-2;j<=2;j++)shelf(j*5.23,33.64+4*r(),-11.93,4.24+1.144*r())
  for(const side of [-1,1]){
   shelf(side*10.64,35.19+2.4*r(),-5.56,3.69)
-  shelf(side*10.11,32.1+1.55*side,.68,2.67)
+  shelf(side*10.11,33.03+.876*side,.68,2.67)
   shelf(side*11.27,21.68-5.362*side,2.67,2.193)
-  shelf(side*10.13,8.29+4.02*side,3.838,1.791)
+  shelf(side*10.13,11.38+1.05*side,side<0?5.154:3.838,1.791)
   for(let j=0;j<9;j++){
    const a=turn*r(),dx=Math.sin(a)*1.62,dz=Math.cos(a)*1.96
    const x=side*10.11+dx,z=.68+dz
    const cover=Math.sqrt(1-(dx/2.58)**2-(dz/2.46)**2)
-   const y=32.02+1.55*side+1.178*cover+r()*.139
+   const y=32.95+.876*side+1.178*cover+r()*.139
    b.bulb(x,y,z,.286,.18,.244,j%3?0xffc317:0xff8263,6,4)
    if(j%2)b.bulb(x-.09,y+.12,z,.137,.12,.138,0xffede3,5,3)
   }
  }
- // Thin springs crossing the top pool join one broad, fluted sheet.
+ // Pinch the neck of the sheet as it clears the ledge and let it fan
+ // into the spray. The shallow return at each edge gives the curtain
+ // thickness when the player passes it side-on.
  function water(u:number,d:number,extra=0):V{
   const k=d>0?1-Math.exp(-d*7.63):0
-  const edge=.21*Math.sin(23.8*u)+.141*Math.sin(61*u)+.087*Math.cos(102*u)
-  const width=17.489+1.342*d+1.126*d*d-.831*k
-  const x=(u-.5)*width+.203*k*Math.sin(24*u+1.33*d)
-  const y=32.876-33.76*Math.max(0,d)**2+edge*(1-k)+Math.min(0,d)*-.81
-  const z=1.212+.28*Math.cos(12*u)+2.572*k+2.026*d+Math.min(0,d)*56+edge*(.66+1.143*k)+extra
+  const edge=.249*Math.sin(23.8*u)+.122*Math.sin(61*u)+.063*Math.cos(102*u)
+  const width=17.489+2.424*d*d-1.026*k
+  const x=(u-.5)*width+.278*k*Math.sin(24*u+1.33*d)
+  const y=32.876-33.76*Math.max(0,d)**2+edge*(1-k)-Math.min(0,d)*.81
+  const curl=.785*(2*u-1)**26
+  const z=1.212+.393*Math.cos(12*u)+2.572*k+2.026*d+Math.min(0,d)*56+
+   edge*(.66+.943*k)-curl+.665*d**8+extra
   return [x,y,z]
  }
  b.wind=214
  b.grid(72,26,(u,v)=>water(u,1-1.18*v),
   (u,v)=>tint(0x026ebe,0x57eede,.487+.26*Math.cos(22*u)+.14*Math.sin(36.72*u)+v*.21))
- // The near-most flumes separate from the body in tapered tongues.
+ // A few lifted streams catch the light. Vary the projection and the
+ // length in pairs and pinch both ends to keep the highlights tapered.
  b.wind=215
- for(let j=0;j<18;j++){
-  const a=(j+.12+.44*r())/18,w=.003+.0156*r(),reach=.172+.431*r()
-  const end=.29+.77*r()
-  b.grid(2,11,(u,v)=>{
+ const streams=[.061,.098,.204,.276,.31,.426,.516,.563,.689,.771,.864,.919]
+ for(const [j,a] of streams.entries()){
+  const w=.008+.017*r(),reach=.176+.348*r()
+  const end=.303+.559*r()
+  b.grid(2,14,(u,v)=>{
    const d=.012+end*(1-v)
-   const q=Math.min(1,Math.max(.008,a+(u-.5)*w*(.086+1.193*v)))
-   return water(q,d,.083+.064*Math.sin(pi*u)+d*reach)
-  },j%4?0x8ffbff:0xe1feff,0,[1,end,a])
+   const radius=.009+Math.sin(pi*v)**.79*(.308+1.31*v)
+   const q=a+(u-.5)*w*radius+.009*Math.sin(d*7.51+33*a)
+   return water(q,d,.169+.022*Math.sin(pi*u)*radius+d*reach)
+  },j%4?0x8ffbff:0xe1feff,0,[1,end,0])
  }
- // Break the plunging sheet into interleaved rotating spray scallops.
+ // Two connected rolls spread into the basin, folding over one another.
+ // The front runs below the lowest tide, even when the crest lifts.
  b.wind=216
- for(let j=0;j<39;j++){
-  const x=(j/38-.5)*19.49,k=.821+1.15*r(),h=.403+1.076*r()
-  const z=6.2+r()*2.469
-  b.bulb(x,.17+h*.32,z,k*.92,h+.42,k*1.71,rise(tint(0x83eeff,0xfcffff,.44+.54*r()),.282),8,6)
+ for(let j=0;j<2;j++){
+  b.grid(82,7,(u,v)=>{
+   const angle=pi*v,arc=Math.sin(angle),rim=Math.cos(angle)
+   const ridge=Math.sin(33*u+5*j)+.45*Math.cos(59*u-2*j)+.25*Math.sin(87*u+j)
+   const taper=1-(2*u-1)**14
+   const x=(u-.5)*(21.96-j*1.58)+.11*ridge*arc
+   const y=(j?2.27:1.31)*(.95+.21*ridge)*arc*taper-.53
+   const z=(j?6.38:8.14)+(2.81+.33*ridge)*rim+.39*ridge+(j?.34:-.81)*arc
+   return [x,y,z]
+  },j?0xfcffff:0x83eeff)
  }
  b.wind=0
 }

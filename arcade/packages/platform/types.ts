@@ -1,20 +1,19 @@
 // New titles are local until explicitly admitted to the remote save contract.
-export const cloudGameIds=['long-dog-grand-prix','last-lantern'] as const
-export const gameIds=[...cloudGameIds,'cell-sentinels'] as const
+export const cloudGameIds=['last-lantern'] as const
+export const gameIds=['long-dog-grand-prix',...cloudGameIds,'cell-sentinels'] as const
 export type GameID=typeof gameIds[number]
 export type Quality='auto'|'high'|'low'
 export type Action='left'|'right'|'up'|'down'|'a'|'b'|'c'|'d'
 export type Controls = Record<Action,number> & {tapB?:boolean}
 export type AudioSettings = { master:number; music:number; fx:number; ambience:number; mute:boolean; soft:boolean }
 export type Preferences = {
-  audio:AudioSettings; quality:Quality; touch:boolean; reduce:boolean; assist:boolean; throttle:boolean; sensitivity:number; deadzone:number
+  audio:AudioSettings; quality:Quality; touch:boolean; steering?:'stick'|'buttons'; reduce:boolean; assist:boolean; throttle:boolean; sensitivity:number; deadzone:number
   bindings:Partial<Record<GameID,Partial<Record<Action,string>>>>
 }
-export type Standing={id:number;points:number;wins:number;elapsed:number;last:number}
-export type Launch = { rider?:number; kingdom?:boolean; cup?:boolean;table?:Standing[]; id:GameID; level:number; vehicle:number; paint:number; trial:boolean; ghost:boolean; profile:string; generation?:number }
+export type Launch = { rider?:number; kingdom?:boolean; id:GameID; level:number; vehicle:number; paint:number; trial:boolean; ghost:boolean; profile:string; generation?:number }
 export type Finisher={id:number;rider:number;model:number;time:number}
 export type KingdomStats = {order?:Finisher[];classified?:boolean;boosts:number;rings:number;highs:number;passes:number;laps:number[];lead?:number;ahead?:{id:number;gap:number}}
-export type Result = { kingdom?:KingdomStats; place?:number;table?:Standing[];trialMedal?:number;trialOnly?:boolean; time:number; score:number; medal:number; memory?:boolean; trialTime?:number }
+export type Result = { kingdom?:KingdomStats; place?:number;trialMedal?:number; time:number; score:number; medal:number; memory?:boolean; trialTime?:number }
 export type LevelInfo = {name:string; area:string; goal:string}
 export type RecordBook = {version:1; stamp:number; reset?:number; results: Record<number,Result>}
 export type DriverCue = 'count'|'go'|'boost'|'link'|'scrape'|'near'|'pass'|'gate'|'stumble'|'win'|'lose'|'jump'|'dash'|'strike'|'parry'|'hurt'|'cast'|'return'|'light'|'memory'|'step'|'warn'|'bell'|'shatter'|'hit'|'land'|'menu'|'chime'|'faint'|'block'|'settle'|'skip'|'swift'|'royal'|'delivered'|'gale'|'incoming'|'flutter'|'ricochet'

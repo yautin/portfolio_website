@@ -18,7 +18,7 @@ function saveData(){
  return !!network?.saveData
 }
 
-type Props=TitleProps&{unlock?:()=>void;guide:boolean;open:()=>void;begin:()=>void;classic:()=>void}
+type Props=TitleProps&{unlock?:()=>void;guide:boolean;open:()=>void;begin:()=>void}
 export function Marquee(props:Props){
  const film=useRef<HTMLVideoElement>(null)
  const {reduce}=props.prefs
@@ -87,7 +87,6 @@ export function Marquee(props:Props){
   </section>
   <div className="cp-extras">
    <GuideButton open={props.open}/>
-   <button type="button" onClick={props.classic}>Classic cups <Icon name="next" size={18}/></button>
   </div>
  </>
 }

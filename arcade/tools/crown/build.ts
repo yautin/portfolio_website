@@ -36,5 +36,7 @@ if(process.argv.includes('--inspect')){
 }else{
  // Isolate art studies from the playable course until the composition is approved.
  const output=process.argv.find(arg=>arg.startsWith('--out='))?.slice(6)
- world.write(output||'public/arcade/long-dog-grand-prix/crown/kingdom.pack')
+ // Installing to the site always uses the verified, offline release encoder.
+ const site='public/arcade/long-dog-grand-prix/crown/kingdom.pack'
+ world.write(output||site,!output||output===site||process.argv.includes('--release'))
 }

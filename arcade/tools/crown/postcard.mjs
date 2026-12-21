@@ -8,7 +8,7 @@ const sharp=createRequire(resolve('../Arcade-Studio/Tools/package.json'))('sharp
 const {Kingdom}=await tsImport('../../packages/long-dog-grand-prix/crown/course.ts',import.meta.url)
 const {outline}=await tsImport('../../packages/long-dog-grand-prix/crown/compass.ts',import.meta.url)
 const dest='public/arcade/long-dog-grand-prix/crown/'
-const source=process.argv[2]??'../Arcade-Studio/Long-Dog-Grand-Prix/tides/qa/now-30.22.jpg'
+const source=process.argv[2]??'../Arcade-Studio/Long-Dog-Grand-Prix/enamel/approved/post-30.22.jpg'
 const {path:road,forks}=outline(new Kingdom())
 const cuts=forks.join('')
 const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-217 -280 636 532" fill="none" stroke-linejoin="round" stroke-linecap="round">

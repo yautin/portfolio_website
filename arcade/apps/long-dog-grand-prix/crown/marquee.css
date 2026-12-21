@@ -9,6 +9,9 @@
  color:var(--butter);background:#0d3479;overflow:hidden;user-select:none;-webkit-user-select:none;
  touch-action:manipulation;overscroll-behavior:contain;letter-spacing:0;
 }
+.cp-start :where(button,button *,canvas,img,svg,video){
+ -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none;-webkit-tap-highlight-color:transparent
+}
 .cp-start :where(button,input){touch-action:manipulation}
 .cp-start .ar-title-tools{
  z-index:4;position:relative;justify-content:space-between;padding:var(--safe-top) var(--edge-space) 0;

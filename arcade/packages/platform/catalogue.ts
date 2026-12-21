@@ -10,7 +10,7 @@ export const catalogue={
   },
   'long-dog-grand-prix':{
     title:'Crownpaw Grand Prix',
-    description:'Race through Crownpaw Kingdom in a kart, on a bike or on an ATV. Drift through the palace and glide over the falls, then try sixteen Classic circuits.',
+    description:'Choose a racer, kart, bike or ATV and race through Crownpaw Kingdom. Drift through the palace, glide over the falls and beat your personal best.',
     alt:'Crownpaw Grand Prix. Mochi the corgi in a red racing kart on the palace parade route.',
   },
   'last-lantern':{

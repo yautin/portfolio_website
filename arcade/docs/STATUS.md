@@ -10,9 +10,15 @@
 
 ## Crownpaw Grand Prix
 
-21 December 2026 · [Crownpaw Kingdom](Long-Dog-Grand-Prix/CROWNPAW.md) opens from the racing poster in the local arcade. Seven animal drivers now have seven matched rides and seven articulated gliders. All 49 driver and vehicle combinations are playable. The feature circuit has a 1.83 km main line, two forks, a grass cut, two flying sections and a rising spiral. Classic Cups still includes sixteen earlier circuits.
+21 December 2026 · [Crownpaw Kingdom](Long-Dog-Grand-Prix/CROWNPAW.md) opens from the racing poster in the local arcade. Seven animal drivers now have seven matched rides and seven articulated gliders. All 49 driver and vehicle combinations are playable. The feature circuit has a 1.83 km main line, two forks, a grass cut, two flying sections and a rising spiral. This is the only playable circuit. The earlier cups and their game assets are retired. Saved records for those cups are untouched.
 
 [Play the race](http://127.0.0.1:4250/fun/crownpaw-grand-prix) · [Open Sprout’s fans](http://127.0.0.1:4250/fun/crownpaw-grand-prix?driver=sprout&glider=1) · [Compare the fleet](http://127.0.0.1:4239/cast/teams/) · [Watch all seven gliders](http://127.0.0.1:4239/cast/teams/flights.mp4)
+
+### Crownpaw Kingdom and touch controls
+
+[Compare the course](http://127.0.0.1:4239/kingdom/enamel/) · [Checks and remaining hardware tests](QA/ENAMEL.md)
+
+A new start arch frames the palace. Follow the rooftop bakery signs past the clock, then find the owl at the woodland lights. The hall, waterfalls, harbour and bell tower share new painted surfaces, reflections and lighting. On a phone, place a thumb anywhere on the left half to steer. Slide sideways and lift to centre. Use the other thumb for Drift, Item or Brake. Choose **Settings → Touch steering → Arrows** for the two-button layout.
 
 ### Drivers, items and results
 
@@ -22,7 +28,7 @@ Each [driver](QA/PERFORMANCES.md) has a solo on foot, a spoken reply on selectio
 
 ### Title film and race setup
 
-A 19.2-second loop follows the seven racers across Crownpaw Kingdom. Choose **Start race**, pick **Crownpaw Kingdom** and a mode, then choose a driver and a kart. The seven destinations marked **In progress** are theme previews only. Each belongs to one driver. They have no track files or save slots. Classic cups remains on the title screen.
+A 19.2-second loop follows the seven racers across Crownpaw Kingdom. Choose **Start race**, pick **Crownpaw Kingdom** and a mode, then choose a driver and a kart. The seven destinations marked **In progress** are theme previews only. Each belongs to one driver. They have no track files or save slots.
 
 In a race, follow the gold marker on the right. Your position is under the map. Hit a rainbow crystal to spin a reel in the upper left. If both slots are full, use the primary item to bring the reserve forward. [Setup screens, control tests and race evidence](QA/MARQUEE.md)
 

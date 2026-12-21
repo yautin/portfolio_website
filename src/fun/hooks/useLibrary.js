@@ -1,13 +1,15 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Library } from "../../../arcade/packages/platform/library";
+import { clearLines } from "../../../arcade/packages/long-dog-grand-prix/crown/records";
 import { cloud } from "../cloud";
 
 function clearReplays(id, profile, generation) {
   if (id !== "long-dog-grand-prix") return;
-  // The fresh generation cannot access earlier ghosts even if local storage is unavailable.
-  void import("../../../arcade/packages/long-dog-grand-prix/replay")
-    .then(({ clearLines }) => clearLines(profile, generation))
-    .catch(() => {});
+  try {
+    clearLines(profile, generation);
+  } catch {
+    // A denied store still leaves a separate in-memory generation.
+  }
 }
 
 // The owner of this hook is keyed by profile. A new session therefore gets a

@@ -2,7 +2,7 @@
 
 21 December 2026 · Crownpaw Grand Prix · local review on `feature/arcade`
 
-[Play Crownpaw](http://127.0.0.1:4250/fun/crownpaw-grand-prix) · [Compare the course and audition the score](http://127.0.0.1:4239/kingdom/) · [Classic cups](http://127.0.0.1:4250/fun/crownpaw-grand-prix?classic) · [Driver review](http://127.0.0.1:4239/cast/teams/) · [Glider review](http://127.0.0.1:4239/cast/teams/#gliders) · [Watch the drivers and items](http://127.0.0.1:4239/kingdom/encore/) · [Local verification](../QA/CROWNPAW-REVIEW.md)
+[Play Crownpaw](http://127.0.0.1:4250/fun/crownpaw-grand-prix) · [Compare the course and audition the score](http://127.0.0.1:4239/kingdom/) · [Before and after](http://127.0.0.1:4239/kingdom/enamel/) · [Driver review](http://127.0.0.1:4239/cast/teams/) · [Glider review](http://127.0.0.1:4239/cast/teams/#gliders) · [Watch the drivers and items](http://127.0.0.1:4239/kingdom/encore/) · [Local verification](../QA/CROWNPAW-REVIEW.md)
 
 ## Arcade entry
 
@@ -20,19 +20,21 @@ Drift past the palace, then pick a line as the market opens up. The orange chevr
 
 Try the opposite route on lap two. Take the turquoise fork at the palace, cut across the water below the gallery and stay close to the rail on your left. After the waterfall glide, drive under the high bridge, climb around the bells and jump through the hanging ring. You will come back over the same stretch of water about forty metres higher.
 
-Crownpaw has one start and finish line and a 1.83 km main route. The distance you drive depends on the forks and your line. The two flying sections serve different purposes. The hill rewards finding a takeoff line. The waterfall asks you to commit to an exit before you touch down. The other sixteen routes and twelve dog drivers remain available under Classic cups with their own [rules and records](GAME-DESIGN.md). Both sets share one poster.
+Crownpaw has one start and finish line and a 1.83 km main route. The distance you drive depends on the forks and your line. The two flying sections serve different purposes. The hill rewards finding a takeoff line. The waterfall asks you to commit to an exit before you touch down. Only Crownpaw Kingdom is playable. [The original prototype](GAME-DESIGN.md) is archived. Its records remain isolated from this race.
 
 ## Drive
 
 | Action | Keyboard defaults | Standard controller | Touch |
 | --- | --- | --- | --- |
-| Steer | A / D or left / right | Left stick or directional pad | Left or right |
+| Steer | A / D or left / right | Left stick or directional pad | Drag on the left half |
 | Drift | Hold Space and turn | Hold A and turn | Hold Drift with the other thumb |
 | Throttle or dive | W or up | RT | Gas with manual throttle, Dive in flight |
 | Brake, reverse or flare | S or down | LT | Brake or Lift |
 | Use item | E | X | Item |
 | Recover | R | B | Recover when facing back or caught |
 | Pause | Escape or P | Start | Pause |
+
+**On a phone**, put a thumb anywhere on the left half. Slide sideways to turn. The base follows a long swipe so you can change direction quickly. Lift to centre the wheel. Keep steering with one thumb and drift or use an item with the other. Under **Settings**, adjust the **Stick dead zone** or choose **Touch steering → Arrows**. [Mobile and race checks](../QA/ENAMEL.md)
 
 Acceleration is automatic on the ground by default. In flight, leave the throttle alone for neutral trim. A flare helps reach a distant landing. To brake after a flare, release and squeeze again. Open Controls for illustrated tips on driving, gliding, routes, items and medals. Remap keys and turn on steering assistance, low graphics or reduced effects in Settings.
 
@@ -100,16 +102,17 @@ The art and handling review centres on this course. A later lava route could use
 
 ## Runtime and ownership
 
-The featured race uses the existing Game, Player, Session, Engine, input, Web Audio rack and pause lifecycle. The title under `apps/long-dog-grand-prix/crown` uses a poster and a muted, pausable film. Saving data or reducing motion defers video until requested. The driver and kart steps share one turntable. The app releases it before loading the track. The engine and race score enter at launch. The Classic grid keeps its existing loader. The development playground has separate camera, control and rendering tools.
+The featured race uses the existing Game, Player, Session, Engine, input, Web Audio rack and pause lifecycle. The title under `apps/long-dog-grand-prix/crown` uses a poster and a muted, pausable film. Saving data or reducing motion defers video until requested. The driver and kart steps share one turntable. The app releases it before loading the track. The engine and race score enter at launch. The development playground has separate camera, control and rendering tools.
 
 - `packages/long-dog-grand-prix/crown/course.ts` measures arc length in metres. The road mesh, ground contacts, bank angles, glider routes and minimap share this geometry. Forks use the same progression stations and separate bounds, surface derivatives and collision tests. A local search keeps the two halves of the spiral distinct where the plan view overlaps.
 - `drive.ts` advances the rigid chassis and drift. `race.ts` applies pilot decisions, contacts, collectibles, route switches, gates, recovery and ranking. The steering model moves a free position in the horizontal plane and projects onto the nearby road. Progress is measured after driving.
+- `contact.ts` aligns the visible wheels, leaning rider and chase view along the wall as the tyres make contact. On the grass it uses the hedge as the boundary and samples the verge slope under the tyres. A scrape throws sparks on stone and shakes petals off the hedge. Simulation and recording keep the original positions. See the [impact comparisons and limits](../QA/ENAMEL.md#course-review).
 - `display.ts`, `stable.ts`, `wing.ts` and `effects.ts` interpolate the view, pose the rigs and handle effects. The 28-joint driver rig uses separate glove and shoe anchors. The standing preview adds eight leg controls. Eyes, paint, soft materials and animated lids share one skinned draw through `mascot.ts`. The steering model drives the actual bars and both paws. A shorter scarf sweep and a wider tail angle leave space around the mail fins and exhaust stacks. Each glider has a wing, hinged section and ornament per side. Mirrored meshes share geometry. Trails attach to the moving tips. The wing clock follows recorded race time, including replay seeks. Exhaust flames use local offsets from the sprung body. The finish camera selects its subjects once from the crossing pose. A dedicated group removes the foreground railing from that lens.
 - `village.ts` reads a local compressed track pack, groups static parts by district and distance, and animates the sails, water and crowd. Shared lights, surface paint, contact shadows and the sky serve all seven vehicles. The CPD2 pack groups related vertex streams before compression. The model loader also reverses the CPG1 byte transform before passing the exact GLB to Three.js. The readers still accept CPD1 and plain GLB payloads. Decoding preserves the original mesh precision, lighting and collision cues. Lower detail retains the course, controls and track cues. The water shader shares the daylight texture with the town. A distance field from the waterline gives the masonry and the rocks their own shallow-water edges.
 - The water reflects a second view of the coastline at reduced resolution. Sails and hulls share a wake sheet. Textured panes sample eight local views and live sky light. The delivery balloons, glass, arrow lights, spray, birds and steam use the race clock. [Kingdom in motion](../QA/TIDES.md) covers the material studies, camera checks and mobile tier.
 - `orb.ts` and `shatter.ts` draw the pickup and its fragments. `race.ts`, `reels.ts` and `parcels.ts` choose and advance awards on the fixed clock. `prize-models.ts` and `cargo.ts` render the prize models, held charges, flight and impact. `after-flag.ts` resolves the field independently of presentation time. `salute.ts` and `victory.ts` handle the podium performance and camera.
 - **Special Delivery** opens with a three-bar pickup and loops for forty bars at 156 BPM. The recording plays on its own, at the same pitch and tempo through every lead change and lap. Three grid whistles, an octave answer on GO, a glassy crystal break and a steering-sensitive tyre scrub share the existing Web Audio mixer. Each vehicle has its own engine tone and glider phrase. If the recording fails to load, the race continues with its sound effects. See [listening tests and credits](../QA/CROWNPAW-AUDIO.md).
-- `records.ts`, `recording.ts` and `film.ts` keep the three event records local to this browser. Profile, generation, game, event and rules version isolate them. The 1.83 km route uses `royal-2`. Records and ghosts for `royal-1` remain untouched. Only a recording that matches the trial best is offered. The replay holds up to six minutes at 15 samples per second and the last 49 ticks at full rate. The local event contributes no Classic cup points, cloud fields or rewards.
+- `records.ts`, `recording.ts` and `film.ts` keep the three event records local to this browser. Profile, generation, game, event and rules version isolate them. The 1.83 km route uses `royal-2`. Records and ghosts for `royal-1` remain untouched. Only a recording that matches the trial best is offered. The replay holds up to six minutes at 15 samples per second and the last 49 ticks at full rate. No race records are sent to the cloud or used to create rewards.
 
 ## Art, sound and source files
 
@@ -162,19 +165,20 @@ node arcade/tools/crown-models.mjs
 node arcade/tools/crown-models.mjs --check
 ```
 
-To rebuild the track in the private studio, run the following from the repository root. Start Vite on loopback port 4241 before capturing reflections. Compare any new outputs before installing them. The older sky generator has been retired.
+To rebuild the track in the private studio, run the following from the repository root. Start Vite on loopback port 4241 before capturing reflections. Compare new outputs before installing them. A private `--out` draft uses the fast encoder. The release encoder uses the local Zopfli CLI and verifies the result by inflating it before writing. Both variants use the browser’s gzip decoder.
 
 ```sh
 unset ARCADE_STUDIO
 J="$PWD/../Arcade-Studio/Long-Dog-Grand-Prix/tides"
 mkdir -p "$J/work"
 node arcade/tools/crown/clouds.mjs --check
+node arcade/tools/crown/surfaces.mjs --check
 node_modules/.bin/tsx arcade/tools/crown/build.ts --inspect
-node_modules/.bin/tsx arcade/tools/crown/build.ts --out="$J/work/rebuilt.pack"
+node_modules/.bin/tsx arcade/tools/crown/build.ts --release --out="$J/work/rebuilt.pack"
 ARCADE_PORT=4241 PACK="$J/work/rebuilt.pack" node arcade/tools/crown/reflections.mjs --out="$J/work/rebuilt.webp"
 ```
 
-The build tools resolve glTF Transform, Meshoptimizer and Sharp from the sibling `Arcade-Studio/Tools` directory. The local workstation also has cwebp, FFmpeg, Chrome, Blender and a private Python environment. The web game needs none of these authoring tools.
+The build tools resolve glTF Transform, Meshoptimizer and Sharp from the sibling `Arcade-Studio/Tools` directory. The local workstation also has Zopfli, cwebp, FFmpeg, Chrome, Blender and a private Python environment. The web game needs none of these authoring tools.
 
 ### Camera and capture recipes
 
@@ -199,11 +203,11 @@ ARCADE_PORT=4241 node arcade/tools/crown/portraits.mjs
 ARCADE_PORT=4241 node arcade/tools/crown/guide.mjs
 ARCADE_PORT=4241 node arcade/tools/crown/showroom.mjs
 node arcade/tools/crown/crests.mjs
-node arcade/tools/crown/postcard.mjs
+node arcade/tools/crown/postcard.mjs ../Arcade-Studio/Long-Dog-Grand-Prix/enamel/approved/post-30.22.jpg
 # ffmpeg with libx264 and libsvtav1 4.2, ffprobe and cwebp
 node arcade/tools/crown/title-film.mjs --install
 ARCADE_STUDIO="$PWD/../Arcade-Studio/Long-Dog-Grand-Prix/signatures" node arcade/tools/cover.mjs
-node arcade/tools/posters.mjs
+node arcade/tools/posters.mjs --race-only
 node arcade/tools/movie.mjs long-dog-grand-prix
 npm run arcade:assets
 npm run arcade:assets -- --check

@@ -23,4 +23,6 @@ For the browser lab, the sibling Tools workspace has axe-core 4.14.1 and Deno 2.
 
 For the race and foyer checks only, use `ARCADE_PORT=4250 npm run arcade:preview` and run `ARCADE_PORT=4250 npm run arcade:check -- chrome --race-only --axe` in another terminal. The default release preview uses the same redirects and headers as the site configuration. Check `/fun/crownpaw-grand-prix` and the legacy `/fun/long-dog-grand-prix` link. Do not rename the game ID in storage.
 
+Check all three modes and their saved results with `ARCADE_PORT=4250 npm run arcade:campaign -- --race-only --quick --review`. For timing, run each unaccelerated [course benchmark](QA/ENAMEL.md#reproduction) on its own. Keep the preview running for both commands.
+
 Use `PLAYWRIGHT_CHANNEL=chrome npm run test:e2e` for the host and public controls. The mobile multitouch test uses Chrome DevTools touch events. Keyboard fullscreen testing uses the desktop profile. These are deliberately separate cases.

@@ -6,20 +6,18 @@ import {Player} from './Player'
 import type {Config} from './Settings'
 
 const Kingdom=lazy(()=>import('../../apps/long-dog-grand-prix/crown/Crown'))
-const Grid=lazy(()=>import('../../apps/long-dog-grand-prix/Grid'))
 const Chapters=lazy(()=>import('../../apps/last-lantern/Chapters'))
 const Fable=lazy(()=>import('../../apps/last-lantern/Fable'))
 const Sentinels=lazy(()=>import('../../apps/cell-sentinels/Play'))
 
 export type GameProps=Config&{
-  game:GameMeta;book:RecordBook;profile:string;back:()=>void
+  game:GameMeta;book:RecordBook;profile:string;back:()=>void;backLabel?:string
   save:(n:number,result:Result)=>void
 }
 export function Game(props:GameProps){
   const {game,save,prefs,setPrefs}=props
   const [play,setPlay]=useState<{launch:Launch;audio:AudioContext|null;at:number}>()
-  const [classic,setClassic]=useState(()=>new URLSearchParams(location.search).has('classic'))
-  const kingdom=game.id==='long-dog-grand-prix'&&!classic
+  const kingdom=game.id==='long-dog-grand-prix'
   const cells=game.id==='cell-sentinels'
   useMenuPad(!play&&!kingdom&&!cells)
   const [last,setLast]=useState<Launch|null>(null)
@@ -42,9 +40,8 @@ export function Game(props:GameProps){
     if(document.fullscreenElement)void document.exitFullscreen().catch(()=>{})
     setPlay(undefined)
   },[])
-  const racing=game.id==='long-dog-grand-prix'
   if(!play)return <Suspense fallback={<p role="status" className="ar-wait">Opening {game.title}…</p>}>
-    {cells?<Sentinels {...props}/>:kingdom?<Kingdom {...props} classic={()=>setClassic(true)}/>:racing?<Grid {...props} last={last} enter={enter} featured={()=>setClassic(false)}/>:
+    {cells?<Sentinels {...props}/>:kingdom?<Kingdom {...props}/>:
       story?<Fable {...story} prefs={prefs} setPrefs={setPrefs} close={proceed=>{
         if(story.launch&&proceed)enter(story.launch)
         read(undefined)
@@ -52,9 +49,9 @@ export function Game(props:GameProps){
       <Chapters {...props} last={last} enter={enter} read={openStory}/>}
   </Suspense>
   const {launch,audio,at}=play
-  const next=!racing&&launch.level<game.levels.length-1&&!launch.trial?()=>enter({...launch,level:launch.level+1}):undefined
+  const next=launch.level<game.levels.length-1&&!launch.trial?()=>enter({...launch,level:launch.level+1}):undefined
   return <Player key={at} game={game} book={props.book}
-    advance={racing&&launch.cup&&launch.level%4!==3?table=>enter({...launch,table,level:launch.level+1}):undefined} prefs={prefs} setPrefs={setPrefs} audio={audio} launch={launch}
-    ending={!racing&&!launch.trial&&!next?()=>openStory(true):undefined}
+    prefs={prefs} setPrefs={setPrefs} audio={audio} launch={launch}
+    ending={!launch.trial&&!next?()=>openStory(true):undefined}
     exit={exit} retry={()=>enter(launch)} next={next} save={result=>save(launch.level,result)}/>
 }

@@ -72,13 +72,15 @@ export class Library {
     // decode also gives all fields a canonical order for equality checks.
     const next=decode(id,merge(merge(current,local),incoming))
     const changed=!equal(current,next)
+    // Free the previous local ghost before the first reset needs space
+    // for a new marker. Never clean the current generation from another tab.
+    if((next.reset||0)>(current.reset||0))this.onReset?.(id,this.profile,next.reset!)
     if(!equal(local,next)&&(changed||persist||this.failures.has(id))) {
       if(this.store.write(id,this.profile,next))this.failures.delete(id)
       else this.failures.add(id)
     }
     const volatile=this.failures.size>0||!this.store.available()
     if(changed||volatile!==this.state.volatile) {
-      if((next.reset||0)>(current.reset||0))this.onReset?.(id,this.profile,next.reset!)
       this.publish({books:{...this.state.books,[id]:next},volatile})
     }
     return next
@@ -100,6 +102,7 @@ export class Library {
   guestRecords() {
     if(this.profile===guest)return []
     return gameIds.filter(id=>{
+      if(id==='long-dog-grand-prix')return false
       const other=this.store.read(id,guest)
       if(!completed(other))return false
       const book=this.state.books[id]

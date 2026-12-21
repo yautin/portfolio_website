@@ -11,9 +11,9 @@ const select = (page, name) => page.getByRole('button', { name, exact: true })
 const guestBest = recordKey({ profile: 'guest' })
 const guestExpert = recordKey({ profile: 'guest', paint: 1 })
 const guestTrial = recordKey({ profile: 'guest', trial: true })
-const accountBest = recordKey({ profile: account })
+const accountBest = recordKey({ profile: account, generation: 123 })
 const guestGhost = recordKey({ profile: 'guest' }, true)
-const accountGhost = recordKey({ profile: account }, true)
+const accountGhost = recordKey({ profile: account, generation: 123 }, true)
 const ghost = { type: 0, rider: 0, time: 1, frames: Array.from({ length: 16 }, () => Array(channels.length).fill(0)) }
 
 async function seedLocal(page, records) {
@@ -71,7 +71,7 @@ async function fixture(page) {
           { game_id: 'microwell', save_data: { microwellBest: '{"easy":489,"normal":7167}', microwellStats: '{"wins":9}' } },
         ])
       }
-      if (['long-dog-grand-prix', 'last-lantern'].includes(id)) {
+      if (id === 'last-lantern') {
         const saved = rows.get(id)
         if (req.method() === 'GET') {
           if (req.headers().accept?.includes('vnd.pgrst.object')) return reply(saved ?? null)
@@ -105,19 +105,20 @@ async function signIn(page) {
 
 test('guest copying, resets, reconnect and sign out stay within the intended account', async ({ page }) => {
   const fixtureState = await fixture(page)
-  await page.goto('/fun')
-  await page.evaluate(([key, data]) => localStorage.setItem(key, JSON.stringify(data)), [guestKey, fakeBook])
-  await page.reload()
+  const lanternGuest = 'arcade:book:1:guest:last-lantern'
+  const chapter = { ...fakeBook, results: { 1: fakeBook.results[0] } }
+  const read = await seedLocal(page, { [lanternGuest]: chapter, [guestKey]: fakeBook })
   await signIn(page)
   const panel = page.getByRole('dialog')
   await expect(panel.getByRole('status')).toContainText('synced')
   expect(fixtureState.changes).toHaveLength(0)
-  await expect(panel).toContainText('0 / 16 circuits')
+  await expect(panel).toContainText('Crownpaw · No runs yet · Local')
   await expect(panel).toContainText('1 / 12 stages')
-  await select(panel, 'Copy guest results for Crownpaw Grand Prix').click()
+  await select(panel, 'Copy guest results for The Last Lantern').click()
   await select(panel, 'Copy results').click()
   await expect.poll(() => fixtureState.changes.length).toBe(1)
-  expect(fixtureState.changes[0].id).toBe('long-dog-grand-prix')
+  expect(fixtureState.changes[0].id).toBe('last-lantern')
+  expect(fixtureState.changes[0].data.results).toEqual({ ...fakeBook.results, ...chapter.results })
   await select(panel, 'Reset The Last Lantern').click()
   await expect(select(panel, 'Cancel')).toBeFocused()
   await select(panel, 'Cancel').click()
@@ -135,7 +136,8 @@ test('guest copying, resets, reconnect and sign out stay within the intended acc
   await select(panel, 'Profile').click()
   await select(panel, 'Sign out').click()
   await expect(panel).toContainText('Guest player')
-  await expect(panel).toContainText('1 / 16 circuits')
+  await expect(panel).toContainText('1 / 12 stages')
+  expect(await read(lanternGuest)).toEqual(chapter)
   expect(await page.evaluate(k => JSON.parse(localStorage.getItem(k)), guestKey)).toEqual(fakeBook)
   expect(fixtureState.unexpected).toEqual([])
 })
@@ -241,10 +243,12 @@ test('Crownpaw keeps all seven drivers and a saved trial within reach after rota
   expect(state.unexpected).toEqual([])
 })
 
-test('Crownpaw kart times and ghosts stay local when Classic guest results are copied or reset', async ({ page }) => {
+test('a Crownpaw reset preserves retired saves, other players and local ghosts belonging to guests', async ({ page }) => {
   const state = await fixture(page)
   const records = {
     [guestKey]: fakeBook,
+    ['arcade:book:1:' + account + ':long-dog-grand-prix']: { ...fakeBook, reset: 123, stamp: 124 },
+    ['long-dog-grand-prix:tour:kart-1:' + account + ':123:0']: { level: 2 },
     [guestBest]: { time: 121.75, medal: 3 },
     [accountBest]: { time: 132.5, medal: 1 },
     [guestGhost]: ghost,
@@ -256,22 +260,14 @@ test('Crownpaw kart times and ghosts stay local when Classic guest results are c
   await crownSetup(page, { step: 'course' })
   await expect(page.locator('.cp-best')).toContainText('Best 2:01.75')
   await backToTitle(page, 'course')
-  await select(page, 'Classic cups').click()
-  await expect(page.locator('.dg-meta')).toContainText('Best 1:00.00')
+  await expect(select(page, 'Classic cups')).toHaveCount(0)
   await select(page, 'Arcade').click()
   await signIn(page)
   const panel = page.getByRole('dialog')
   await expect(panel.getByRole('status')).toContainText('synced')
   await expect(panel).toContainText('Crownpaw · Race · Local')
-  await select(panel, 'Copy guest results for Crownpaw Grand Prix').click()
-  await expect(panel).toContainText('Only Classic results are copied. Crownpaw times and ghosts stay with the guest player.')
-  await select(panel, 'Copy results').click()
-  await expect.poll(() => state.changes.length).toBe(1)
-  // Check the entire payload so no Crownpaw times or ghost frames enter a save.
-  expect(state.changes[0]).toEqual({
-    id: 'long-dog-grand-prix',
-    data: { ...fakeBook, stamp: expect.any(Number) },
-  })
+  await expect(select(panel, 'Copy guest results for Crownpaw Grand Prix')).toHaveCount(0)
+  await expect(panel).not.toContainText('circuits')
   await select(panel, 'Close').click()
   await poster.click()
   await crownSetup(page, { step: 'course' })
@@ -281,14 +277,16 @@ test('Crownpaw kart times and ghosts stay local when Classic guest results are c
   await select(page, 'My account').click()
   await select(panel, 'Reset Crownpaw Grand Prix').click()
   await select(panel, 'Reset progress').click()
-  await expect.poll(() => state.changes.length).toBe(2)
-  expect(state.changes[1]).toEqual({
-    id: 'long-dog-grand-prix',
-    data: { version: 1, stamp: expect.any(Number), reset: expect.any(Number), results: {} },
-  })
+  await expect(panel).toContainText('Crownpaw · No runs yet · Local')
+  expect(state.changes).toEqual([])
+  const reset = await read('arcade:book:1:' + account + ':crownpaw-kingdom')
+  expect(reset.reset).toBeGreaterThan(123)
+  expect(reset.results).toEqual({})
   await expect.poll(() => read(accountBest)).toBeNull()
   expect(await read(accountGhost)).toBeNull()
-  for (const key of [guestBest, guestGhost, guestKey]) expect(await read(key)).toEqual(records[key])
+  for (const key of Object.keys(records)) {
+    if (![accountBest, accountGhost].includes(key)) expect(await read(key)).toEqual(records[key])
+  }
   expect(state.unexpected).toEqual([])
 })
 
@@ -306,9 +304,8 @@ test('a guest with only Crownpaw kart records can cancel or confirm a local rese
   const panel = page.getByRole('dialog')
   const kart = panel.locator('.af-record').filter({ hasText: 'Crownpaw Grand Prix' })
   await expect(kart).toContainText('Crownpaw · Race, Expert, Trial · Local')
-  await expect(kart).toContainText('Classic · 0 / 16 circuits')
   await select(kart, 'Reset Crownpaw Grand Prix').click()
-  await expect(panel).toContainText('This also clears your Crownpaw times and personal ghosts on this device.')
+  await expect(panel).toContainText('This clears Crownpaw times and personal ghosts for this player on this device.')
   await expect(select(panel, 'Cancel')).toBeFocused()
   await select(panel, 'Cancel').click()
   const guestSlots = [guestBest, guestExpert, guestTrial, guestGhost]
@@ -318,8 +315,7 @@ test('a guest with only Crownpaw kart records can cancel or confirm a local rese
   await expect.poll(() => read(guestBest)).toBeNull()
   for (const key of guestSlots) expect(await read(key)).toBeNull()
   expect(await read(accountBest)).toEqual(records[accountBest])
-  await expect(kart).toContainText('Classic · 0 / 16 circuits')
-  await expect(kart.locator('.af-log').filter({hasText:'Crownpaw ·'})).toHaveCount(0)
+  await expect(kart).toContainText('Crownpaw · No runs yet · Local')
   await expect(select(kart, 'Reset Crownpaw Grand Prix')).toHaveCount(0)
   await page.reload()
   await page.locator('.af-race .af-play').click()

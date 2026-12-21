@@ -31,10 +31,11 @@ function racingOrigin(name){
   if(name.endsWith('royal-mark.svg'))return 'Original racing logotype from tools/crown/mark.mjs'
   if(name.endsWith('guide.webp'))return 'Original in-game demonstration frames from tools/crown/guide.mjs'
   if(name.endsWith('pilots.webp'))return 'In-engine portraits from tools/crown/portraits.mjs'
+  if(name.endsWith('/crown/tiles.webp'))return 'Original hand-designed procedural surface atlas, tools/crown/surfaces.mjs'
   if(name.includes('/crown/'))return 'Original UV paint and environment textures, see Long-Dog-Grand-Prix/CROWNPAW.md'
   if(name.endsWith('/cover.webp'))return 'Original in-engine cover, tools/cover.mjs'
   if(name.includes('/preview.'))return 'Captured gameplay with Special Delivery, tools/movie.mjs and hand-timed captions. See QA/CROWNPAW-AUDIO.md'
-  return 'Original Classic cup models and scenery, tools/lineup.mjs and tools/circuits.mjs'
+  throw Error('Unregistered racing artwork '+name)
 }
 for (const file of files.filter(f => f.isFile())) {
   const filename = resolve(file.parentPath, file.name)

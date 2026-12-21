@@ -82,6 +82,9 @@ export function Settings({prefs,setPrefs,game,close}:Config&Close&{game?:GameMet
       {!cells&&<Toggle label="Touch controls" checked={prefs.touch} set={v=>setPrefs({...prefs,touch:v})}/>}
       <Toggle label="Assist" checked={prefs.assist} set={v=>setPrefs({...prefs,assist:v})} hint={assist}/>
       {game?.id==='long-dog-grand-prix'&&<>
+        {prefs.touch&&<label className="ar-setting">Touch steering<select value={prefs.steering??'stick'} onChange={e=>setPrefs({...prefs,steering:e.target.value==='stick'?'stick':'buttons'})}>
+          <option value="stick">Floating stick</option><option value="buttons">Arrows</option>
+        </select></label>}
         <Toggle label="Auto-accelerate" checked={prefs.throttle} set={v=>setPrefs({...prefs,throttle:v})} hint="Brake to slow down. Drift through corners to earn a boost."/>
         <Slider label="Steering" value={prefs.sensitivity} min={.55} max={1.45} on={v=>setPrefs({...prefs,sensitivity:v})}/>
       </>}

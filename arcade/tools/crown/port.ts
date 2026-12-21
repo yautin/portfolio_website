@@ -1,91 +1,136 @@
-import {Clay,Diorama,navy,red,blue,cream,gold,teal,pi,turn,wood,oak,rise} from './clay'
+import {Clay,Diorama,navy,red,blue,cream,gold,teal,pi,turn,wood,oak,rise,tint,white,type V} from './clay'
 import {banner,flag,span,tower} from './royal'
 import {hardwood} from './land'
 import {facade} from './market'
 import {balloons} from './pageant'
 import {rng} from '../../packages/platform/math'
-
 import {cascade} from './springs'
+import {crag} from './coast'
+import {lathe} from './foliage'
+import {porthole} from './rigging'
 
-function rocky(b:Clay){
- b.drum(0,14,0,14,36,rise(0xc58168),9,.837,.22,16,7,6)
- b.drum(0,28.481,0,12.983,4.67,rise(0x8ec638),9,.926,.22)
- b.bulb(0,31.4,0,12.233,2.986,12.33,rise(0x9aca4f,.44),12,7)
-}
-function lighthouse(b:Clay,small=false){
- b.drum(0,14,0,4.313,30.627,rise(cream),16,.642,0,6,6,5)
+const {sin,cos}=Math
+function lighthouse(b:Clay){
+ const radius=(y:number)=>4.48-.046*y
+ b.drum(0,1.12,0,5.33,4.73,rise(0xb26247),16,.918,0,6,6,1)
+ b.drum(0,3.29,0,5.032,.799,navy,16)
+ b.drum(0,3.733,0,4.995,.414,gold,16)
  for(let i=0;i<3;i++){
-  b.drum(0,5+9.37*i,0,4.389-.469*i,4.062,red,16,.954)
-  for(let j=0;j<6;j++)b.at(0,0,0,turn*j/6,()=>{
-   b.disc(0,9+8.92*i,3.991-i*.443,.693,navy,0,12)
-   b.wind=240
-   b.disc(0,9+8.92*i,4.024-i*.443,.693,cream,0,12)
-   b.wind=0
-   b.ring(0,9+8.92*i,3.997-i*.443,.696,.106,gold,14)
+  const y=3.9+8.49*i
+  b.drum(0,y+2.086,0,radius(y),4.172,rise(red,.18),18,radius(y+4.172)/radius(y))
+  b.drum(0,y+4.12,0,radius(y+4.12)+.087,.229,0xf58a45,18)
+  b.drum(0,y+6.331,0,radius(y+4.17),4.322,rise(0xfff9de,.12),18,radius(y+8.49)/radius(y+4.17))
+  for(let j=0;j<4;j++)b.at(0,0,0,turn*j/4,()=>{
+   porthole(b,0,y+6.284,radius(y+6.284)+.072,.877)
   })
  }
- b.drum(0,29.67,0,3.266,1.767,navy,16,1.353)
- b.drum(0,30.556,0,4.523,.617,cream,16)
+ // Turned corbels carry the gallery and its continuous brass handrail.
+ b.drum(0,29.64,0,3.316,1.61,navy,18,1.36)
+ b.drum(0,29.437,0,4.156,.224,gold,18)
+ b.drum(0,30.453,0,4.667,.602,cream,18)
+ b.drum(0,30.819,0,4.733,.233,red,18)
  b.glow(0,32.9,0,0xffca56,11,.51)
- b.wind=201;b.drum(0,32.862,0,1.611,4.487,0xffea76,12)
+ b.wind=201
+ lathe(b,12,8,(a,v)=>{
+  const r=1.6+.277*cos(8*pi*v)
+  return [r*sin(a),30.713+4.56*v,r*cos(a)]
+ },(_a,v)=>tint(0xff9236,0xffff9a,.5+.5*cos(8*pi*v)))
  b.wind=242;b.drum(0,32.862,0,2.536,4.482,cream,12,1,0,0,1,1,true);b.wind=0
  for(let j=0;j<12;j++)b.at(0,0,0,j*pi/6,()=>{
-  b.box(0,32.97,2.598,.238,4.421,.242,navy)
-  if(!small){
-   b.box(0,31.538,4.111,.13,1.411,.126,0x872938)
-   b.box(0,32.23,3.96,2.26,.139,.177,navy)
-  }
+  b.box(0,32.97,2.598,.21,4.421,.206,navy)
+  b.box(0,31.538,4.258,.148,1.411,.14,navy)
+  b.at(0,0,0,pi/12,()=>b.box(0,32.23,4.113,2.28,.156,.177,gold))
  })
- b.drum(0,35.314,0,3.822,.693,navy,16)
- b.drum(0,37.133,0,3.849,3.538,red,16,.064)
- b.bulb(0,39.01,0,.45,.52,.454,gold,9,6)
+ b.drum(0,35.314,0,3.822,.693,navy,18)
+ b.drum(0,35.626,0,3.898,.221,gold,18)
+ lathe(b,18,5,(a,v)=>{
+  const r=3.91*(1-v)**1.66
+  return [r*sin(a),35.721+3.73*v,r*cos(a)]
+ },(_a,v)=>tint(0xb11b39,0xff4d28,.24+v))
+ b.bulb(0,38.994,0,.52,.608,.521,gold,9,5)
  flag(b,0,39,0,1.84,red)
 }
 function ketch(b:Clay,col:number){
- function hull(u:number,v:number){
-  const a=turn*u,k=.693+.406*v
-  return [k*2.352*Math.sin(a)*(1-.49*Math.cos(a)),v*2.767-.799+.478*Math.cos(a*2),k*6.383*Math.cos(a)] as [number,number,number]
+ // Paint the strakes in separate pieces to keep their edges crisp at speed.
+ function hull(u:number,v:number):V{
+  const a=turn*u,k=.732+.37*v
+  return [k*2.352*sin(a)*(1-.447*cos(a)),v*3.147-1.163+.437*v*cos(a*2),k*6.383*cos(a)]
  }
- b.grid(26,4,hull,(_u,v)=>v>.61?col:navy)
- b.grid(26,1,(u,v)=>{const [x,y,z]=hull(u,1);return [x*v,y,z*v]},cream)
- b.drum(0,10.362,0,.143,17.41,wood,10,.541)
- b.box(0,2.714,-1.636,2.959,1.496,3.76,cream)
+ for(const [lo,hi,paint] of [[0,.51,navy],[.51,.57,cream],[.57,.92,col],[.92,.971,gold],[.971,1,wood]]){
+  b.grid(20,1,(u,v)=>hull(u,lo+(hi-lo)*v),rise(paint,.087))
+ }
+ b.grid(20,1,(u,v)=>{const [x,y,z]=hull(u,1);return [x*(1-v),y+(1.71-y)*v,z*(1-v)]},0xf4c277)
+ b.drum(0,10.22,0,.131,17.41,wood,8,.57)
+ b.box(0,2.685,-1.636,2.981,1.687,3.81,cream)
+ b.box(0,3.543,-1.636,3.24,.267,4.171,col)
+ b.box(0,3.369,-1.636,3.133,.107,4.029,wood)
  for(let j=-1;j<=1;j++)for(const s of [-1,1]){
-  b.disc(s*1.487,2.82,-1.718+j,.391,0x385695,0,10,pi*.5)
-  b.wind=240
-  b.disc(s*1.512,2.82,-1.718+j,.389,cream,0,10,s*pi*.5)
-  b.wind=0
-  b.ring(s*1.503,2.82,-1.718+j,.389,.053,gold,12,pi*.5)
+  porthole(b,s*1.511,2.709,-1.718+j,.373,s*pi*.5)
  }
- for(const j of [-1,1]){
-  b.grid(7,11,(u,v)=>{
-   const f=1-.95*v
-   return [f*1.664*Math.sin(u*pi),4.562+13.124*v+.875*u*(j===1?1:-1),j*(.285+5.739*f*u)]
-  },(_u,v)=>v>.81||v<.12?col:cream)
-  b.strut([0,4.385,0],[0,4.337+j*.793,6.452*j],.134,wood)
+ for(const side of [-1,1]){
+  const main=side<0,span=main?5.927:5.684,height=main?13.11:10.921
+  const width=(v:number)=>span*(1-.977*Math.pow(v,main?1.11:1))
+  const sail=(u:number,v:number):V=>{
+   const breadth=width(v)
+   const belly=breadth*.279*sin(pi*u)*(.691+.37*sin(v*pi))
+   return [belly,4.48+height*v+u*(1-v)*(main?-.272:.807),side*(.184+breadth*u)]
+  }
+  for(const [lo,hi,paint,rows] of [[0,.119,col,1],[.119,.158,gold,1],[.158,.782,cream,5],[.782,1,col,2]]){
+   b.grid(6,rows,(u,v)=>sail(u,lo+(hi-lo)*v),
+    (u,v)=>tint(paint,white,.19*sin(pi*u)*sin(v*pi)),0,[1,1,0],side>0)
+  }
+  if(main){
+   // A two-tone compass rose sewn to each side of the curved mainsail.
+   for(const face of [-1,1]){
+    b.grid(16,1,(u,v)=>{
+     const a=turn*u,r=v*(Math.round(u*16)%2?.308:.837+.163*cos(4*a))
+     const t=.397+r*.101*cos(a)
+     const p=sail((1.817+r*1.093*sin(a))/width(t),t)
+     p[0]+=.087*face-.03
+     return p
+    },(_u,v)=>v===0?gold:col===gold?0xe96020:col,0,[1,1,0],face<0)
+   }
+  }
+  b.strut([0,4.339,0],[0,main?4.059:5.214,6.411*side],.114,wood)
+  b.strut([0,main?17.68:15.45,0],[0,2.347,6.963*side],.045,cream,4)
  }
- flag(b,0,18.282,0,1.346,col)
+ flag(b,0,17.708,0,1.217,col)
 }
 function pier(b:Clay){
  for(let i=-1;i<=1;i++){
-  b.drum(0,2,-2.73*i,.388,12.361,rise(wood),9,.883)
-  b.drum(0,7.802,-2.73*i,.45,.491,cream,9)
+  const z=-2.73*i
+  b.drum(0,2,z,.407,12.361,rise(wood),9,.904)
+  b.drum(0,7.62,z,.459,.698,cream,9)
+  b.drum(0,8.015,z,.507,.203,navy,9)
+  b.drum(0,8.228,z,.438,.274,gold,9,.309)
+  b.drum(0,6.41,z,.438,.373,0xd79053,9)
+  if(i<1){
+   const rope=(u:number):V=>[0,6.421-.453*sin(pi*u),z-2.73*u]
+   for(let k=0;k<3;k++)b.strut(rope(k/3),rope((k+1)/3),.092,0xffd389,4)
+  }
  }
  b.box(0,5.321,0,2.38,.864,8.463,0xc69768,0,3,2)
- b.box(0,4.022,0,.519,.427,8.81,oak)
- b.ring(1.08,4.391,.397,1.378,.291,0x1c283d,18,pi*.5)
+ b.box(0,4.58,0,1.988,.625,8.63,wood)
+ b.box(0,4.122,0,.819,.427,8.81,oak)
+ b.ring(-1.386,4.111,.397,1.198,.308,0x172946,16,pi*.5)
+ for(const z of [-.368,1.162])b.strut([-1.489,5.032,z],[-1.082,5.774,z],.099,0xeaba6e,5)
 }
 function piles(b:Clay){
- b.box(0,.085,0,2.496,3.259,7.127,rise(0xce923b,.17))
- b.box(0,1.718,0,2.66,.189,7.236,cream)
- b.box(0,2.053,0,2.58,.425,7.116,0xe44920)
- b.drum(0,4.321,0,.171,4.475,oak,8)
- b.bulb(0,5.21,0,.512,.586,.511,0xffee85)
- b.drum(0,5.958,0,.693,.559,0xa43a20,8,.128)
+ b.box(0,.543,0,2.496,2.34,7.127,rise(wood))
+ b.box(0,1.53,0,2.561,.57,7.194,navy)
+ b.box(0,1.808,0,2.66,.219,7.236,cream)
+ b.box(0,2.073,0,2.58,.367,7.116,0xe44920)
+ b.drum(0,3.388,0,.19,2.33,oak,8)
+ b.drum(0,4.542,0,.697,.22,navy,8)
+ b.wind=201;b.drum(0,5.226,0,.512,1.143,0xffef7f,8,1.13);b.wind=0
+ for(let j=0;j<4;j++)b.at(0,0,0,.5*pi*j,()=>b.box(0,5.181,.555,.083,1.195,.092,wood))
+ b.drum(0,5.833,0,.756,.216,gold,8)
+ b.drum(0,6.138,0,.693,.559,red,8,.128)
+ b.bulb(0,6.464,0,.151,.219,.151,gold,6,4)
 }
 export function harbour(w:Diorama){
  const r=rng(849)
- const rock=w.part('crag',rocky)
+ const rock=w.part('crag',crag)
  const tree=w.part('harbour tree',b=>hardwood(b,2))
  const fall=w.part('waterfall',b=>cascade(b,216))
  const lantern=w.part('beacon',b=>lighthouse(b))
@@ -96,10 +141,10 @@ export function harbour(w:Diorama){
  })
  for(const [x,z,y,k] of [[200,34,1,1.336],[168,29,.1,1.26],[135,31,.2,1.058],[101,23,2,1.54],
   [124,146,0,.87],[156,149,1,.924],[199,145,0,1.357],[219,123,1,1.021]]){
-  w.place(rock,x,y,z,.0,[1.69,k,1.67],0)
+  w.place(rock,x,y,z,x*.079,[1.69,k,1.67],0)
   for(let j=0;j<4;j++){
    const a=j*1.973,sz=.789+r()*1.624
-   w.place(tree,x+9*Math.sin(a),y+k*31,z+11*Math.cos(a),a,sz,1)
+   w.place(tree,x+9*Math.sin(a),y+k*32.32,z+11*Math.cos(a),a,sz,1)
   }
  }
  for(const [x,z,h,a] of [[185,59,1.043,-.11],[156,61,1.246,.351],[131,54,.793,.38],[166,124,1.187,pi+.24],[138,124,.918,pi-.274]]){
@@ -110,7 +155,7 @@ export function harbour(w:Diorama){
  w.place(fall,-73.57,0,94,-.057,[1.11,.849,.981],0)
  w.place(rock,-53,0,94,-.4,[1.037,.706,.899],0)
  w.place(rock,-89,0,87,.7,[.814,.583,.743],0)
- for(const [x,z,h,k] of [[-46,97,20.67,1.16],[-57,99,21.79,.872],[-96,89,16.78,1.038]]){
+ for(const [x,z,h,k] of [[-46,97,22.19,1.16],[-57,99,22.94,.872],[-96,89,17.94,1.038]]){
   w.place(tree,x,h,z,0,k,1)
  }
  // The landing ledge and arched supports run alongside the safe quay.
@@ -171,9 +216,9 @@ export function harbour(w:Diorama){
  const edge=w.course.level(landing+.36,6.48,true)
  w.place(abutment,edge.x,edge.y,edge.z,-w.course.at(landing).yaw,[.753,1,1],1)
  const belfry=w.part('fall tower',b=>tower(b,0,0,0,4.33,19.2,0x197aca))
- for(const [x,z] of [[109,56],[119,134],[208,70],[209,118]]){
-  w.place(rock,x,-2,z,0,[.842,.696,.861],0)
-  w.place(belfry,x,19,z,0,1,0)
+ for(const [x,z,base] of [[109,56,20.62],[119,134,26.81],[208,70,20.62],[209,118,32.66]]){
+  w.place(rock,x,-2,z,x*.094,[.842,.696,.861],0)
+  w.place(belfry,x,base,z,0,1,0)
  }
  for(const side of [-1,1]){
   const herald=w.part('flight sign',b=>{

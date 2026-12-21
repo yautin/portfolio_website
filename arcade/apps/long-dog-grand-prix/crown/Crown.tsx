@@ -25,7 +25,7 @@ import './selection.css'
 type State={audio:AudioContext|null;launch:Launch;at:number}
 type Variant={model:number;mode:number;rider:number}
 type Selection=TitleProps&{
- classic:()=>void;config:Variant;change:(c:Variant)=>void;ghost:boolean;toggle:()=>void;start:Launch;warning:boolean
+ config:Variant;change:(c:Variant)=>void;ghost:boolean;toggle:()=>void;start:Launch;warning:boolean
  step:Step;move:(s:Step)=>void
 }
 
@@ -182,7 +182,7 @@ function SelectionScreen(props:Selection){
  </div>
 }
 
-export default function Crown(props:GameProps&{classic:()=>void}){
+export default function Crown(props:GameProps){
  const {profile,book,prefs,setPrefs}=props
  const [step,move]=useState<Step>(entry)
  const [config,change]=useState<Variant>(()=>({...startingPair(location.search),mode:0}))

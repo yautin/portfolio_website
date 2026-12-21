@@ -13,7 +13,7 @@ function SaveStatus({ sync, volatile, library }) {
   const message = {
     local: "Guest progress stays on this device.",
     checking: "Checking your cloud saves…",
-    synced: "Classic circuits and Lantern stages are synced to your account.",
+    synced: "Lantern stages are synced to your account.",
     offline: "Couldn’t sync. We’ll try again when you reconnect.",
   };
   return (
@@ -52,16 +52,15 @@ function Progress({ saves, session, signIn, finish }) {
     return (
       <div className="af-confirm">
         <h3>{reset ? "Reset " + game.title + "?" : "Copy guest results?"}</h3>
-        <p>{cells
+        <p>{game.id === "long-dog-grand-prix"
+          ? "This clears Crownpaw times and personal ghosts for this player on this device."
+          : cells
           ? reset
             ? "This removes the Cell Sentinels result for this player on this device."
             : "Copy the best guest result to this profile on this device. The guest result stays here too."
           : reset
           ? "This permanently removes " + game.title + " progress and unlocks from " + subject + "."
           : "Add the best results for " + game.title + " from this device to your account. The guest copy will stay here."}</p>
-        {game.id === "long-dog-grand-prix" && <p>{reset
-          ? "This also clears your Crownpaw times and personal ghosts on this device."
-          : "Only Classic results are copied. Crownpaw times and ghosts stay with the guest player."}</p>}
         <div className="ar-sheet-bottom">
           <button className="ar-text" autoFocus onClick={() => { confirm(null); finish(); }}>Cancel</button>
           <button className={"ar-primary" + (reset ? " af-erase" : "")} onClick={apply}>
@@ -83,17 +82,20 @@ function Progress({ saves, session, signIn, finish }) {
           const racer = game.id === "long-dog-grand-prix";
           const cells = game.id === "cell-sentinels";
           const modes = racer ? localModes(library.profile, book.reset) : [];
-          const canReset = total > 0 || modes.length > 0;
+          const canReset = racer ? modes.length > 0 : total > 0;
           return (
             <div key={game.id} className="af-record">
               <img width="61" height="84" alt="" src={"/arcade/" + game.id + "/cover.webp"} />
               <div>
                 <h3>{game.title}</h3>
-                <p className="af-log">
-                  {racer && "Classic · "}{total} / {game.levels.length} {cells ? "map · Local" : racer ? "circuits" : "stages"}
-                  <span><Icon name="medal" size={14} /> {stars(book)} {stars(book) === 1 ? "star" : "stars"}</span>
-                </p>
-                {modes.length > 0 && <p className="af-log">Crownpaw · {modes.join(", ")} · Local</p>}
+                {racer ? (
+                  <p className="af-log">Crownpaw · {modes.length ? modes.join(", ") : "No runs yet"} · Local</p>
+                ) : (
+                  <p className="af-log">
+                    {total} / {game.levels.length} {cells ? "map · Local" : "stages"}
+                    <span><Icon name="medal" size={14} /> {stars(book)} {stars(book) === 1 ? "star" : "stars"}</span>
+                  </p>
+                )}
                 {(canReset || copy) && <div className="af-log-links">
                   {copy && <button className="ar-text" aria-label={"Copy guest results for " + game.title}
                     onClick={() => change(game, false)}>Copy guest results</button>}

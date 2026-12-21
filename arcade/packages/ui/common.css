@@ -92,9 +92,6 @@ html:has(main.arcade){background-color:#0f0e12}
 .ar-keyguide{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:1.5em 0}
 .ar-keyguide span{gap:9px;line-height:1.17;font-size:14px}
 .ar-keyguide kbd{display:inline-flex;align-items:center;justify-content:center;background:#302e3a;border:1px solid var(--line);border-bottom-width:3px;color:var(--paper);min-width:35px;padding:.437em .57em;border-radius:5px;font:700 .91em/1 Booth,system-ui,sans-serif}
-.dg-mark{display:block;width:100%;transform:rotate(-5deg);filter:drop-shadow(0 5px 0 #16163447)}
-.dg-mark svg{width:100%;height:auto;overflow:visible}
-.af-race .dg-mark{width:100%}
 .ll-mark{color:#ffe0a3;font:600 1em/.813 Nocturne,Georgia,serif;display:block;text-transform:uppercase;letter-spacing:-.047em}
 .ll-mark span{display:block}
 .ll-mark span:first-child{display:flex;gap:.59em;align-items:center;font-size:.36em;letter-spacing:.3em;margin:0 0 .25em .19em}

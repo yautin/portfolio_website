@@ -1,6 +1,6 @@
-# Crownpaw Grand Prix · Classic cups
+# Archive · Classic cups
 
-The title opens on [Crownpaw Kingdom](CROWNPAW.md). Choose **Classic cups** for the sixteen circuits and twelve dog racers described below. Classic steering, cup rules and saved careers are separate from the featured event.
+The team retired these sixteen prototype circuits and twelve dog racers on 21 December 2026. This document describes that earlier build. The current game opens on [Crownpaw Kingdom](CROWNPAW.md). Prior records remain intact. See [course retirement checks](../QA/ENAMEL.md#records-and-entry-points).
 
 ## The first corner
 
