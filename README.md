@@ -32,11 +32,13 @@ Open `/fun` for the racing ticket and trailer. The hub loads the posters first. 
 
 | Game | How to play | Keyboard defaults |
 | --- | --- | --- |
-| **Crownpaw Grand Prix**<br>`/fun/crownpaw-grand-prix` | Pick one of seven drivers and one of seven vehicles for a six-racer field in [Crownpaw Kingdom](arcade/docs/Long-Dog-Grand-Prix/CROWNPAW.md). Choose a standard race, expert race or solo time trial. WebGL 2 required. | A / D to steer, turn and hold Space to drift, release to boost, S to brake, E for item. W dives and S flares the wing. R recovers |
+| **Crownpaw Grand Prix**<br>`/fun/crownpaw-grand-prix` | Pick one of seven drivers and one of seven vehicles for a six-racer field in [Crownpaw Kingdom](arcade/docs/Long-Dog-Grand-Prix/CROWNPAW.md). Choose a standard race, expert race or solo time trial. WebGL 2 required. | W / ↑ to drive, S / ↓ to reverse, H to brake. Steer with A / D or ← / →. Hold Space in a turn and release to boost. E uses an item. R recovers. In flight, press W again to dive or S to lift. |
 | **The Last Lantern** · In progress<br>`/fun/last-lantern` | Carry a flame across twelve rooftops and temple stages. Throw light back through the knots, counter attacks, find memories and replay for time. | A / D to move, Space to jump, J to strike or parry, K to place or recall light, Shift to dash |
 | **Cell Sentinels** · In progress<br>`/fun/cell-sentinels` | Place Sentinels and guard the heart through 15 waves on Capillary Crossing. | See the [control guide](arcade/docs/QA/CELL-SENTINELS.md) |
 
-Previous racing links at `/fun/long-dog-grand-prix` keep the selected driver, vehicle and glider. The save ID remains unchanged. On a phone, drag anywhere on the left half to steer and hold Drift with the other thumb. For fixed arrows, choose Settings → Touch steering → Arrows. Use P or Escape to pause. The racing guide covers remapping, sound, reduced effects, quality tiers and assists. The optional support link uses a hosted Stripe Payment Link.
+On desktop, the kart waits for you to accelerate. Release the accelerator to coast. On a phone, touch the left half to set the joystick centre and slide sideways to steer. Lift and touch again to move the centre. Use your other thumb for Drift, Brake and Item. In Settings, turn off Auto-accelerate to add a Gas button or choose Touch steering → Arrows for fixed controls. P or Escape pauses the race. See the [driving guide](arcade/docs/Long-Dog-Grand-Prix/CROWNPAW.md#drive) for remapping, gliding and controller input.
+
+Previous racing links at `/fun/long-dog-grand-prix` keep the selected driver, vehicle and glider. The save ID remains unchanged. The optional support link uses a hosted Stripe Payment Link.
 
 The **Account** panel shows progress and allows a confirmed reset of one game. Each player has a separate record on this device. With [optional Supabase accounts](#optional-accounts-cloud-saves--the-coffee-button), The Last Lantern syncs stages across devices through the existing `game_saves` table. Settings, ghosts, the three Crownpaw bests and Cell Sentinels results stay on this device. Retired racing records are left untouched.
 

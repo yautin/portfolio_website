@@ -10,23 +10,55 @@ test('input dead zone and lap formatting at rollovers',()=>{
  assert.equal(axis(.1,.13),0);assert.equal(axis(-1,.13),-1);assert.equal(time(59.9999),'1:00.00')
 })
 
-test('touch steering is analogue, starts at rest and follows a long sweep',()=>{
+test('steering stays relative to touchdown through long sweeps and reversals',()=>{
  for(const width of [320,375,390,430,768,1024]){
   const base=anchor(84,201,width)
+  const start={...base}
   const turn=(dx:number,dy=0)=>deflect(base,84+dx,201+dy,.14).turn
   assert.equal(turn(0),0)
   assert.equal(turn(3,190),0,'vertical reach must not steer')
   const fine=turn(12),bend=turn(22)
   assert.ok(fine>0&&fine<bend&&bend<1)
   assert.equal(turn(-22),-bend)
-  assert.equal(turn(220),1)
-  assert.equal(base.x,304-base.reach)
-  assert.equal(turn(220-base.reach),0)
-  assert.equal(turn(220-2*base.reach),-1)
+  assert.equal(turn(220,-190),1)
+  assert.deepEqual(base,start)
+  assert.equal(turn(220-base.reach),1,'partial return still holds full lock')
+  assert.equal(turn(22,190),bend)
+  assert.equal(turn(0,-190),0)
+  assert.equal(turn(-80,190),-1)
+  assert.equal(turn(-12),-fine)
+  assert.equal(turn(0),0)
+  assert.deepEqual(base,start)
  }
+})
+
+test('the knob stays inside its circular travel without sacrificing horizontal steering',()=>{
+ for(const width of [320,390,768]){
+  const base=anchor(83.5,201.25,width)
+  const {x,y,reach}=base
+  for(const dx of [-220,-reach*.98,-12,0,12,reach*.98,220]){
+   const horizontal=deflect(base,x+dx,y,.14)
+   assert.ok(Math.abs(horizontal.dx-Math.max(-reach,Math.min(reach,dx)))<1e-9)
+   for(const dy of [-190,0,8,190]){
+    const knob=deflect(base,x+dx,y+dy,.14)
+    assert.ok(Math.hypot(knob.dx,knob.dy)<=reach+1e-9)
+    assert.equal(knob.dx,horizontal.dx)
+    assert.equal(knob.turn,horizontal.turn)
+    if(Math.abs(dx)<=12&&dy===8)assert.equal(knob.dy,dy)
+   }
+  }
+ }
+})
+
+test('a fresh touch gets its own centre, with short left travel near the bezel',()=>{
  const edge=anchor(14,70,320)
+ assert.equal(deflect(edge,200,240,.14).turn,1)
  assert.equal(deflect(edge,2,70,.14).turn,-1)
- assert.equal(deflect(anchor(99,70,390),110,70,.38).turn,0)
+ assert.equal(deflect(edge,14,70,.14).turn,0)
+ const next=anchor(99,70,390)
+ assert.deepEqual(deflect(next,99,70,.14),{dx:0,dy:0,turn:0})
+ assert.equal(deflect(next,110,70,.38).turn,0)
+ assert.ok(deflect(next,110,70,.14).turn>0)
 })
 
 test('one steering thumb coexists with item, drift and brake fingers and releases independently',t=>{

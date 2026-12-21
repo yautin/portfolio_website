@@ -280,13 +280,14 @@ test('both routes recover from reload, bad previews still have a play link, sett
   await expect(page).toHaveTitle('Marco Ng — Medical Writer')
 })
 
-test('Crownpaw Kingdom · a drive pauses its simulation and sound on blur, restarts and releases the session', async ({page}) => {
+test('Crownpaw Kingdom · a drive pauses its simulation and sound on blur, restarts and releases the session', async ({page,isMobile}) => {
   await spyAudio(page)
   await drive(page)
   await expect.poll(()=>activeAudio(page)).toEqual(['running'])
   await page.keyboard.down('w')
   await expect.poll(()=>page.evaluate(()=>window.arcadeMonitor()?.session.driver.speed),{timeout:7000}).toBeGreaterThan(2)
-  await page.keyboard.up('w')
+  // Simulate changing windows while still holding the accelerator. The old
+  // page can miss keyup entirely, so resume must discard that press.
   await page.evaluate(()=>window.dispatchEvent(new Event('blur')))
   await focusOn(page, 'Resume')
   await expect.poll(()=>activeAudio(page)).toEqual(['suspended'])
@@ -296,6 +297,9 @@ test('Crownpaw Kingdom · a drive pauses its simulation and sound on blur, resta
   expect(await page.evaluate(()=>window.arcadeMonitor().session.elapsed)).toBe(when)
   await page.keyboard.press('p')
   await expect(live(page)).toBeVisible()
+  await expect.poll(()=>page.evaluate(()=>window.arcadeMonitor().session.elapsed)).toBeGreaterThan(when+.25)
+  expect(await page.evaluate(()=>window.arcadeMonitor().session.driver.throttle)).toBe(isMobile?1:0)
+  await page.keyboard.up('w')
   await page.keyboard.press('Escape')
   await button(page,'Restart race').click()
   await expect(live(page)).toBeVisible()
@@ -325,7 +329,7 @@ test('Crownpaw Kingdom · 3D context loss in preview and race offers an in-place
   await expect(surface(page)).toHaveCount(1)
 })
 
-test('Crownpaw Kingdom · kart loading can be cancelled and a silent retry is playable',async({page})=>{
+test('Crownpaw Kingdom · kart loading can be cancelled and a silent retry is playable',async({page,isMobile})=>{
   await page.addInitScript(()=>{window.AudioContext=undefined})
   let resume
   const blocked=new Promise(done=>{resume=done})
@@ -343,7 +347,9 @@ test('Crownpaw Kingdom · kart loading can be cancelled and a silent retry is pl
   await button(page,'Race now').click()
   await expect(live(page)).toBeVisible()
   await expect(surface(page)).toHaveCount(1)
+  if(!isMobile)await page.keyboard.down('w')
   await expect.poll(()=>page.evaluate(()=>window.arcadeMonitor()?.session.driver.speed),{timeout:7000}).toBeGreaterThan(5)
+  if(!isMobile)await page.keyboard.up('w')
 })
 
 test('Crownpaw kart recovers from interrupted artwork in the paddock and the race', async ({page})=>{

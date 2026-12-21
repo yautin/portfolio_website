@@ -58,7 +58,11 @@ export const create:Create=(l,cue)=>{
    advance(1)
   },
   resize(view){reduce=view.reduce;display?.resize(view)},
-  cancel(){race.cancel()},
+  cancel(action){
+   // Losing one captured drift must not release the other thumb's brake.
+   if(!action)race.cancel()
+   else if(action==='a')race.me.resetGrip()
+  },
   restart(){
    if(display)releaseSalute(display.cars[0])
    flag=undefined
@@ -146,7 +150,8 @@ export const create:Create=(l,cue)=>{
    const dive=!d.highs&&d.wing&&u>=32&&u<88&&d.d>1.16&&
     (d.brake>.15||d.pitch>-.036||d.y>35.67-.179*(u-46))&&d.throttle<.42
    const mail=d.wing&&d.d>10.6&&u>32&&u<92
-   const caption=d.plunge?'':d.isReversing?'wrong':d.snag?'steer':
+   const caption=d.plunge?'':d.facingBack?'wrong':d.snag?'steer':
+    !d.speed&&d.brake>.03?'stopped':
     first&&d.s>canopy.start-52&&d.s<canopy.start?'canopy':
     first&&d.s>court.start-58&&d.s<court.start?'court':
     mail?(d.throttle<.42?'mail':''):dive?'dive':
@@ -167,7 +172,7 @@ export const create:Create=(l,cue)=>{
     radar:photo?undefined:{...map,dots},
     split:d.splits.at(-1),message:photo?'Photo finish':race.message,
     kingdom:{letter,gale,royal:d.crown>0,primary:reel(d.token,d.pickedAt,t,d.promotedAt,d.left),reserve:reel(d.reserve,d.reserveAt,t),location:section,air:d.wing,stage:d.stage,rings:d.rings,snag:d.snag,
-     count,wrong:d.isReversing,ghost:line?d.s-line.s:undefined,gap:photo?photoGap:undefined,
+     count,wrong:d.facingBack,ghost:line?d.s-line.s:undefined,gap:photo?photoGap:undefined,
      lead:photo?result.kingdom?.lead:undefined}}
   },
   result:()=>result,

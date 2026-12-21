@@ -10,15 +10,19 @@
 
 ## Crownpaw Grand Prix
 
-21 December 2026 · [Crownpaw Kingdom](Long-Dog-Grand-Prix/CROWNPAW.md) opens from the racing poster in the local arcade. Seven animal drivers now have seven matched rides and seven articulated gliders. All 49 driver and vehicle combinations are playable. The feature circuit has a 1.83 km main line, two forks, a grass cut, two flying sections and a rising spiral. This is the only playable circuit. The earlier cups and their game assets are retired. Saved records for those cups are untouched.
+22 December 2026 · [Crownpaw Kingdom](Long-Dog-Grand-Prix/CROWNPAW.md) opens from the racing poster in the local arcade. Seven animal drivers now have seven matched rides and seven articulated gliders. All 49 driver and vehicle combinations are playable. The feature circuit has a 1.83 km main line, two forks, a grass cut, two flying sections and a rising spiral. This is the only playable circuit. The earlier cups and their game assets are retired. Saved records for those cups are untouched.
 
 [Play the race](http://127.0.0.1:4250/fun/crownpaw-grand-prix) · [Open Sprout’s fans](http://127.0.0.1:4250/fun/crownpaw-grand-prix?driver=sprout&glider=1) · [Compare the fleet](http://127.0.0.1:4239/cast/teams/) · [Watch all seven gliders](http://127.0.0.1:4239/cast/teams/flights.mp4)
 
-### Crownpaw Kingdom and touch controls
+### Crownpaw Kingdom and driving controls
 
 [Compare the course](http://127.0.0.1:4239/kingdom/enamel/) · [Checks and remaining hardware tests](QA/ENAMEL.md)
 
-A new start arch frames the palace. Follow the rooftop bakery signs past the clock, then find the owl at the woodland lights. The hall, waterfalls, harbour and bell tower share new painted surfaces, reflections and lighting. On a phone, place a thumb anywhere on the left half to steer. Slide sideways and lift to centre. Use the other thumb for Drift, Item or Brake. Choose **Settings → Touch steering → Arrows** for the two-button layout.
+A new start arch frames the palace. Follow the rooftop bakery signs past the clock, then find the owl at the woodland lights. The hall, waterfalls, harbour and bell tower share new painted surfaces, reflections and lighting.
+
+On desktop, hold **W / ↑** to drive, **S / ↓** to reverse or **H** to brake. With touch controls on, the joystick stays anchored at touchdown until you lift. Larger translucent buttons show a gold press state. Auto-accelerate is available with touch controls. [Watch the demo](http://127.0.0.1:4239/kingdom/enamel/#controls) · [Desktop and mobile checks](QA/CONTROLS.md)
+
+Holding the accelerator while the course loads starts the kart on Go. A mouse-first laptop with a touchscreen defaults to manual driving. On phones, reversing keeps the steering area free. Recover appears on the right if you get stuck or turn around. [Loading, pausing and recovery](QA/CONTROLS.md#starting-pausing-and-recovering)
 
 ### Drivers, items and results
 

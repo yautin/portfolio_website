@@ -111,7 +111,6 @@ export class Engine {
   private change(mode:Mode,text?:string){
     this.status=mode
     this.controls.active=mode==='playing'
-    this.controls.reset()
     const result=mode==='won'||mode==='lost'?this.session?.result():undefined
     const replay=this.session?.watching?.()??false
     const waveRetry=(mode==='paused'||mode==='lost')&&this.session?.canRetryWave?.()
@@ -172,7 +171,8 @@ export class Engine {
   cancelFinger(pointer:number){
     if(this.launch.kingdom){
       // Discard the charge instead of cashing it in on a lost contact.
-      if(this.controls.cancelFinger(pointer)==='a')this.session?.cancel?.()
+      const action=this.controls.cancelFinger(pointer)
+      if(action)this.session?.cancel?.(action)
     }else{
       this.controls.reset()
       this.session?.cancel?.()

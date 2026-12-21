@@ -11,13 +11,16 @@ import {time} from '../platform/math'
 import type {Action,GameMeta,Launch,Result,RecordBook,ScoreDisplay} from '../platform/types'
 import './player.css'
 
+type PadFace=React.ComponentType<{action:Action;flight:boolean;label:string}>
 type Props=Config&{
+  PadFace?:PadFace
   Dashboard?:typeof Hud;ResultPanel?:typeof Results;launch:Launch;game:GameMeta;audio:AudioContext|null;exit:()=>void
   book?:RecordBook
   next?:()=>void;ending?:()=>void;retry:()=>void;save:(result:Result)=>void
 }
 const first:ScoreDisplay={time:0,score:0,progress:0,message:''}
-function Touch({game,engine,throttle,stick,deadzone,flight=false,returnable=false,solo=false}:{
+function Touch({game,engine,throttle,stick,deadzone,flight=false,returnable=false,solo=false,PadFace}:{
+  PadFace?:PadFace
   game:GameMeta;engine:React.RefObject<Engine|null>;throttle:boolean
   stick:boolean;deadzone:number;flight?:boolean;returnable?:boolean;solo?:boolean
 }){
@@ -68,9 +71,9 @@ function Touch({game,engine,throttle,stick,deadzone,flight=false,returnable=fals
   function control(a:Action){
     const [label,,short]=game.controls[a]!
     const glide=flight&&a==='up'?'Dive':flight&&a==='down'?'Lift':''
-    return <button type="button" key={a} className={'ar-pad pad-'+a} data-action={a} tabIndex={-1} aria-label={glide||label}
+    return <button type="button" key={a} className={'ar-pad pad-'+a} data-action={a} tabIndex={-1} aria-label={glide||(game.id==='long-dog-grand-prix'&&a==='down'?'Brake / hold to reverse':label)}
       onContextMenu={e=>e.preventDefault()}>
-      {a==='left'||a==='right'?<Icon name={a} size={29}/>:glide||short}
+      {a==='left'||a==='right'?<Icon name={a} size={29}/>:PadFace?<PadFace action={a} label={glide||short} flight={flight}/>:glide||short}
     </button>
   }
   return <div className="ar-controls" ref={field}
@@ -99,7 +102,7 @@ function Touch({game,engine,throttle,stick,deadzone,flight=false,returnable=fals
     </div>
   </div>
 }
-export function Player({Dashboard=Hud,ResultPanel=Results,game,launch,prefs,setPrefs,audio,exit,next,ending,save,retry,book}:Props){
+export function Player({Dashboard=Hud,ResultPanel=Results,PadFace,game,launch,prefs,setPrefs,audio,exit,next,ending,save,retry,book}:Props){
   const ref=useRef<HTMLDivElement>(null),stage=useRef<HTMLDivElement>(null)
   const controller=useRef<Engine|null>(null)
   const focus=useRef<HTMLButtonElement>(null)
@@ -216,8 +219,9 @@ export function Player({Dashboard=Hud,ResultPanel=Results,game,launch,prefs,setP
         if((launch.kingdom||cells)&&event.detail>0)stage.current?.focus({preventScroll:true})
       }}>
         {audio&&(locked&&!prefs.audio.mute?
-          <button className="ar-unlock" data-unlock onClick={()=>void audio.resume().catch(()=>warn('Audio is unavailable.'))}>
-            <Icon name="muted" size={16}/>Enable sound
+          <button type="button" className={racing&&prefs.touch?'ar-icon':'ar-unlock'} data-unlock aria-label="Enable sound"
+            onClick={()=>void audio.resume().catch(()=>warn('Audio is unavailable.'))}>
+            <Icon name="muted" size={16}/>{!(racing&&prefs.touch)&&'Enable sound'}
           </button>:
           <button type="button" className="ar-icon" aria-label={prefs.audio.mute?'Enable sound':'Mute sound'} onClick={toggleSound}><Icon name={prefs.audio.mute?'muted':'sound'} size={19}/></button>)}
         {document.fullscreenEnabled&&<button type="button" className="ar-icon ar-full" aria-label={full?'Exit fullscreen':'Fullscreen'} onClick={expand}><Icon name={full?'restore':'full'} size={20}/></button>}
@@ -237,7 +241,7 @@ export function Player({Dashboard=Hud,ResultPanel=Results,game,launch,prefs,setP
           }}
           onClick={()=>controller.current?.pause()}><Icon name="pause" size={19}/></button>
       </div>
-      {!cells&&prefs.touch&&!replay&&!snapshot.photo&&<Touch game={game} engine={controller} throttle={prefs.throttle}
+      {!cells&&prefs.touch&&!replay&&!snapshot.photo&&<Touch PadFace={PadFace} game={game} engine={controller} throttle={prefs.throttle}
         stick={racing&&prefs.steering!=='buttons'} deadzone={prefs.deadzone}
         solo={launch.kingdom&&launch.trial} flight={snapshot.kingdom?.air} returnable={snapshot.kingdom?.wrong||!!snapshot.kingdom?.snag}/>}
     </>}

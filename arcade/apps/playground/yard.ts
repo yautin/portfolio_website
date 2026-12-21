@@ -56,7 +56,10 @@ onkeydown=e=>{
 onkeyup=e=>keys.delete(e.code)
 onblur=()=>{keys.clear();m.cancel()}
 function tick(){
- m.advance({gas:+keys.has('KeyW'),turn:+keys.has('KeyD')-+keys.has('KeyA'),brake:+keys.has('KeyS'),drift:keys.has('Space'),item:false})
+ const forward=keys.has('KeyW')||keys.has('ArrowUp'),back=keys.has('KeyS')||keys.has('ArrowDown')
+ const stop=keys.has('KeyH')||forward&&back
+ const turn=+(keys.has('KeyD')||keys.has('ArrowRight'))-+(keys.has('KeyA')||keys.has('ArrowLeft'))
+ m.advance({gas:+forward,turn,brake:+(stop||back),pedal:stop?'stop':back?'reverse':undefined,drift:keys.has('Space'),item:false})
  const z=-m.z
  const up=Math.abs(m.x)<5&&z>78&&z<=89.5
  if(up&&z>88&&m.speed>12)m.jump(14.4,true)
@@ -80,6 +83,6 @@ renderer.setAnimationLoop(now=>{
  camera.position.set(m.x-Math.sin(m.heading)*d,m.y+3.44+m.flight*1.18,m.z+Math.cos(m.heading)*d)
  camera.lookAt(m.x+12*Math.sin(m.heading),m.y-.76,m.z-12*Math.cos(m.heading))
  renderer.render(scene,camera)
- overlay.textContent='Crownpaw | 1–'+machines.length+'  '+machines[i].name+'   W A S D / Space / R\n'+Math.round(m.speed*3.6)+' km/h  '+(m.wing?'Glide':m.boost?'Boost':m.side?'Drift '+m.stage:'')
+ overlay.textContent='Crownpaw | 1–'+machines.length+'  '+machines[i].name+'   W A S D / H Brake / Space / R\n'+Math.round(m.speed*3.6)+' km/h  '+(m.wing?'Glide':m.boost?'Boost':m.side?'Drift '+m.stage:'')
 })
 Object.assign(window,{yard:()=>({t,x:m.x,z:m.z,heading:m.heading,drifts:m.drifts,boosts:m.boosts,launches:m.launched,speed:m.speed,wing:m.wing,side:m.side,charge:m.charge,lift:m.lift})})

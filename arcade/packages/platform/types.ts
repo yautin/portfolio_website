@@ -4,7 +4,9 @@ export const gameIds=['long-dog-grand-prix',...cloudGameIds,'cell-sentinels'] as
 export type GameID=typeof gameIds[number]
 export type Quality='auto'|'high'|'low'
 export type Action='left'|'right'|'up'|'down'|'a'|'b'|'c'|'d'
-export type Controls = Record<Action,number> & {tapB?:boolean}
+export type Controls = Record<Action,number> & {
+  tapB?:boolean;gasKey?:boolean;reverseKey?:boolean;tapUp?:boolean;tapDown?:boolean
+}
 export type AudioSettings = { master:number; music:number; fx:number; ambience:number; mute:boolean; soft:boolean }
 export type Preferences = {
   audio:AudioSettings; quality:Quality; touch:boolean; steering?:'stick'|'buttons'; reduce:boolean; assist:boolean; throttle:boolean; sensitivity:number; deadzone:number
@@ -41,7 +43,7 @@ export interface Session {
   restart():void
   canRetryWave?():boolean
   retryWave?():void
-  cancel?():void
+  cancel?(action?:Action):void
   skip?():void
   destroy():void
   replay?():void

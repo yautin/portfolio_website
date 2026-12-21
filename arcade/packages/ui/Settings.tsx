@@ -1,7 +1,7 @@
 import {useState,useEffect,useLayoutEffect,useRef} from 'react'
 import type {ReactNode} from 'react'
 import {Icon} from './Icons'
-import {actions,bind,binding,defaultPrefs,supported} from '../platform/settings'
+import {actions,bind,binding,devicePrefs,supported} from '../platform/settings'
 import {keyName} from '../input/controls'
 import type {Action,GameMeta,Preferences} from '../platform/types'
 
@@ -64,8 +64,7 @@ export function Settings({prefs,setPrefs,game,close}:Config&Close&{game?:GameMet
   },[listening,game,prefs,setPrefs])
   const tabs=['Play','Sound',...(game?['Controls']:[])]
   const reset=()=>{
-    const touch=matchMedia('(any-pointer:coarse)').matches
-    const base=defaultPrefs(touch,matchMedia('(prefers-reduced-motion: reduce)').matches)
+    const base=devicePrefs()
     if(tab===2&&game)setPrefs({...prefs,bindings:{...prefs.bindings,[game.id]:{}}})
     else if(tab===1)setPrefs({...prefs,audio:base.audio})
     else setPrefs({...base,bindings:prefs.bindings,audio})
@@ -83,9 +82,9 @@ export function Settings({prefs,setPrefs,game,close}:Config&Close&{game?:GameMet
       <Toggle label="Assist" checked={prefs.assist} set={v=>setPrefs({...prefs,assist:v})} hint={assist}/>
       {game?.id==='long-dog-grand-prix'&&<>
         {prefs.touch&&<label className="ar-setting">Touch steering<select value={prefs.steering??'stick'} onChange={e=>setPrefs({...prefs,steering:e.target.value==='stick'?'stick':'buttons'})}>
-          <option value="stick">Floating stick</option><option value="buttons">Arrows</option>
+          <option value="stick">Joystick</option><option value="buttons">Arrows</option>
         </select></label>}
-        <Toggle label="Auto-accelerate" checked={prefs.throttle} set={v=>setPrefs({...prefs,throttle:v})} hint="Brake to slow down. Drift through corners to earn a boost."/>
+        {prefs.touch&&<Toggle label="Auto-accelerate" checked={prefs.throttle} set={v=>setPrefs({...prefs,throttle:v})} hint="Drive automatically on the ground. Hold Brake to stop and reverse."/>}
         <Slider label="Steering" value={prefs.sensitivity} min={.55} max={1.45} on={v=>setPrefs({...prefs,sensitivity:v})}/>
       </>}
       <Slider label="Stick dead zone" value={prefs.deadzone} min={.04} max={.38} on={v=>setPrefs({...prefs,deadzone:v})}/>
@@ -103,7 +102,7 @@ export function Settings({prefs,setPrefs,game,close}:Config&Close&{game?:GameMet
       </div>)}
       <p role="status" className="ar-help">{notice}</p>
       <p className="ar-help"><Icon name="pad" size={18}/> {cells?'Use the stick or D-pad. A confirms, X focuses controls, B cancels and Y slows cursor movement.':
-        game.id==='long-dog-grand-prix'?'Stick to steer. RT accelerates, LT brakes, A drifts and X uses an item.'+(game.controls.c?' B returns you to the road. In flight, RT dives and LT lifts.':''):'Stick to move. A jumps, X strikes, B dashes and Y places or recalls the light.'} Start pauses.</p>
+        game.id==='long-dog-grand-prix'?'Stick to steer. RT accelerates, LT slows then reverses, Y brakes, A drifts and X uses an item.'+(game.controls.c?' B returns you to the road. In flight, RT dives and LT lifts.':''):'Stick to move. A jumps, X strikes, B dashes and Y places or recalls the light.'} Start pauses.</p>
       {cells&&<p className="ar-help"><Icon name="mobile" size={18}/> Tap a sentinel, then tap or drag on the board to adjust its position. Confirm to spend ATP.</p>}
     </>}
     <div className="ar-sheet-bottom"><button className="ar-text" onClick={reset}>Reset {tab===0?'play settings':tab===1?'sound':'keys'}</button>

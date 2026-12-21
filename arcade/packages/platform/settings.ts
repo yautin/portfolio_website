@@ -6,6 +6,7 @@ export const defaultPrefs=(touch=false,reduce=false):Preferences=>({
   audio:{master:.86,music:.89,fx:.84,ambience:.76,mute:false,soft:false},touch,
   quality:'auto',steering:'stick',reduce,assist:false,throttle:true,sensitivity:1,deadzone:.14,bindings:{}
 })
+export const autoThrottle=(p:Pick<Preferences,'touch'|'throttle'>)=>p.touch&&p.throttle
 export const actions:Action[]=['left','right','up','down','a','b','c','d']
 export const supported=(k:string)=>/^(Key[A-OQ-Z]|Digit[0-9]|ShiftLeft|ShiftRight|Space|Comma|Period|Slash|Semicolon|Quote|BracketLeft|BracketRight|Minus|Equal)$/.test(k)
 const range=(n:unknown,v:number,min=0,max=1)=>typeof n==='number'&&Number.isFinite(n)?clamp(n,min,max):v
@@ -31,8 +32,13 @@ export function preferences(data:unknown,defaults=defaultPrefs()){
   }
   return result
 }
+// A touchscreen attached to a mouse-first desktop should not opt the
+// player into automatic acceleration. An explicit touch setting still wins.
+export function devicePrefs(){
+  return defaultPrefs(matchMedia('(pointer:coarse)').matches,matchMedia('(prefers-reduced-motion:reduce)').matches)
+}
 export function readSettings(){
-  const base=defaultPrefs(matchMedia('(any-pointer:coarse)').matches,matchMedia('(prefers-reduced-motion:reduce)').matches)
+  const base=devicePrefs()
   try{return preferences(JSON.parse(localStorage.getItem(key)||'null'),base)}
   catch{return base}
 }
@@ -47,11 +53,11 @@ export function storeSettings(prefs:Preferences){
 export function binding(game:GameMeta,p:Preferences,a:Action){
   const map=p.bindings[game.id]
   if(map?.[a])return map[a]
-  if(game.id!=='long-dog-grand-prix'||a!=='c')return game.controls[a]?.[1]||''
-  // Older preferences could remap R before Recover existed. Follow the
-  // swaps back to the key they freed.
-  let key=game.controls.c?.[1]||'KeyR'
-  if(map)for(let i=0;i<actions.length;i++){
+  let key=game.controls[a]?.[1]||''
+  if(!map||game.id!=='long-dog-grand-prix'||(a!=='c'&&a!=='d'))return key
+  // Older saves may already bind R or H. Follow the swaps back to the
+  // key they freed for Recover or Brake.
+  for(let i=0;i<actions.length;i++){
     const owner=actions.find(k=>map[k]===key)
     if(!owner||!game.controls[owner])break
     key=game.controls[owner][1]
@@ -61,7 +67,11 @@ export function binding(game:GameMeta,p:Preferences,a:Action){
 export function bind(game:GameMeta,p:Preferences,a:Action,code:string){
   if(!supported(code))return p
   const next={...p.bindings[game.id]}
-  if(game.id==='long-dog-grand-prix'&&!next.c&&Object.values(next).includes('KeyR'))next.c=binding(game,p,'c')
+  // Preserve inferred legacy keys before an edit can break their swap chain.
+  if(game.id==='long-dog-grand-prix')for(const added of ['c','d'] as const){
+    const key=game.controls[added]?.[1]
+    if(key&&!next[added]&&Object.values(next).includes(key))next[added]=binding(game,p,added)
+  }
   const previous=binding(game,p,a)
   const conflict=actions.find(k=>k!==a&&(binding(game,p,k)===code||
     (binding(game,p,k).startsWith('Shift')&&code.startsWith('Shift'))))
