@@ -1,4 +1,5 @@
 import {type Clay,type Diorama,navy,red,cream,gold,white,pi,turn,rise,tint} from './clay'
+import {lathe} from './foliage'
 
 // The admiral's music box. Each of the three decks is composed for a
 // different height of the climb. The outer limit is a 26 m circle.
@@ -12,14 +13,14 @@ type Profile=[height:number,radius:number,colour:number][]
 // Hand-painted lathe. Alternating warm and cool vertical reflections keep
 // the spun brass readable even in the shade beneath the carousel.
 function turnery(b:Clay,rows:Profile,n=32,polish=false){
- b.grid(n,rows.length-1,(u,v)=>{
+ lathe(b,n,rows.length-1,(a,v)=>{
   const [y,r]=rows[Math.round(v*(rows.length-1))]
-  return [Math.sin(turn*u)*r,y,Math.cos(turn*u)*r]
- },(u,v)=>{
+  return [Math.sin(a)*r,y,Math.cos(a)*r]
+ },(a,v)=>{
   const c=rows[Math.round(v*(rows.length-1))][2]
   if(!polish)return c
-  const band=Math.sin(turn*u*3+.36)
-  return band>.35?tint(c,0xfff9ce,.46*band**6):tint(c,0xba4619,.24*band**4)
+  const band=Math.sin(a*3+.36)
+  return band>.35?tint(c,0xfff9ce,.51*band**6):tint(c,0xba4619,.32*band**4)
  })
 }
 
@@ -40,7 +41,7 @@ function breakwater(b:Clay){
  b.drum(.34,.34,21.61,3.06,3.27,rise(0xce8962,.44),6,.747,-.3,16)
  b.drum(3.97,.21,20.06,3.77,4.56,rise(0xaa6650,.41),8,.684,.86,16)
  b.bulb(-3.85,3.16,19.63,3.16,.67,3.21,rise(0x70bd4a,.42),9,5)
- b.wind=208
+ b.wind=216
  for(let i=0;i<5;i++){
   const a=(i-2)*.159
   b.bulb(23.44*Math.sin(a),.06+.12*(i%2),23.44*Math.cos(a),2.16,.54+(i%3)*.21,1.32,0xe1fbff,7,4,a)
@@ -50,9 +51,11 @@ function breakwater(b:Clay){
  b.ring(0,6.09,19.08,2.47,.227,gold,18)
  anchor(b,0,6.03,19.31,1.055)
  b.at(0,0,0,pi/8,()=>{
-  b.drum(0,5.13,18.84,1.51,7.118,rise(cream,.36),9,.806)
-  b.drum(0,7.721,18.84,1.41,.51,red,9)
-  b.bulb(0,8.542,18.84,1.34,.873,1.34,honey,9,5)
+  b.at(0,0,18.84,0,()=>turnery(b,[
+   [1.519,1.547,mahogany],[3.125,1.463,copper],[3.328,1.447,cream],
+   [7.149,1.263,snow],[7.372,1.432,gold],[7.483,1.412,red],[7.964,1.412,cherry],
+   [8.087,1.398,gilt],[8.316,1.25,honey],[8.864,1.102,honey],[9.178,.242,gilt]
+  ],10))
  })
 }
 
@@ -60,7 +63,8 @@ function cabinet(b:Clay){
  turnery(b,[[-2,18,deep],[2,20,lagoon],[2.8,19.94,cream],[3.1,18.97,gold],
   [4.3,18.95,deep],[7.69,18.95,lagoon],[8.34,18.98,deep],[8.46,19.49,mahogany],
   [9.14,20.66,cherry],[9.53,21.55,gilt],[9.92,21.55,gilt],[10.38,21.03,snow],
-  [10.43,19.19,cream],[10.58,19.15,red],[10.68,7.13,copper],[10.68,.01,copper]])
+  [10.43,19.19,cream],[10.51,19.15,red],[10.52,18.63,cherry],[10.53,18.41,gilt],
+  [10.54,18.04,gilt],[10.55,17.79,cherry],[10.58,12.45,red],[10.68,7.13,copper],[10.68,.01,copper]])
  // The dark recess behind the bells separates the two rings of brass.
  turnery(b,[[10.49,9.72,deep],[11.28,10.54,lagoon],[12,10.54,mint],[13.74,8.61,deep],
   [16.01,6.41,indigo],[27.94,6.41,deep],[29.72,8.87,indigo],[31.16,12.91,navy]],20)
@@ -87,31 +91,44 @@ function pipes(b:Clay){
  })
  // A pleated valance marks the eaves above the hanging bells.
  for(let i=-1;i<=1;i++)b.at(0,0,0,i*turn/18,()=>{
-  b.grid(8,3,(u,v)=>{
+  b.grid(8,4,(u,v)=>{
    const t=(u-.5)*turn/18,s=Math.sin(u*pi)
-   const r=22.96+(1-v)*.53*s
-   return [Math.sin(t)*r,32.29-(1-v)*(1.21+1.96*s),Math.cos(t)*r]
-  },(_u,v)=>v<.04?gilt:i===0?0xba1634:cherry)
+   const drop=1.21+1.96*s
+   const lift=v===0?0:v===.25?.231:v===.5?.317:(v-.5)*2*drop
+   const r=22.91+(1-v)*.516*s+.116*Math.sin(u*3*pi)*(1-v)
+   return [Math.sin(t)*r,32.29-drop+lift,Math.cos(t)*r]
+  },(u,v)=>v===0?honey:v===.25?glint:tint(mahogany,i===0?0xd61e42:cherry,.328+.711*Math.sin(u*pi)))
   b.bulb(0,33.684,22.66,.62,.62,.412,gilt,8,4)
  })
 }
 
 function bell(b:Clay){
  // The roll at the lip turns inwards into a recessed, dark sound bow.
- turnery(b,[[-8.31,1.8,mahogany],[-11.9,5.23,0x7e3018],[-12.09,5.79,honey],
+ turnery(b,[[-8.09,.019,mahogany],[-8.31,1.8,mahogany],[-11.9,5.23,0x7e3018],[-12.09,5.79,honey],
   [-11.98,6.06,gilt],[-11.55,6.22,glint],[-11.13,6.03,gilt],[-10.49,5.17,honey],
   [-10.27,5.08,glint],[-9.99,4.94,gold],[-8.89,4.52,honey],[-7.14,4.03,gilt],
   [-5.48,3.87,gold],[-4.94,3.76,honey],[-4.78,3.84,glint],[-4.52,3.804,gilt],
   [-4.42,3.65,copper],[-3.69,2.93,gilt],[-3.06,1.32,glint],
-  [-2.98,.43,honey]],22,true)
- b.drum(0,-11.01,0,.361,4.86,copper,8)
- b.bulb(0,-13.42,0,1.45,1.57,1.45,rise(0xff8e14,.5),11,7)
+  [-2.98,.43,honey]],24,true)
+ b.drum(0,-10.439,0,.346,5.22,copper,8)
+ turnery(b,[[-14.968,.021,copper],[-14.854,.58,honey],[-14.529,1.054,0xff8521],
+  [-13.973,1.398,0xff9621],[-13.296,1.49,0xffac34],[-12.717,1.329,gilt],
+  [-12.346,.965,gilt],[-12.115,.616,honey],[-11.949,.711,glint],
+  [-11.627,.664,honey],[-11.587,.312,copper]],16,true)
  b.drum(0,-2.46,0,1.18,1.78,navy,12)
  b.drum(0,-3.21,0,1.85,.492,gilt,14)
  b.round(0,-1.13,0,7.68,2.09,2.56,.41,cherry)
  for(const s of [-1,1])b.box(2.83*s,-1.13,0,.592,2.19,2.71,gold)
- b.disc(0,-7.21,4.09,1.69,white,10,20,[-.171,0,0])
- b.ring(0,-7.21,4.09,1.73,.139,glint,16,[-.171,0,0])
+ // The bell flares out under the stamp. Set the lower edge clear of
+ // the lip, then take the bezel all the way back into the casting.
+ b.at(0,-7.213,4.358,[-.219,0,0],()=>{
+  b.grid(20,3,(u,v)=>{
+   const r=[1.874,1.801,1.748,1.597][Math.round(v*3)]
+   const z=[-.964,.015,.113,.096][Math.round(v*3)]
+   return [r*Math.sin(turn*u),r*Math.cos(turn*u),z]
+  },(_u,v)=>v===0?copper:v>.5?glint:honey,0,[1,1,0],true)
+  b.disc(0,0,.079,1.631,white,10,20)
+ })
 }
 
 function ears(b:Clay,side:number){
@@ -163,8 +180,13 @@ function admiral(b:Clay){
   return [r*Math.sin(a),y,.48+.861*r*Math.cos(a)]
  },snow)
  b.bulb(0,53.642,8.491,2.13,1.946,1.03,mahogany,14,9)
- b.bulb(0,52.516,9.234,1.278,1.423,.67,0xff6a76,13,8)
- for(const s of [-1,1])b.bulb(1.415*s,54.974,8.882,2.256,1.836,1.722,snow,14,8)
+ b.bulb(0,52.516,9.234,1.278,1.423,.67,rise(0xff6a76,.27),13,8)
+ b.bulb(0,52.877,9.867,.079,.468,.061,0xb5334c,7,4)
+ for(const s of [-1,1]){
+  b.bulb(1.415*s,54.974,8.882,2.256,1.836,1.722,snow,14,8)
+  for(const [x,y,z] of [[1.596,54.867,10.593],[2.162,54.381,10.411],[1.432,54.104,10.371]])
+   b.bulb(x*s,y,z,.123,.118,.098,0xb66c54,6,4)
+ }
  b.bulb(0,56.08,10.067,1.487,1.082,1.03,0x26152a,14,8)
  b.bulb(-.46,56.63,10.943,.38,.14,.086,0x946575,8,4)
  // Jaunty white captain's cap with a patent peak and a stamped anchor.

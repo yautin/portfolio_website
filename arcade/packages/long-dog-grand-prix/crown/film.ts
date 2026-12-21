@@ -5,7 +5,7 @@ import {pose,blend,still,type Frame} from './display'
 import {propsSnapshot,type Props} from './tokens'
 import type {Race} from './race'
 import {photoSpan} from './rules'
-import {crownBook,recordKey} from './records'
+import {crownBook,recordKey,isCurrent} from './records'
 import {capacity,channels,matchingLine,parseLine,stride} from './recording'
 export {capacity} from './recording'
 
@@ -89,7 +89,7 @@ export function saveGhost(l:Launch,time:number,film:Film){
  // The host records the result first. Never replace a faster ghost, or
  // write over a different profile's data if the result was discarded.
  if(!l.trial||film.start||time<=0||film.count<2||time!==crownBook(l).results[0]?.trialTime)return
- if(!matchingLine(l,time)){
+ if(isCurrent(l)&&!matchingLine(l,time)){
   localStorage.setItem(recordKey(l,true),encode({time,type:l.vehicle,rider:l.rider,frames:film.shots.map(e=>e.frames[0])}))
  }
 }

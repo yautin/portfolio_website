@@ -193,3 +193,40 @@
  .cp-notice span.cp-gale{font-size:12px;gap:.3em;padding:.39em .65em .59em .5em;border-radius:1.1em}
  .cp-gale img{width:1.65em;height:1.65em}
 }
+
+/* The driver's thumb can start anywhere on the left. Stack the readouts
+   beneath the reels and leave the whole lower corner for steering. */
+.cp-dash[data-stick=true]{
+ display:flex;flex-direction:column;align-items:flex-start;gap:.64em;padding:var(--sy) var(--sx)
+}
+.cp-dash[data-stick=true] .cp-hold{display:contents}
+.cp-dash[data-stick=true] .cp-left{position:static;flex-direction:column-reverse;gap:.39em}
+.cp-dash[data-stick=true] .cp-legends{order:1}
+.cp-dash[data-stick=true] .cp-pace{font-size:2.1em}
+.cp-dash[data-stick=true] .cp-pace div{display:none}
+.cp-dash[data-stick=true]:not(:has(.cp-hold)) .cp-left{margin-top:48px}
+@media(max-height:470px),(max-width:610px){
+ .cp-dash[data-stick=true] .cp-lap{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:.45em .72em}
+ .cp-dash[data-stick=true] .cp-lap b{font-size:1.2em}
+ .cp-dash[data-stick=true] .cp-lap time{font-size:1em;padding:0;border:none}
+ .cp-dash[data-stick=true] .cp-pace{font-size:1.96em}
+ .cp-dash[data-stick=true] .cp-legends>*{font-size:11px;padding:.32em .51em}
+}
+@media(max-height:390px){
+ .cp-dash[data-stick=true] .cp-left{flex-direction:row-reverse;align-items:center;gap:.82em}
+ .cp-dash[data-stick=true] .cp-legends{flex-direction:row}
+}
+
+/* Give the gantry the stage until the third light. Timing, position and
+   the empty reels come up together on Go, when the clock starts. */
+.cp-dash :is(.cp-wheel,.cp-right,.cp-left){transition:opacity .28s ease-out}
+.cp-dash[data-grid=true] :is(.cp-wheel,.cp-right,.cp-left){opacity:0}
+.cp-dash .cp-notice:has(>b){top:39.7%;translate:-50% -50%}
+.cp-dash .cp-notice b{font-size:clamp(44px,11dvh,118px);margin:0}
+@media(orientation:portrait){
+ .cp-dash .cp-notice:has(>b){top:39.2%}
+ .cp-dash .cp-notice b{font-size:clamp(54px,9dvh,95px)}
+}
+@media(prefers-reduced-motion:reduce){
+ .cp-dash :is(.cp-wheel,.cp-right,.cp-left){transition:none}
+}

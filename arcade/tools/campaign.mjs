@@ -1,15 +1,18 @@
 // Run both production campaigns without game internals, guest-save fixtures
 // or skip buttons. The optional --quick advances RAF by 100 ms per frame for
 // regression runs. Do not use quick mode to assess timing, audio or UX.
-import {gate} from './crown-setup.mjs'
+import {exitGrid,gate,raceSetup,ready} from './crown-setup.mjs'
 import {chromium} from 'playwright'
 import {mkdir,writeFile} from 'node:fs/promises'
 import {resolve} from 'node:path'
 import assert from 'node:assert/strict'
-import {path} from './path.mjs'
+import {lanternPath} from './path.mjs'
 import {entry} from '../packages/platform/catalogue.ts'
-import {tracks} from '../packages/long-dog-grand-prix/grid.ts'
-const courses=tracks.map(([,name])=>({name}))
+import {trace} from '../tests/crownPilot.ts'
+import {machines,recordKey,storagePrefix,title} from '../packages/long-dog-grand-prix/crown/info.ts'
+import {parseLine} from '../packages/long-dog-grand-prix/crown/recording.ts'
+import {stopwatch} from '../packages/long-dog-grand-prix/crown/rules.ts'
+import {time} from '../packages/platform/math.ts'
 import {chapters} from '../packages/last-lantern/chapters.ts'
 
 const quick=process.argv.includes('--quick')
@@ -85,7 +88,7 @@ async function inspectResult(key){
     await p.setViewportSize({width,height})
     await capture(key+'-'+width)
     const cut=await p.locator('.ar-curtain').evaluate(el=>{
-      const extra=el.querySelector('.ar-extra')?.getBoundingClientRect()
+      const extra=el.querySelector('.ar-extra,.cp-sheet')?.getBoundingClientRect()
       const actions=el.querySelector('.ar-stack').getBoundingClientRect()
       const overlap=extra&&extra.x<actions.right-1&&extra.right>actions.x+1&&extra.bottom>actions.y+1&&extra.y<actions.bottom-1
       return el.scrollWidth>el.clientWidth+2||overlap||actions.top<0
@@ -95,127 +98,154 @@ async function inspectResult(key){
   await p.setViewportSize(before)
 }
 const wait=selector=>p.locator(selector).first().waitFor()
-const books=id=>p.evaluate(id=>JSON.parse(localStorage.getItem('arcade:book:1:guest:'+id)||'{}').results||{},id)
+async function finish(button,inputs,expected){
+  await p.evaluate(inputs=>window.tape(inputs),inputs)
+  await click(button)
+  await wait('.ar-transport')
+  await p.locator('.ar-curtain').waitFor({timeout:(quick?Math.max(55,expected.time*.5):1.5*expected.time+20)*1000})
+  const result=await p.locator('.ar-curtain-inner').innerText()
+  assert.equal(await p.locator('.ar-curtain').getAttribute('data-mode'),'won',result)
+  return {result,samples:await p.evaluate(()=>window.samples())}
+}
+async function leave(poster){
+  await click('Arcade')
+  await wait('.af-bill')
+  assert.ok(await poster.evaluate(el=>document.activeElement===el),'Lost poster focus')
+}
 async function kingdom(){
-  await gate(p)
+  const {id,levels}=title
+  const poster=p.locator('.af-race .af-play')
+  const open=async()=>{
+    assert.equal(await poster.getAttribute('href'),entry(id).path)
+    await poster.click()
+    await gate(p)
+  }
+  const read=key=>p.evaluate(key=>localStorage.getItem(key),key)
+  const runs=[]
+  const ghostKey=recordKey({profile:'guest'},true)
+  for(const [model,mode] of ['Race','Expert','Time trial'].entries()){
+    const expert=mode==='Expert',trial=mode==='Time trial'
+    const rider=machines[model].owner
+    const key=recordKey({profile:'guest',trial,paint:+expert})
+    const {race,inputs}=trace(model,trial,expert)
+    const expected=race.result()
+    const name=levels[0].name+' · '+mode
+    await open()
+    await raceSetup(p,{mode,model,rider})
+    assert.equal(await p.locator('.cp-best').count(),0,'Unexpected best before '+name)
+    const {result,samples}=await finish('Race now',inputs,expected)
+    const actual=JSON.parse(await read(key))
+    console.log(id,mode,samples+'/'+inputs.length,JSON.stringify(actual))
+    report.clears.push({id,name,model,rider,expected,actual,samples,result})
+    assert.equal(actual?.medal,expected.medal,name)
+    assert.ok(Math.abs(actual.time-expected.time)<.001,'Unexpected time for '+name)
+    assert.equal(await p.locator('.ar-finish time').textContent(),(trial?time:stopwatch)(expected.time))
+    assert.equal(await p.locator('.ar-finish').getAttribute('data-rank'),String(expected.medal))
+    if(trial){
+      assert.equal(await p.locator('.cp-order').count(),0)
+      const line=parseLine(await read(ghostKey))
+      assert.ok(line&&line.time===actual.time&&line.type===model&&line.rider===rider,'Missing or mismatched trial ghost')
+    }else{
+      assert.equal(await read(ghostKey),null)
+      assert.ok(result.includes('#'+expected.place+' / 6'),name)
+      await wait('.cp-order[aria-busy=false]')
+      assert.equal(await p.locator('.cp-order li').count(),6)
+      assert.equal(await p.locator('.cp-order [data-player=true]').getAttribute('data-rank'),String(expected.place))
+    }
+    await capture(id+'-'+(model+1))
+    if(review)await inspectResult(id+'-result-'+(model+1))
+    if(!trial)await click('Race stats')
+    const {laps,boosts,rings,highs}=expected.kingdom
+    assert.deepEqual(await p.locator('.cp-splits strong').allTextContents(),laps.map(time))
+    assert.deepEqual((await p.locator('.cp-tally b').allTextContents()).map(Number),[boosts,rings,highs])
+    if(trial){
+      await click('Restart race')
+      await wait('.cp-lead')
+    }else{
+      await click('Watch replay')
+      await wait('.ar-film')
+      await p.waitForTimeout(500)
+    }
+    await click('Pause')
+    await click('Back to grid')
+    await ready(p)
+    assert.ok((await p.locator('.cp-best').innerText()).includes(time(actual.time)))
+    await exitGrid(p)
+    await leave(poster)
+    runs.push({mode,key,actual})
+  }
+  // Reopen the game to check mode isolation and the visible ghost option,
+  // independently of any in-memory results on the original grid.
+  await p.reload()
+  await wait('.af-bill')
+  const slots=await p.evaluate(prefix=>Object.keys(localStorage).filter(key=>key.startsWith(prefix)),storagePrefix('guest'))
+  assert.deepEqual(slots.sort(),[ghostKey,...runs.map(run=>run.key)].sort())
+  report.ghosts=slots.filter(key=>key.endsWith(':ghost')).length
+  await open()
   await click('Start race')
-  await p.getByRole('heading',{name:'Crownpaw Kingdom',exact:true}).waitFor()
-  // The Classic medals and the first circuit's time belong to another board.
-  assert.equal(await p.locator('.cp-best').count(),0,'Unexpected Kingdom best in a Classic-only profile')
+  for(const {mode,key,actual} of runs){
+    await click(mode)
+    assert.deepEqual(JSON.parse(await read(key)),actual)
+    assert.ok((await p.locator('.cp-best').innerText()).includes(time(actual.time)),mode)
+    const ghost=p.getByRole('checkbox',{name:'Ghost'})
+    if(mode==='Time trial')assert.ok(await ghost.isChecked())
+    else assert.equal(await ghost.count(),0)
+  }
   await click('Back')
   await gate(p)
+  await leave(poster)
 }
-async function classic(){
-  await kingdom()
-  await click('Classic cups')
-  await wait('.dg-menu')
-  await wait('.dg-scene canvas')
-  assert.equal(await p.locator('.dg-row b').nth(1).innerText(),courses[0].name)
-}
-async function play(keeper){
-  const id=keeper?'last-lantern':'long-dog-grand-prix'
-  const stages=keeper?chapters:courses
-  const label=keeper?'chapters':'grid'
-  const poster=p.locator(keeper?'article.af-tale':'.af-race .af-play')
+async function lantern(){
+  const id='last-lantern'
+  const poster=p.locator('article.af-tale')
+  const books=()=>p.evaluate(id=>JSON.parse(localStorage.getItem('arcade:book:1:guest:'+id)||'{}').results||{},id)
   const open=async()=>{
-    if(keeper){
-      assert.equal(await poster.locator('.af-play').count(),0)
-      assert.equal((await poster.locator('.af-ticket .af-progress').textContent()).trim(),'In progress')
-      await p.goto(base+entry(id).path)
-    }else{
-      assert.equal(await poster.getAttribute('href'),entry(id).path)
-      await poster.click()
-    }
+    assert.equal(await poster.locator('.af-play').count(),0)
+    assert.equal((await poster.locator('.af-ticket .af-progress').textContent()).trim(),'In progress')
+    await p.goto(base+entry(id).path)
     await wait('.ar-title-tools')
   }
-  const leave=async()=>{
-    await click('Arcade')
-    await wait('.af-bill')
-    assert.ok(await poster.evaluate(el=>document.activeElement===el),id+' lost poster focus')
-  }
   await open()
-  if(keeper)await click('Begin journey')
-  else await classic()
-  for(let level=0;level<stages.length;level++){
-    const {race,inputs}=path(level,keeper)
-    const expected=race.result()
-    const name=stages[level].name
-    await p.evaluate(inputs=>window.tape(inputs),inputs)
-    if(!keeper&&level){
-      await click('Back to grid')
-      await p.locator('.dg-row').nth(1).click()
-      await p.locator('.dg-list button').nth(level).click()
-    }
-    await click(keeper?level?'Continue':'Start stage':'Race now')
-    await wait('.ar-transport')
-    await p.locator('.ar-curtain').waitFor({timeout:(quick?Math.max(55,expected.time*.5):1.5*expected.time+20)*1000})
-    const result=await p.locator('.ar-curtain-inner').innerText()
-    const samples=await p.evaluate(()=>window.samples())
-    const actual=(await books(id))[level]
+  await click('Begin journey')
+  for(const [level,{name}] of chapters.entries()){
+    const {journey,inputs}=lanternPath(level)
+    const expected=journey.result()
+    const {result,samples}=await finish(level?'Continue':'Start stage',inputs,expected)
+    const actual=(await books())[level]
     console.log(id,level+1,name,samples+'/'+inputs.length,JSON.stringify(actual))
     report.clears.push({id,name,expected,actual,samples,result})
     assert.ok(actual?.medal,'No clear recorded for '+name+' · '+result)
     assert.ok(Math.abs(actual.time-expected.time)<.1,'time differs from input path')
     assert.equal(actual.score,expected.score)
     assert.equal(actual.medal,expected.medal)
-    if(keeper){
-      assert.equal(actual.memory,true)
-      await wait('.ll-memory')
-    }else assert.match(result,new RegExp('#'+expected.place+' / 6'))
-    if([0,stages.length-1].includes(level)||review)await capture(id+'-'+(level+1))
+    assert.equal(actual.memory,true)
+    await wait('.ll-memory')
+    if(level===0||level===chapters.length-1||review)await capture(id+'-'+(level+1))
     if(review&&level===0)await inspectResult(id+'-result')
   }
-  if(keeper){
-    await click('See the ending')
-    await wait('.ll-fable')
-    await capture('epilogue')
-  }else{
-    await click('Watch replay')
-    await wait('.ar-film')
-    await p.waitForTimeout(500)
-    await click('Pause')
-  }
-  await click('Back to '+label)
-  await leave()
+  await click('See the ending')
+  await wait('.ll-fable')
+  await capture('epilogue')
+  await click('Back to chapters')
+  await leave(poster)
   await p.reload()
   await wait('.af-bill')
-  assert.equal(Object.keys(await books(id)).length,stages.length)
-  if(!keeper)assert.equal(await poster.innerText().then(s=>s.trim()),'Play again')
+  assert.equal(Object.keys(await books()).length,chapters.length)
   await open()
-  if(keeper){
-    await click('Time trial')
-    await wait('.ar-transport')
-    await click('Pause')
-    await click('Back to chapters')
-    await click('Memories · 12/12')
-    assert.equal(await p.locator('li[data-found="true"]').count(),12)
-    await click('Close')
-  }else{
-    await classic()
-    await p.locator('.dg-row').nth(2).click()
-    await p.locator('.dg-list button').nth(2).click()
-    await p.evaluate(inputs=>window.tape(inputs),path(0,false,true).inputs)
-    await click('Race now')
-    await p.locator('.ar-finish').waitFor({timeout:150000})
-    assert.ok((await books(id))[0].trialTime)
-    report.ghosts=await p.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('long-dog-grand-prix:ghost:')).length)
-    assert.equal(report.ghosts,1)
-    await click('Restart race')
-    await wait('.ar-transport')
-    await click('Pause')
-    await click('Back to grid')
-    await wait('.dg-scene canvas')
-    await click('Crownpaw Kingdom')
-    await kingdom()
-    report.classicReturn=true
-  }
-  await leave()
+  await click('Time trial')
+  await wait('.ar-transport')
+  await click('Pause')
+  await click('Back to chapters')
+  await click('Memories · 12/12')
+  assert.equal(await p.locator('li[data-found="true"]').count(),12)
+  await click('Close')
+  await leave(poster)
 }
 try{
   const response=await p.goto(base+'/fun')
   assert.ok(response.headers()['content-security-policy'])
-  if(!process.argv.includes('--lantern-only'))await play(false)
-  if(!process.argv.includes('--race-only'))await play(true)
+  if(!process.argv.includes('--lantern-only'))await kingdom()
+  if(!process.argv.includes('--race-only'))await lantern()
   await capture('hub')
   assert.deepEqual(report.errors,[])
   console.log('Confirmed',report.clears.length,'finishes and persistence after navigation and reload')

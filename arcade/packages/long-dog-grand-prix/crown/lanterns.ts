@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {offset,type Kingdom} from './course'
 import {rng} from '../../platform/math'
+import {sunbeam} from './light'
 
 /** The window projections follow the floor across each cambered bay. Sparkles
  * live inside the light cones. All of the light, including the awning lamps
@@ -72,6 +73,47 @@ export function lanterns(c:Kingdom,bulbs:number[][],atlas:T.Texture){
    for(let k=0;k<3;k++)bloom(x,1,93+side*(20.51+random()*3.11),frost,.047+random()*.166,.669,5)
   }
  }
+ // Narrow breaks between the crowns throw shafts in the same direction
+ // as the sun. Ground stamps follow the camber, so a sweep of the camera
+ // never moves the light across the road. Leave the apex and pickups free.
+ for(const [s,d,r] of [[292,4,3.3],[313,-6.3,4.4],[328,3.2,4],[337,6.6,2.4],
+    [357,-4.6,4.9],[380,5.3,4],[392,-5,2.7],[404,5.7,3.1]]){
+  const base=c.level(s,d)
+  const yaw=c.at(s).yaw
+  const bright=s%2?0xffe68f:0xffedb2
+  tex.set(bright)
+  const left=pos.length/3
+  for(let row=0;row<=5;row++){
+   const v=row/5,h=16*(1-v)
+   for(const u of [0,1]){
+    const width=(u*2-1)*r*(.64+v*.31)
+    vertex({x:base.x+h*sunbeam.x/sunbeam.y+width*Math.cos(yaw),y:base.y+h,
+     z:base.z+h*sunbeam.z/sunbeam.y+width*Math.sin(yaw)},u,v,1,1,.146)
+   }
+   if(row)quad(left+row*2-2,left+row*2)
+  }
+  const start=pos.length/3
+  for(let row=0;row<=6;row++)for(let col=0;col<=4;col++){
+   const u=col/4,v=row/6
+   const p=c.level(s+2.61*r*(v-.5),d+2*r*(u-.5))
+   p.y+=.076
+   vertex(p,u,v,2,1,.32)
+   if(row&&col)quad(start+(row-1)*5+col-1,start+row*5+col-1)
+  }
+  for(let j=0;j<10;j++){
+   const h=.7+random()*8.42
+   bloom(base.x+h*sunbeam.x/sunbeam.y+(random()-.5)*r,base.y+h,
+    base.z+h*sunbeam.z/sunbeam.y+(random()-.5)*r,bright,.026+random()*.053,.73,3)
+  }
+ }
+ // Small pools of warm fireflies over the bluebells, well outside the line.
+ for(let s=276;s<=415;s+=4.78){
+  for(const sign of [-1,1]){
+   const p=c.at(s)
+   const v=offset(p,sign*(p.width+1+random()*4))
+   bloom(v.x,v.y+1.51+random()*3.63,v.z,0xffde68,.29+.216*random(),.95,6)
+  }
+ }
  const g=new T.BufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
  g.setAttribute('lightTint',new T.Float32BufferAttribute(colour,4))
@@ -84,16 +126,23 @@ export function lanterns(c:Kingdom,bulbs:number[][],atlas:T.Texture){
   attribute vec4 lightTint,stamp;
   varying vec4 pigment;
   varying vec3 uvk;
+  varying float wood;
   uniform float clock;
   uniform bool lightweight;
   void main(){
    vec4 p=modelViewMatrix*vec4(position,1.);
    float a=1.-smoothstep(46.,95.,-p.z);
    uvk=stamp.xyz;pigment=lightTint;
+   wood=stamp.w;
    if(uvk.z<.5||uvk.z>2.5){
     if(uvk.z>3.5){
      float seed=position.x*5.31+position.z*2.67;
-     if(uvk.z>4.5){
+     if(uvk.z>5.5){
+      float phase=seed+clock*(.99+.69*fract(seed*.57));
+      p.xy+=vec2(.57*cos(phase),.51*sin(phase*.86));
+      a*=smoothstep(.07,.92,.47+.53*sin(phase*1.95))*(1.-smoothstep(21.,51.,-p.z));
+      if(lightweight)a=0.;
+     }else if(uvk.z>4.5){
       float flight=fract((.74+.39*fract(seed*.21))*clock+seed);
       float lift=4.*flight*(1.-flight);
       p.y+=uvk.y*stamp.w*(1.-2.*flight)*1.667;
@@ -122,6 +171,7 @@ export function lanterns(c:Kingdom,bulbs:number[][],atlas:T.Texture){
   fragmentShader:`
   varying vec4 pigment;
   varying vec3 uvk;
+  varying float wood;
   uniform sampler2D atlas;
   void main(){
    vec2 st=uvk.xy;
@@ -133,11 +183,26 @@ export function lanterns(c:Kingdom,bulbs:number[][],atlas:T.Texture){
    }else if(uvk.z<1.5){
     float ray=texture2D(atlas,vec2(.125+p.x*.12,.626)).b;
     float shafts=.68+.32*sin(73.*p.x+cos(p.x*37.));
-    c.a*=mix(.71,1.,ray)*shafts*max(.0,1.-p.x*p.x)*smoothstep(.0,.141,st.y)*(1.-smoothstep(.44,1.,st.y));
+    if(wood>.5){
+     // Broad ribbons split again at the edge of a leaf. A second, finer
+     // scale breaks up the shafts without a regular screen-door pattern.
+     float gap=sin(11.46*p.x+1.51*cos(3.86*p.x));
+     float tips=sin(28.7*p.x+2.15*cos(7.3*p.x));
+     shafts=.29+.47*smoothstep(-.62,.92,gap)+.22*smoothstep(-.46,.99,tips)+.11*shafts;
+    }
+    c.a*=mix(.71,1.,ray)*shafts*max(.0,1.-p.x*p.x)*smoothstep(.0,.18,st.y)*(1.-smoothstep(.4,1.,st.y));
    }else if(uvk.z<2.5){
-    vec3 g=textureLod(atlas,vec2(.125,.625)+p*.121,1.86).rgb;
-    c.rgb*=g*.66+.34;
-    c.a*=1.-smoothstep(.585,1.,radius);
+    if(wood>.5){
+     float dapple=textureLod(atlas,vec2(.125,.375)+p*.12,2.2).g;
+     float tips=textureLod(atlas,vec2(.375,.875)+p*.117,2.8).r;
+     c.a*=smoothstep(.36,.68,dapple)*(.32+.68*smoothstep(.39,.83,tips))*(1.-smoothstep(.012,1.,radius));
+    }else{
+     vec3 g=textureLod(atlas,vec2(.125,.625)+p*.121,1.86).rgb;
+     c.rgb*=g*.66+.34;
+     c.a*=1.-smoothstep(.585,1.,radius);
+    }
+   }else if(uvk.z>5.5){
+    c.a*=.94*(1.-smoothstep(.004,.027,radius))+.36*max(.0,1.-radius)*exp(-4.7*radius);
    }else if(uvk.z>3.5&&uvk.z<4.5){
     c.a*=max(0.,1.-radius)*exp(-2.93*radius);
    }else{

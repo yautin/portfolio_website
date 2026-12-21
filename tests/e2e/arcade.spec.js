@@ -4,12 +4,7 @@ import { backToTitle, crownSetup, expectStep, paddock } from './arcade-crown.js'
 const button = (page, name) => page.getByRole('button', { name, exact: true })
 const live = page => page.locator('main .ar-transport')
 const surface = page => page.locator('main .ar-stage canvas')
-const readyGrid = page => page.locator('.dg-scene canvas')
 const kartPath = '/fun/crownpaw-grand-prix'
-const races = [
-  { name:'Crownpaw Kingdom', classic:false, preview:paddock, speed:'speed', entry:/\/packages\/long-dog-grand-prix\/crown\/index\.ts(\?.*)?$/ },
-  { name:'Classic cups', classic:true, preview:readyGrid, speed:'v', entry:/\/packages\/long-dog-grand-prix\/index\.ts(\?.*)?$/ },
-]
 const focusOn = (page,name) => expect(button(page,name)).toBeFocused()
 
 async function tale(page) {
@@ -18,27 +13,21 @@ async function tale(page) {
   await button(page, 'Skip').click()
 }
 
-async function openKart(page, race) {
+async function openKart(page) {
   await page.goto(kartPath)
   await expectStep(page, 'title')
   await expect(button(page, 'Start race')).toBeVisible()
-  if (race.classic) {
-    await button(page, 'Classic cups').click()
-    await expect(page.locator('.dg-menu')).toBeVisible()
-    await expect(readyGrid(page)).toBeVisible()
-    await expect(paddock(page)).toHaveCount(0)
-  } else {
-    await crownSetup(page)
-    await expect(page.locator('.cp-turn')).toBeVisible()
-  }
+  await expect(button(page, 'Classic cups')).toHaveCount(0)
+  await crownSetup(page)
+  await expect(page.locator('.cp-turn')).toBeVisible()
 }
 
-async function drive(page, race) {
-  await openKart(page, race)
+async function drive(page) {
+  await openKart(page)
   await button(page, 'Race now').click()
   await expect(live(page)).toBeVisible()
   await expect(surface(page)).toHaveCount(1)
-  await expect(page.locator(race.classic ? '.dog-place' : '.cp-lap')).toBeVisible()
+  await expect(page.locator('.cp-lap')).toBeVisible()
 }
 
 async function loseGL(canvas) {
@@ -61,12 +50,12 @@ const activeAudio = page => page.evaluate(() => window.contexts.filter(ctx => ct
 
 // The menu owns a new musical clock. Check the departing engine itself
 // so that a leak cannot masquerade as the menu's one running context.
-async function returnToMenu(page,action,classic=false) {
+async function returnToMenu(page,action) {
   const count = await page.evaluate(()=>window.contexts.length)
   expect(count).toBeGreaterThan(0)
   await action()
   await expect.poll(()=>page.evaluate(n=>window.contexts.slice(0,n).every(ctx=>ctx.state==='closed'),count)).toBe(true)
-  await expect.poll(()=>activeAudio(page)).toEqual(classic?[]:['running'])
+  await expect.poll(()=>activeAudio(page)).toEqual(['running'])
 }
 
 test('the posters defer engines, the racing trailer and wallet, and the trailer returns keyboard focus', async ({ page }) => {
@@ -107,7 +96,7 @@ test('the posters defer engines, the racing trailer and wallet, and the trailer 
 })
 
 test('existing race links retain showroom settings, hash and browser history', async ({page})=>{
-  const selection='?driver=sprout&ride=kage&glider=1#grid'
+  const selection='?driver=sprout&ride=kage&glider=1&classic=1#grid'
   await page.goto('/fun')
   await expect(page.locator('.af-bill')).toBeVisible()
   await page.goto('/fun/long-dog-grand-prix'+selection)
@@ -271,14 +260,10 @@ test('both routes recover from reload, bad previews still have a play link, sett
   await page.reload()
   await expectStep(page,'title')
   await expect(button(page,'Enable sound')).toBeVisible()
-  await button(page,'Classic cups').click()
-  await expect(readyGrid(page)).toBeVisible()
-  await expect(button(page,'Enable sound')).toBeVisible()
   await button(page,'Settings').click()
   await button(dialog,'Controls').click()
   await expect(button(dialog,'Drift · J')).toBeVisible()
   await button(dialog,'Done').click()
-  await button(page,'Crownpaw Kingdom').click()
   await expectStep(page,'title')
   await crownSetup(page)
   await page.goto('/fun/last-lantern')
@@ -295,73 +280,71 @@ test('both routes recover from reload, bad previews still have a play link, sett
   await expect(page).toHaveTitle('Marco Ng — Medical Writer')
 })
 
-for (const race of races) {
-  test(race.name + ' · a drive pauses its simulation and sound on blur, restarts and releases the session', async ({page}) => {
-    await spyAudio(page)
-    await drive(page,race)
-    await expect.poll(()=>activeAudio(page)).toEqual(['running'])
-    await page.keyboard.down('w')
-    await expect.poll(()=>page.evaluate(k=>window.arcadeMonitor()?.session.driver[k],race.speed),{timeout:7000}).toBeGreaterThan(2)
-    await page.keyboard.up('w')
-    await page.evaluate(()=>window.dispatchEvent(new Event('blur')))
-    await focusOn(page, 'Resume')
-    await expect.poll(()=>activeAudio(page)).toEqual(['suspended'])
-    const when = await page.evaluate(()=>window.arcadeMonitor().session.elapsed)
-    await button(page,'Settings').click()
-    await button(page,'Done').click()
-    expect(await page.evaluate(()=>window.arcadeMonitor().session.elapsed)).toBe(when)
-    await page.keyboard.press('p')
-    await expect(live(page)).toBeVisible()
-    await page.keyboard.press('Escape')
-    await button(page,'Restart race').click()
-    await expect(live(page)).toBeVisible()
-    expect(await page.evaluate(()=>window.arcadeMonitor().session.elapsed)).toBe(0)
-    await button(page,'Pause').click()
-    await returnToMenu(page,()=>button(page,'Back to grid').click(),race.classic)
-    await expect(race.preview(page)).toBeVisible()
-    if (!race.classic) await backToTitle(page,'kart')
-    await button(page,'Arcade').click()
-    await expect.poll(()=>activeAudio(page)).toEqual([])
-    await expect(page.locator('main canvas')).toHaveCount(0)
-    expect(await page.evaluate(()=>typeof window.arcadeMonitor)).toBe('undefined')
-  })
+test('Crownpaw Kingdom · a drive pauses its simulation and sound on blur, restarts and releases the session', async ({page}) => {
+  await spyAudio(page)
+  await drive(page)
+  await expect.poll(()=>activeAudio(page)).toEqual(['running'])
+  await page.keyboard.down('w')
+  await expect.poll(()=>page.evaluate(()=>window.arcadeMonitor()?.session.driver.speed),{timeout:7000}).toBeGreaterThan(2)
+  await page.keyboard.up('w')
+  await page.evaluate(()=>window.dispatchEvent(new Event('blur')))
+  await focusOn(page, 'Resume')
+  await expect.poll(()=>activeAudio(page)).toEqual(['suspended'])
+  const when = await page.evaluate(()=>window.arcadeMonitor().session.elapsed)
+  await button(page,'Settings').click()
+  await button(page,'Done').click()
+  expect(await page.evaluate(()=>window.arcadeMonitor().session.elapsed)).toBe(when)
+  await page.keyboard.press('p')
+  await expect(live(page)).toBeVisible()
+  await page.keyboard.press('Escape')
+  await button(page,'Restart race').click()
+  await expect(live(page)).toBeVisible()
+  expect(await page.evaluate(()=>window.arcadeMonitor().session.elapsed)).toBe(0)
+  await button(page,'Pause').click()
+  await returnToMenu(page,()=>button(page,'Back to grid').click())
+  await expect(paddock(page)).toBeVisible()
+  await backToTitle(page,'kart')
+  await button(page,'Arcade').click()
+  await expect.poll(()=>activeAudio(page)).toEqual([])
+  await expect(page.locator('main canvas')).toHaveCount(0)
+  expect(await page.evaluate(()=>typeof window.arcadeMonitor)).toBe('undefined')
+})
 
-  test(race.name + ' · 3D context loss in preview and race offers an in-place retry',async({page})=>{
-    await openKart(page,race)
-    await loseGL(race.preview(page))
-    await button(page,'Retry 3D').click()
-    await expect(race.preview(page)).toBeVisible()
-    await expect(page.locator('main canvas')).toHaveCount(1)
-    await button(page,'Race now').click()
-    await expect(live(page)).toBeVisible()
-    await loseGL(surface(page))
-    await expect(page.locator('.ar-curtain')).toContainText('graphics connection was lost')
-    await button(page,'Reload scene').click()
-    await expect(live(page)).toBeVisible()
-    await expect(surface(page)).toHaveCount(1)
-  })
+test('Crownpaw Kingdom · 3D context loss in preview and race offers an in-place retry',async({page})=>{
+  await openKart(page)
+  await loseGL(paddock(page))
+  await button(page,'Retry 3D').click()
+  await expect(paddock(page)).toBeVisible()
+  await expect(page.locator('main canvas')).toHaveCount(1)
+  await button(page,'Race now').click()
+  await expect(live(page)).toBeVisible()
+  await loseGL(surface(page))
+  await expect(page.locator('.ar-curtain')).toContainText('graphics connection was lost')
+  await button(page,'Reload scene').click()
+  await expect(live(page)).toBeVisible()
+  await expect(surface(page)).toHaveCount(1)
+})
 
-  test(race.name + ' · kart loading can be cancelled and a silent retry is playable',async({page})=>{
-    await page.addInitScript(()=>{window.AudioContext=undefined})
-    let resume
-    const blocked=new Promise(done=>{resume=done})
-    const {entry}=race
-    await page.route(entry,async r=>{await blocked;await r.continue()})
-    await openKart(page,race)
-    try{
-      const pending=page.waitForRequest(entry)
-      await button(page,'Race now').click()
-      await pending
-      await button(page,'Cancel').click()
-      await expect(race.preview(page)).toBeVisible()
-    }finally{resume()}
-    await expect(surface(page)).toHaveCount(0)
+test('Crownpaw Kingdom · kart loading can be cancelled and a silent retry is playable',async({page})=>{
+  await page.addInitScript(()=>{window.AudioContext=undefined})
+  let resume
+  const blocked=new Promise(done=>{resume=done})
+  const entry=/\/packages\/long-dog-grand-prix\/crown\/index\.ts(\?.*)?$/
+  await page.route(entry,async r=>{await blocked;await r.continue()})
+  await openKart(page)
+  try{
+    const pending=page.waitForRequest(entry)
     await button(page,'Race now').click()
-    await expect(live(page)).toBeVisible()
-    await expect(surface(page)).toHaveCount(1)
-    await expect.poll(()=>page.evaluate(k=>window.arcadeMonitor()?.session.driver[k],race.speed),{timeout:7000}).toBeGreaterThan(5)
-  })
-}
+    await pending
+    await button(page,'Cancel').click()
+    await expect(paddock(page)).toBeVisible()
+  }finally{resume()}
+  await expect(surface(page)).toHaveCount(0)
+  await button(page,'Race now').click()
+  await expect(live(page)).toBeVisible()
+  await expect(surface(page)).toHaveCount(1)
+  await expect.poll(()=>page.evaluate(()=>window.arcadeMonitor()?.session.driver.speed),{timeout:7000}).toBeGreaterThan(5)
+})
 
 test('Crownpaw kart recovers from interrupted artwork in the paddock and the race', async ({page})=>{
   const models='**/crown/crew.webp'
@@ -584,7 +567,7 @@ test('a missing instrumental leaves a playable menu with button sounds and no sy
   expect(await page.evaluate(()=>[window.tones,window.sources.length])).toEqual([0,0])
   await expect(button(page,'Race now')).toBeEnabled()
   await backToTitle(page,'kart')
-  await button(page,'Classic cups').click()
+  await button(page,'Arcade').click()
   await expect.poll(()=>activeAudio(page)).toEqual([])
 })
 

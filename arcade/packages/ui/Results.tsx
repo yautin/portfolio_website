@@ -1,5 +1,4 @@
 import {chapters} from '../last-lantern/chapters'
-import {dogs,target as goal} from '../long-dog-grand-prix/grid'
 import {time,code} from '../platform/math'
 import type {Launch,RecordBook,Result} from '../platform/types'
 import {Medals} from './TitleTools'
@@ -26,18 +25,6 @@ function comparison(launch:Launch,result:Result,prior?:Result){
 }
 export function Results({result,launch,replay,before}:Props){
   const medal=['','Bronze','Silver','Gold'][result.medal]
-  if(launch.id==='long-dog-grand-prix'){
-    const r=before?.results[launch.level]
-    const best=launch.trial?r?.trialTime:r?.trialOnly?undefined:r?.time
-    const delta=best?result.time-best:undefined
-    return <>
-     <div className="ar-finish" data-rank={result.medal}><b>{medal}</b><b>{time(result.time)}</b>
-     <b>{launch.trial?'Gold '+time(goal(launch.level)):'#'+result.place+' / 6'}</b></div>
-     {!replay&&<p>{delta==null?'First finish':(delta<0?'Personal best · −':'+')+Math.abs(delta).toFixed(3)+' s vs best'}</p>}
-     {result.table&&<div className="dog-table"><b>{launch.level%4===3?'Final standings':'Cup · Race '+(launch.level%4+1)+' / 4'}</b>
-      {result.table.map((s,i)=><div data-you={s.id===0} key={s.id}><span>{i+1}. {dogs[(launch.vehicle+[0,1,2,4,7,9][s.id])%dogs.length][0]} {s.id===0?'(you)':''}</span><span>{s.points} {s.points===1?"pt":"pts"}</span></div>)}</div>}
-    </>
-  }
   const record=!replay&&comparison(launch,result,before?.results[launch.level])
   const next=target(launch,result)
   return <>

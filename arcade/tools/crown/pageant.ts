@@ -1,13 +1,29 @@
 import {inscription} from './inscription'
-import {Clay,Diorama,pi,turn,cream,white,red,blue,navy,gold,teal,rise,tint} from './clay'
-import {crown,flag} from './royal'
+import {Clay,Diorama,pi,turn,cream,white,red,blue,navy,gold,teal,rise,tint,type V} from './clay'
+import {crown,flag,seal} from './royal'
+import {offset} from '../../packages/long-dog-grand-prix/crown/course'
 import {rng} from '../../packages/platform/math'
 
 const ruby=0xe81940,ultra=0x173891,honey=0xffb735,orange=0xf78429
 const colors=[ruby,honey,0x1392e4,white,teal,orange]
+const brass=0xd57322,lemon=0xffdf67,plum=0x401f44
+
+// Turn a continuous moulding from the bottom up. Carry the paint through
+// each bevel in the same surface so the bands meet without buried caps.
+export function lathe(b:Clay,n:number,rows:V[]){
+ const last=rows.length-1,first=b.normals.length
+ b.grid(n,last,(u,v)=>{
+  const [y,r]=rows[Math.round(v*last)]
+  return [Math.sin(u*turn)*r,y,Math.cos(u*turn)*r]
+ },(_,v)=>rows[Math.round(v*last)][2])
+ // Average the normals across the shared meridian of the turning.
+ for(let i=first;i<b.normals.length;i+=(n+1)*3){
+  for(let j=i;j<i+3;j++)b.normals[j]=b.normals[j+3*n]=(b.normals[j]+b.normals[j+3*n])*.5
+ }
+}
 
 export function corgi(b:Clay,coat:number,belly:number,detail=0,wink=false){
- const nose=0x361b27,n=detail?13:7,t=detail?9:4
+ const nose=0x361b27,n=detail?14:8,t=detail?9:5
  b.bulb(0,0,0,1,.849,.85,rise(coat,.24),n+3,t+1)
  for(const s of [-1,1]){
   // softly triangular ears, a colour change at the tips
@@ -18,15 +34,15 @@ export function corgi(b:Clay,coat:number,belly:number,detail=0,wink=false){
    p[2]+=.018
    return p
   },0xff9284)
-  b.bulb(s*.239,-.243,.593,.559,.392,.226,belly,n,t)
+  b.bulb(s*.236,-.243,.593,.559,.392,.226,rise(belly,.105),n,t,[0,.216*s,0])
   const prior=b.wind
   if(wink&&s>0)b.wind=235
-  b.bulb(s*.368,.037,.792,.094,.132,.067,nose,7,5)
-  if(detail)b.bulb(s*.368+.022,.079,.851,.031,.036,.026,white,7,4)
+  b.bulb(s*.368,.037,.792,.098,.136,.067,nose,detail?10:7,detail?7:5)
+  if(detail)b.disc(s*.368+.022,.079,.859,.033,white,0,9)
   b.wind=prior
   if(detail){
-   b.bulb(s*.532,-.133,.788,.113,.063,.044,0xff875e,7,4)
-   b.bulb(s*.348,.349,.742,.121,.052,.046,cream,7,4,[0,0,-.24*s])
+   b.bulb(s*.54,-.122,.738,.104,.061,.034,0xff8060,9,5,[0,.37*s,.103*s])
+   b.bulb(s*.348,.349,.72,.113,.047,.046,cream,9,5,[0,.213*s,-.24*s])
   }
  }
  b.bulb(0,.096,.742,.169,.523,.144,belly,n-1,t)
@@ -34,6 +50,7 @@ export function corgi(b:Clay,coat:number,belly:number,detail=0,wink=false){
  b.bulb(0,-.47,.863,.083,.124,.041,0xff525b,n-1,t)
  b.bulb(0,-.226,.843,.331,.214,.153,belly,n,t)
  b.bulb(0,-.107,.981,.151,.108,.081,nose,n-1,t)
+ if(detail)b.bulb(-.034,-.061,1.051,.051,.019,.009,0x995865,7,3,[0,0,.176])
 }
 // A small family of vinyl supporters. The front of a cheek, muzzle or
 // glassy eye is a shallow dome. Its open rim seats inside the face.
@@ -42,13 +59,13 @@ function supporter(b:Clay,i:number,coat:number,suit:number){
  const milk=0xfff5d8,pink=0xff8590,ink=0x27162a
  const patch=(x:number,y:number,z:number,w:number,h:number,r:number,c:number,turnY=0,roll=0)=>{
   b.at(x,y,z,[0,turnY,roll],()=>{
-   b.grid(8,2,(u,v)=>{
+   b.grid(w>.17?10:8,2,(u,v)=>{
     const radius=v===0?1:v===.5?.717:.002
     return [w*Math.sin(turn*u)*radius,h*Math.cos(turn*u)*radius,r*(v===.5?.75:v)]
    },c,0,[1,1,0],true)
   })
  }
- b.bulb(0,0,0,.692,.586,.574,rise(coat,.27),12,6)
+ b.bulb(0,0,0,.692,.586,.574,rise(coat,.235),12,7)
  for(const s of [-1,1]){
   if(bear){
    b.bulb(s*.476,.413,-.014,.222,.227,.148,coat,8,4)
@@ -117,7 +134,7 @@ function bystander(b:Clay,suit:number,i:number){
  const trim=i===3?ruby:cream,jersey=i===1?0x096d77:suit
  b.wind=211
  // Jersey with a rounded hem. Keep the boots clear of the flared edge.
- b.bulb(0,.397,.018,.483,.437,.399,rise(jersey,.32),8,5)
+ b.bulb(0,.397,.018,.483,.437,.399,rise(jersey,.32),8,4)
  b.drum(0,.684,.018,.422,.121,trim,9,.913,0,0,1,1,true)
  b.bulb(0,.571,.405,.105,.115,.058,gold,6,3)
  for(const s of [-1,1]){
@@ -129,24 +146,30 @@ function bystander(b:Clay,suit:number,i:number){
   b.bulb(x*s,h,.411,.163,.286,.154,glove,6,4,[0,0,s*(i===2?.708:-.37)])
  }
  b.at(0,1.259,.096,[0,0,i===2?-.089:0],()=>supporter(b,i,coat,suit))
- // Cant the pennant back towards the canopy, clear of the next face.
- if(i%2)b.at(.618,1.03,.49,.72,()=>flag(b,0,0,0,.387,suit))
+ // The cloth sleeve bounces with the mitten. Only the free end gets
+ // the extra waving motion, keeping the silk attached on every frame.
+ if(i%2){
+  const first=b.paint.length
+  b.at(.618,1.078,.49,.479,()=>flag(b,0,0,0,.416,i===1?0xffa12c:ruby))
+  for(let j=first;j<b.paint.length;j+=2)if(b.tiles[j+1]===75&&b.paint[j]===0)b.tiles[j+1]=211
+ }
  // Every vertex receives its spectator's origin at load.
  b.paint.fill(0)
  b.wind=0
 }
 export function swag(b:Clay,span:number,sag=1.58,mini=false){
- const count=mini?13:22
+ const count=mini?13:22,r=mini?.021:.039
+ const cord=(a:number)=>-sag*Math.sin(a*pi)
+ b.grid(count,5,(u,v)=>[span*(u-.5),cord(u)+r*Math.sin(turn*v),r*Math.cos(turn*v)],0x774444)
  for(let j=0;j<count;j++){
-  const cord=(a:number)=>-sag*Math.sin(a*pi)
-  const u=j/count,v=(j+1)/count
-  b.strut([span*(u-.5),cord(u),0],[span*(v-.5),cord(v),0],mini?.021:.041,0x774444,5)
-  b.wind=41
-  b.grid(2,1,(f,k)=>{
-   const a=(j+.085+f*.83)/count
-   return [span*(a-.5),cord(a)-(1-k)*(f===.5?span/count*1.26:.036),.02+.33*(1-k)]
-  },rise(colors[j%6],.11))
-  b.wind=0
+  // Pin the sleeve to the cord and let the rest of the silk trail in the wind.
+  const before=b.positions.length/3
+  const col=colors[j%6]
+  b.grid(3,2,(u,v)=>{
+   const a=(j+.5+(u-.5)*(.814*v+.028))/count,t=1-v
+   return [span*(a-.5),cord(a)-t*span/count*1.194,.028+.294*t*t+.095*Math.sin(pi*u)*t]
+  },(u,v)=>tint(col,cream,.197*Math.sin(pi*u)*v))
+  for(let i=before;i<b.positions.length/3;i++)b.tiles[i*2+1]=Math.round(64*b.paint[i*2+1])
  }
 }
 // Anchor each bunch to the parade rail. Give the cord tip, knot, shell and
@@ -155,12 +178,15 @@ export function balloons(b:Clay,c:number,seed:number){
  b.wind=234
  for(let i=0;i<3;i++){
   const start=b.positions.length/3
-  const x=(i-1)*.884,y=i===1?4.623:3.151+i*.177,z=Math.sin(seed+i)
-  const neck=y-1.003,colour=i===1?c:colors[(seed+i)%6]
-  b.strut([0,0,0],[x,neck,z],.022,cream,4)
-  b.drum(x,neck,z,.116,.173,colour,6,.22)
-  b.bulb(x,y,z,.796,1.012,.77,(_u,v)=>tint(0x911848,colour,.27+v),11,8,[0,0,x*-.107])
-  b.bulb(x-.26,y+.457,z+.617,.079,.173,.052,0xfff4df,6,4,[0,0,-.43])
+  const x=(i-1)*.982,y=i===1?4.852:3.151+i*.063,z=Math.sin(seed+i)
+  const tilt=-.124*x,neck=y-1.016*Math.cos(tilt),colour=i===1?c:colors[(seed+i)%6]
+  b.strut([0,0,0],[x+1.016*Math.sin(tilt),neck,z],.022,cream,4)
+  b.at(x,y,z,[0,0,tilt],()=>{
+   b.drum(0,-1.016,0,.116,.173,colour,6,.22)
+   b.bulb(0,0,0,.796,1.012,.77,(_u,v)=>tint(0x801c50,colour,.299+v),12,8)
+   b.bulb(-.264,.445,.639,.086,.163,.034,0xfff4df,7,4,[-.387,-.343,-.468])
+   b.disc(-.391,.242,.65,.043,cream,0,7,[-.179,-.481,0])
+  })
   for(let j=start;j<b.positions.length/3;j++){
    b.paint[2*j]=seed*1.761+i*.583
    b.paint[2*j+1]=b.positions[3*j+1]>neck*.5?neck:0
@@ -171,28 +197,54 @@ export function balloons(b:Clay,c:number,seed:number){
 function finish(b:Clay){
  for(const s of [-1,1]){
   const x=s*11.63
-  b.drum(x,4.62,0,1.175,11.3,rise(cream),14,.855)
-  for(let i=0;i<5;i++)b.drum(x,1.53+i*1.692,0,1.23-i*.023,.729,i===0?navy:ruby,14)
-  for(const y of [1.2,6.92,9.84])b.drum(x,y,0,1.4,.396,gold,14)
-  b.bulb(x,10.81,0,1.06,1.162,1.061,ruby,12,8)
-  crown(b,x,11.5,0,1.09)
-  flag(b,x,12.7,0,1.291,blue)
-  b.box(s*9.31,8.26,0,3.29,3.33,1.19,navy)
+  b.at(x,0,0,0,()=>{
+   const bands:V[]=[[-1.061,1.212,navy],[.631,1.21,ultra],[.746,1.238,brass],
+    [1.036,1.249,lemon],[1.113,1.231,cream],[1.179,1.246,navy],[1.912,1.224,ultra],
+    [1.979,1.219,brass],[2.085,1.196,lemon],[2.114,1.119,cream]]
+   for(let i=0;i<3;i++){
+    const y=2.818+i*1.562,r=1.123-i*.031
+    bands.push([y-.049,r-.036,cream],[y,r,0xa1264a],[y+.063,r+.025,ruby],
+     [y+.584,r+.016,0xff3346],[y+.639,r-.008,0xff8e62],[y+.659,r-.039,cream])
+   }
+   bands.push([6.874,.998,cream],[6.925,1.072,navy],[7.019,1.187,ultra],
+    [7.104,1.291,brass],[7.314,1.329,lemon],[7.371,1.211,cream],
+    [7.428,1.079,0xf53b49],[9.514,1.077,0xc40e41],[9.579,1.18,navy],
+    [9.765,1.262,ultra],[9.841,1.342,brass],[10.038,1.368,gold],
+    [10.117,1.326,lemon],[10.174,1.013,cream],[10.192,.819,brass])
+   lathe(b,16,bands)
+   b.bulb(0,10.828,0,1.061,1.161,1.061,rise(ruby,.302),16,9)
+   crown(b,0,11.5,0,1.09)
+   flag(b,0,12.7,0,1.291,blue)
+   for(const face of [0,pi])b.at(0,8.516,0,face,()=>seal(b,0,0,1.1,.696))
+  })
+  // The checks are inlaid on a level field between two brass rails.
+  b.box(s*9.323,8.602,0,3.213,2.788,1.278,navy)
+  for(const y of [7.13,10.074])b.box(s*9.323,y,0,3.23,.169,1.369,rise(gold))
   for(let j=0;j<4;j++)for(let k=0;k<4;k++)if((j+k)%2)
-   for(const u of [-1,1])b.box(s*(8.183+k*.766),7.121+j*.786,u*.611,.778,.79,.061,white)
+   for(const u of [-1,1])b.face(s*(8.19+k*.697),7.5565+j*.697,u*.651,.697,.697,white,0,u===1?0:pi)
  }
- b.round(0,8.62,0,16.324,3.322,1.63,.515,gold)
+ b.round(0,8.939,0,16.324,3.069,1.63,.457,rise(gold,.31))
  for(const s of [-1,1]){
-  b.at(0,8.6,s*.81,s<0?pi:0,()=>{
-   b.round(0,0,0,15.835,2.775,.528,.262,ultra)
+  b.at(0,8.938,s*.81,s<0?pi:0,()=>{
+   b.round(0,0,0,15.835,2.662,.528,.262,(_u,v)=>tint(0x132159,ultra,v))
    b.at(0,0,.297,0,()=>inscription(b))
+   for(const x of [-7.492,7.492])b.disc(x,0,.291,.126,lemon,0,4)
   })
  }
- b.at(0,11.691,0,0,()=>corgi(b,0xff972e,cream,1),[2.147,2.08,2.06])
- crown(b,0,12.954,0,.896)
+ b.at(0,11.814,0,0,()=>corgi(b,0xff972e,cream,1),[2.147,2.08,2.06])
+ crown(b,0,13.23,0,.896)
+ for(const s of [-1,1]){
+  b.bulb(s*1.738,10.471,.766,.488,.337,.436,rise(cream),11,6,[.116,0,-.184*s])
+ }
+ // The live lenses in Tokens have a fixed radius and centre. Recess their
+ // brass bezels clear of the lettering and keep the dark sockets underneath.
+ b.round(0,6.762,-.031,5.44,1.606,1.063,.313,rise(0x122655,.262))
  for(let i=-1;i<=1;i++){
-  b.box(i*1.67,6.762,0,1.641,1.441,1.11,navy)
-  b.disc(i*1.67,6.762,.57,.521,0x391b38)
+  b.at(i*1.67,6.762,0,[pi*.5,0,0],()=>{
+   lathe(b,20,[[.479,.68,navy],[.536,.666,brass],[.604,.611,lemon],
+    [.623,.566,gold],[.602,.526,plum],[.528,.485,0x120f2a]])
+  })
+  b.disc(i*1.67,6.762,.546,.506,0x240f2a,0,20)
  }
 }
 // The Sky Falls airship carries the royal post. The four smaller ships share
@@ -286,12 +338,63 @@ function aerial(b:Clay,shade:number){
  }
 }
 export function flowers(b:Clay,colour:number){
- for(let j=0;j<9;j++){
-  const x=Math.cos(3.34*j)*.72,z=(j-4)*.391
-  const y=.416+.325*Math.sin(j*.399)
-  b.bulb(x,y-.329,z,.569,.459,.419,rise(0x5eba45,.61),6,4,0,14)
-  b.bulb(x,y+.011,z,.277,.229,.247,j%3?colour:0xffdfa2,6,4)
-  b.bulb(x*.86,y+.173,z,.134,.125,.128,gold,6,3)
+ for(let j=0;j<6;j++){
+  const x=(j-2.5)*.661,z=.147*Math.cos(2.53*j)
+  const y=.441+.304*Math.sin(j*.627)
+  b.bulb(x,y-.198,z,.597,.438,.554,rise(0x5eba45,.53),6,4,0,14)
+  // A single cupped, five-lobed rim turns up to the sunlight. Set the
+  // centre into the hedge and vary the angle of each head along the row.
+  const petal=j%3?colour:0xffefc4
+  b.at(x,y+.197,z+.359,[-.779+.153*Math.cos(4.31*j),.168*Math.sin(3.55*j),j],()=>{
+   b.grid(30,1,(u,v)=>{
+    const a=u*turn,k=Math.abs(Math.sin(2.5*a))
+    const r=v===0?.184+.151*k:.091
+    return [Math.sin(a)*r,Math.cos(a)*r,v===0?.041+.067*k:.014]
+   },(_,v)=>v===0?tint(petal,white,.243):petal,0,[1,1,0],true)
+   b.grid(8,2,(u,v)=>{
+    const r=v===0?.118:v===.5?.091:.002
+    return [Math.sin(turn*u)*r,Math.cos(turn*u)*r,v===0?.018:v===.5?.071:.089]
+   },(_,v)=>v===0?0xff8524:lemon,0,[1,1,0],true)
+  })
+ }
+}
+const seatX=(j:number)=>j*1.608,seatZ=(j:number)=>j%2?.631:.432
+function stand(b:Clay){
+ // The deck stays level on the slope. The cast foot ends below the hedge.
+ b.box(0,.328,0,8.83,1.803,3.289,rise(navy))
+ b.box(0,1.139,0,8.908,.158,3.373,rise(gold))
+ b.box(0,1.254,0,8.972,.146,3.451,0x294892)
+ for(let j=-2;j<=2;j++){
+  b.at(seatX(j),1.341,seatZ(j)+.24,[-pi*.5,0,0],()=>{
+   b.disc(0,0,0,1,(u,v)=>tint(0x101847,0x294892,2*Math.hypot(u-.5,v-.5)),0,10)
+  },[.664,.426,1])
+ }
+ const slope=(v:number)=>5.658+.823*(1-(1-v)**2)
+ for(const s of [-1,1]){
+  const x=4.137*s
+  b.drum(x,3.084,-.816,.113,6.703,rise(gold),8)
+  b.at(x,0,1.581,0,()=>lathe(b,7,[[.329,.161,navy],[1.224,.174,navy],[1.276,.211,brass],
+   [1.386,.211,gold],[1.424,.173,cream],[1.684,.153,cream],[1.709,.124,brass],
+   [1.749,.113,gold],[1.796,.107,navy],[5.473,.104,navy],[5.562,.148,gold],[5.783,.162,cream]]))
+  b.strut([x,4.077,1.581],[x,6.163,.274],.093,navy)
+  for(const beam of [x,4.878*s])b.grid(3,1,(u,v)=>[beam,slope(u)+.176*(v-1)+(beam===x?.064:0),2.214-4.407*u],
+   (_,v)=>v?cream:gold,0,[1,1,0],s<0)
+  flag(b,x,6.277,-.816,.918)
+ }
+ // Each panel's rounded leading edge rolls into a gold-bound scallop.
+ // The canopy and hanging hem meet on the same row of vertices.
+ for(let i=0;i<9;i++){
+  const col=i%2?cream:red
+  const x=(u:number)=>(i+u-4.5)*1.084
+  const ridge=(u:number)=>.082*Math.sin(pi*u)
+  const top=(u:number)=>slope(0)+ridge(u)
+  b.grid(5,3,(u,v)=>[x(u),slope(v)+ridge(u),2.214-4.407*v],
+   (u,v)=>tint(col,white,.176*Math.sin(pi*u)+.071*v))
+  b.grid(5,3,(u,v)=>{
+   const y=top(u)-.472-.497*Math.sin(pi*u)
+   const hem=v===0?0:v===1?top(u)-y:v<.5?.067:.094
+   return [x(u),y+hem,2.214+(v===1?0:.129)+ridge(u)*(1-v)]
+  },(_u,v)=>v===0?brass:v<.5?lemon:col)
  }
 }
 export function pageant(w:Diorama){
@@ -300,56 +403,68 @@ export function pageant(w:Diorama){
  w.at(w.part('finish',finish),0,0,0,0,1,8)
  const dogs=colors.slice(0,5).map((c,i)=>w.part('pup'+i,b=>bystander(b,c,i)))
  const pots=colors.slice(0,4).map((c,i)=>w.part('dahlia'+i,b=>flowers(b,c)))
- const up=colors.slice(0,3).map((c,i)=>w.part('balloon'+i,b=>balloons(b,c,i+1)))
+ const up=colors.slice(0,3).map((c,i)=>w.part('balloon'+i,b=>{
+  lathe(b,6,[[-1.527,.087,navy],[-.139,.083,navy],[-.092,.137,brass],[.038,.139,gold],[.112,0,cream]])
+  balloons(b,c,i+1)
+ }))
  const post=w.part('pennon',b=>{
-  b.drum(0,3.8,0,.119,8.574,gold,9)
-  b.drum(0,1.24,0,.29,2.76,navy,9)
-  b.bulb(0,8.32,0,.251,.34,.251,gold,9,5)
-  b.round(0,5.15,0,1.518,4.647,.27,.111,ruby)
-  b.crest(0,6.142,.166,.67)
-  b.face(0,4.02,.162,1.4,1.61,white,11)
+  lathe(b,8,[[-4.177,.236,navy],[2.673,.226,navy],[2.768,.274,brass],
+   [2.887,.281,lemon],[2.947,.172,cream],[7.841,.114,brass],[8.126,.137,gold]])
+  b.bulb(0,8.276,0,.229,.359,.229,rise(gold),8,5)
+  b.drum(0,7.336,.082,.084,1.958,gold,8,1,[0,0,pi/2])
+  for(const s of [-1,1])b.bulb(s*.968,7.336,.082,.116,.126,.126,gold,6,3)
+  const tail=(u:number,v:number):V=>[(u-.5)*1.562,7.349-(1-v)*(4.139+.546*(1-Math.abs(2*u-1))),.162+.044*Math.cos(u*turn*2)]
+  b.grid(8,2,tail,u=>tint(0xb20f44,ruby,.587+.398*Math.cos(u*turn*2)))
+  b.grid(8,1,(u,v)=>{
+   const [x,y,z]=tail(u,v*.029)
+   return [x,y,z+.014]
+  },(_,v)=>v?lemon:brass)
+  for(const s of [-1,1])b.grid(1,2,(u,v)=>{
+   const [x,y,z]=tail(.5+s*(.441+.049*u),v)
+   return [x,y,z+.024]
+  },u=>u?lemon:gold)
+  seal(b,0,6.218,.236,.616)
+  b.face(0,4.354,.219,1.337,1.681,white,11)
  })
  const bunting=w.part('festival',b=>swag(b,23.81))
- const yard=w.part('race stand',b=>{
-  b.box(0,.49,0,9,1.641,2.85,navy)
-  for(let s=-1;s<=1;s+=2){
-   b.box(4.06*s,2.91,0,.228,6.51,.224,gold)
-   b.box(4.075*s,2.778,1.631,.191,5.849,.217,navy)
-   b.box(4.067*s,1.45,1.626,.344,.511,.328,cream)
-   b.strut([4.07*s,4.047,1.667],[4.07*s,5.568,.259],.094,navy)
-   b.strut([4.07*s,5.65,1.631],[4.07*s,6.172,-1.772],.134,cream)
-   flag(b,s*4.06,6,0,1)
-  }
-  for(let i=0;i<10;i++){
-   const col=i%2?red:cream
-   b.box((i-4.5)*.963,5.941,0,.971,.271,4.63,col,[.154,0,0])
-   b.box((i-4.5)*.963,5.371,2.214,.968,.551,.14,col)
-   b.bulb((i-4.5)*.963,5.114,2.229,.483,.318,.12,col,8,4)
-  }
- })
+ const yard=w.part('race stand',stand)
+ // Leave the tight descending bend to the orange garden. The level
+ // forecourt has room for five seats plus the balloon moorings.
  for(const s of [-1,1]){
-  for(const a of [-44,-21,21,50,85,-59]){
+  for(const a of [-44,-21,21,50]){
    if(w.course.grass(a,s)>0)continue
-   const yaw=s<0?pi*.5:-pi*.5
    const other=w.course.at(a)
    const camera=s>0&&Math.abs(a)<=45
-   w.at(yard,a,(other.width+3.61)*s,0,yaw,1,camera?8:1)
-   for(let j=-2;j<=2;j++){
-    const id=Math.floor(random()*dogs.length)
-    w.at(dogs[id],a+j*1.645,s*(other.width+3.09),1.258,yaw+(random()-.5)*.49,.902+random()*.22,camera?8:3)
+   const yaw=-s*pi*.5-other.yaw
+   const origin=offset(other,(other.width+3.61)*s)
+   const place=(i:number,x:number,y:number,z:number,angle:number,scale:number,t:number)=>{
+    w.place(i,origin.x+x*Math.cos(yaw)+z*Math.sin(yaw),origin.y+y,
+     origin.z-x*Math.sin(yaw)+z*Math.cos(yaw),yaw+angle,scale,camera?8:t)
    }
-   w.at(up[Math.floor(random()*3)],a+5.83,s*(other.width+2.88),1.386,yaw,1.21,camera?8:2)
+   place(yard,0,0,0,0,1,1)
+   // Seat each family in the stand's frame so the outside seats neither
+   // sink into the platform nor hover on the banked, uphill sections.
+   const seats=dogs.slice()
+   for(let j=-2;j<=2;j++){
+    const id=seats.splice(Math.floor(random()*seats.length),1)[0]
+    const looking=s*.434+(random()-.5)*.483,k=.893+random()*.167
+    place(id,seatX(j),1.324+.092*k,seatZ(j),looking,k,3)
+   }
+   place(up[Math.floor(random()*3)],-s*7.465,1.343,-1.544,0,1.223,2)
   }
-  for(let a=7;a<142;a+=5.9){
+  for(let a=7;a<=125;a+=5.9){
    const p=w.course.at(a)
-   if(w.course.grass(a,s)>0||a>125)continue
-   w.at(pots[Math.floor(random()*4)],a,s*(p.width+2.788),.731,0,1.172,s>0&&a<45?8:2)
+   if(w.course.grass(a,s)>0)continue
+   const under=Math.abs(a-21)<7||s<0&&Math.abs(a-50)<7
+   w.at(pots[Math.floor(random()*4)],a,s*(p.width+(under?2.09:2.698)),under?.613:.713,-s*pi*.5,
+    under?[.873,.893,.467]:1.172,s>0&&a<45?8:2)
   }
  }
- for(const a of [32,-41,-27]){
+ for(const a of [32,-37.886,-27]){
   const p=w.course.at(a),width=2*p.width+4.862
-  w.at(bunting,a,0,7.96,0,[width/23.81,1,1],a===-27?8:1)
-  for(const s of [-1,1])w.at(post,a,s*width*.5,-Math.tan(p.bank)*s*width*.5,-.76*s,1,a===-27&&s>0?8:1)
+  const lift=a===32?1.774:2.508
+  w.at(bunting,a,0,7.96+lift,0,[width/23.81,1,1],a===-27?8:1)
+  for(const s of [-1,1])w.at(post,a,s*width*.5,lift-Math.tan(p.bank)*s*width*.5,-.76*s,1,a===-27&&s>0?8:1)
  }
  const float=colors.slice(0,3).map((c,i)=>w.part('sky ship'+i,b=>aerial(b,c)))
  w.place(float[2],36,32,-90,-.51,1.23,15)

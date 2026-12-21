@@ -8,24 +8,6 @@ import {keyName} from '../input/controls'
 
 type Panel={game:GameMeta;data:ScoreDisplay;launch:Launch;prefs:Preferences}
 const percent=(fraction:number)=>clamp(fraction)*100+'%'
-function Dash({game,data:d,launch,prefs}:Panel){
- const key=(a:'a'|'b'|'up')=>d.pad?{a:'A',b:'X',up:'RT'}[a]:prefs.touch?game.controls[a]![2]:keyName(binding(game,prefs,a))
- const n=d.tension||0,m=d.radar
- const hint=!prefs.throttle&&!d.speed?'Hold '+key('up')+' to roll':'Hold '+key('a')+' while turning'
- return <>
-  <div className="dog-place"><b>{launch.trial?'TT':d.place+(['','st','nd','rd'][d.place||0]||'th')}</b>
-   <span>Lap {d.lap} / 3<i>{time(d.time)}</i></span></div>
-  {m&&<svg className="dog-radar" viewBox={m.box} aria-hidden="true">
-   <path d={m.path} fill="none" stroke="#21213b" strokeWidth="24" strokeLinejoin="round"/>
-   <path d={m.path} fill="none" stroke="#fff1d4" strokeWidth="11" strokeLinejoin="round"/>
-   {m.dots.map((o,i)=><circle key={i} cx={o.x} cy={o.z} r={i?13:21} fill={i?'#64dfff':'#ff3045'} stroke={i?'#21213b':'white'} strokeWidth="6"/>).reverse()}
-  </svg>}
-  {!launch.trial&&!d.photo&&<div className="dog-slot">{d.shield?'◯ Shield · ':''}{d.item?key('b')+' · '+d.item:'◇'}</div>}
-  <div className="dog-feedback" role="status">{d.message||(d.caption?hint:'')}</div>
-  {!d.photo&&<div className="dog-speed">{Math.round((d.speed||0)*3.6)} <small>km/h</small></div>}
-  {n>0&&<div className="dog-tension" data-hot={!!d.charge}><i style={{width:percent(n)}}/></div>}
- </>
-}
 function Light({data:d,game,prefs,launch}:Panel){
   const key=(a:'a'|'b'|'c'|'d'|'right')=>d.pad?{a:'A',b:'X',c:'B',d:'Y',right:'the stick'}[a]:
     prefs.touch?game.controls[a]![2]:keyName(binding(game,prefs,a))
@@ -88,6 +70,6 @@ export function Hud(props:Panel){
   // Cell Sentinels owns an interactive board with its own event-driven controls.
   if(props.launch.id==='cell-sentinels')return null
   return <div className="ar-hud" role="group" aria-label="Game status">
-    {props.launch.id==='long-dog-grand-prix'?<Dash {...props}/>:<Light {...props}/>}
+    <Light {...props}/>
   </div>
 }

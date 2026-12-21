@@ -8,6 +8,9 @@ import {gas,cars,wrap,type Command} from '../packages/long-dog-grand-prix/crown/
 import {Kingdom,canopy,court,flowerPad,offset,ribbon,forks,lane,ledges,spillway,type Fork} from '../packages/long-dog-grand-prix/crown/course'
 import {Race,pilot} from '../packages/long-dog-grand-prix/crown/race'
 import {blend,Display,pose} from '../packages/long-dog-grand-prix/crown/display'
+import {Brush,Effects} from '../packages/long-dog-grand-prix/crown/effects'
+import type {Rider} from '../packages/long-dog-grand-prix/crown/stable'
+import {railPose} from '../packages/long-dog-grand-prix/crown/contact'
 import {controller,lastTurn,photoLine} from './crownPilot'
 
 const c=new Kingdom(),prefs=defaultPrefs(false)
@@ -21,6 +24,109 @@ function enter(s:number,x:number,vehicle=0,via?:Fork,v=32){
  return r
 }
 const advance=(r:Race,command?:Command)=>r.step(neutral(),prefs,command??pilot(r.me,r.field,r.tick+1))
+
+test('rail correction stays lateral and preserves the recorded pose on all seven rides',()=>{
+ for(let model=0;model<7;model++)for(const side of [-1,1]){
+  const d=enter(28,0,model).me,road=c.at(d.s)
+  const family=cars.indexOf(d.car)
+  d.move(d.s,side*(road.width+.77-d.car.width))
+  d.lean=1.28*side;d.yaw+=side*.56
+  const frame=Object.freeze(pose(d))
+  const f=railPose(c,frame,family)
+  const dx=f.x-d.x,dz=f.z-d.z
+  assert.ok(Math.hypot(dx,dz)<.91)
+  assert.ok(side*(lane(road,f.x,f.z)-d.d)<-.37)
+  assert.ok(Math.abs(Math.sin(road.yaw)*dx-Math.cos(road.yaw)*dz)<1e-7)
+  assert.ok(Math.abs(wrap(f.yaw-d.heading))<.1)
+  if(family===1)assert.ok(side*f.lean<=0)
+  assert.equal(f.s,frame.s)
+  assert.equal(f.heading,frame.heading)
+  assert.equal(f.y,f.ground)
+  assert.deepEqual(railPose(c,frame,family),f)
+  assert.deepEqual(frame,pose(d))
+  for(const free of [{...frame,flight:1},{...frame,plunge:.01},{...frame,y:d.y+2}])
+   assert.equal(railPose(c,free,family),free)
+ }
+})
+
+test('riders release the wall gradually at the verge and lean freely on grass and open ledges',()=>{
+ const d=enter(43,0,5).me
+ let prior=0
+ for(let i=0;i<=120;i++){
+  const s=46+i/10,line=c.at(s)
+  d.move(s,line.width+.77-d.car.width)
+  d.lean=1.2;d.yaw+=.4
+  const f=railPose(c,pose(d),1)
+  if(i)assert.ok(Math.abs(f.lean-prior)<.11)
+  prior=f.lean
+ }
+ assert.equal(prior,d.lean)
+ for(const [s,side,via] of [[80,1],[1160,-1],[213,1,canopy],[771,1,court]] as const){
+  const limits=c.bounds(c.at(s),via)
+  d.move(s,side===1?limits.hi:limits.lo,via)
+  const frame=pose(d)
+  assert.equal(railPose(c,frame,1),frame)
+ }
+})
+
+test('the hedge checks the rider at the far edge of the grass and the tyres follow the verge slope',()=>{
+ for(const model of [0,2,5])for(const side of [-1,1]){
+  const s=96,d=enter(s,0,model).me,p=c.at(s),family=cars.indexOf(d.car)
+  const grass=c.grass(s,side)
+  d.move(s,side*(p.width+grass*.5))
+  const open=pose(d)
+  assert.equal(railPose(c,open,family),open)
+  d.move(s,side*(p.width+grass+.57-d.car.width))
+  d.lean=1.2*side;d.yaw+=side*.78
+  const f=railPose(c,pose(d),family),track=lane(p,f.x,f.z)
+  assert.ok((track-d.d)*side<-.3)
+  assert.ok(Math.abs(f.y-c.surface(p,track))<1e-6)
+  assert.ok(Math.abs(wrap(f.yaw-d.heading))<.12)
+  assert.equal(f.y,f.ground)
+ }
+})
+
+test('a sideways drift settles against the wall and then the far hedge without snapping',()=>{
+ for(const model of [0,2,5]){
+  const r=new Race(c,model,false),family=cars.indexOf(r.me.car)
+  let previous=pose(r.me),wall=false,hedge=false
+  while(r.tick<391){
+   const turn=r.tick<33?0:r.tick<258?.41:r.tick<313?-.41:0
+   const contacts=r.me.contacts
+   r.step(neutral(),prefs,{...gas,turn,drift:r.tick>=33&&r.tick<217})
+   const f=railPose(c,pose(r.me),family)
+   assert.ok(Math.abs(wrap(f.yaw-previous.yaw))<.51)
+   if(r.me.contacts>contacts){
+    if(f.offRoad>.5)hedge=true
+    else wall=true
+   }
+   previous=f
+  }
+  assert.ok(wall&&hedge)
+ }
+})
+
+test('scraping grass sheds petals, hard barriers spark and reduced motion suppresses both',()=>{
+ const fx=new Effects(c)
+ const car={root:{visible:true},rearAxle:new Vector3(.6,0,1),family:0} as Rider
+ function hit(offRoad:number,low=false,reduced=false){
+  const f={...pose(enter(96,0,0,undefined,0).me),offRoad,wobble:-.72}
+  fx.reset()
+  fx.draw([f],4,low,reduced,[car])
+  const count=fx.next
+  fx.draw([f],4+DT,low,reduced,[car])
+  assert.equal(fx.next,count,'one burst per impact')
+  return fx.points.filter(p=>p.life>0).map(p=>p.style)
+ }
+ try{
+  const petals=hit(1),mobile=hit(1,true)
+  assert.ok(mobile.length>0&&mobile.length<petals.length)
+  assert.ok([...petals,...mobile].every(style=>style===Brush.Petal))
+  assert.ok(hit(0).includes(Brush.Chip))
+  assert.deepEqual(hit(1,false,true),[])
+  assert.deepEqual(hit(0,true,true),[])
+ }finally{fx.dispose()}
+})
 
 test('Crownpaw has two weaving sectors, a continuous banked helix, and different heights at both crossings',()=>{
  function turn(a:number,b:number){
@@ -237,6 +343,26 @@ function chaseLens(aspect:number,reduce=false){
   camera,course:c,aim:new Vector3(),lastLook:new Quaternion(),reduce,angle:0,height:0,tilt:0,roll:0,last:-100
  }) as Display
 }
+
+test('grid lens frames the sign, crown and signals above the countdown in either orientation',()=>{
+ const d=new Race(c,0,false).me
+ for(const aspect of [.429,.46,.56,.75,1,1.15,1.29,1.6,2.16])for(const reduce of [true,false]){
+  const lens=chaseLens(aspect,reduce),cam=lens.camera
+  lens.chase(pose(d),0)
+  cam.updateMatrixWorld()
+  const project=(x:number,h:number)=>{
+   const origin=offset(c.at(0),x,h)
+   return new Vector3(origin.x,origin.y,origin.z+1.18).project(cam)
+  }
+  for(const x of [-8.2,8.2])assert.ok(Math.abs(project(x,9).x)<.94)
+  assert.ok(project(0,14.3).y<.94)
+  assert.ok(project(0,5.9).y>.30)
+  const feet=new Vector3(d.x,d.y,d.z).project(cam)
+  // Keep the chassis inside the middle quarter and its contact patch
+  // between 55% and 75% down the screen, above the mobile controls.
+  assert.ok(Math.abs(feet.x)<.25&&feet.y>-.5&&feet.y<-.1)
+ }
+})
 
 test('a phone shows both entrances before committing to each fork, including with reduced effects',()=>{
  const point=new Vector3()

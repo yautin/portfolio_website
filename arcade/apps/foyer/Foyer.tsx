@@ -29,20 +29,19 @@ function Poster({game,clears,watch}:{game:GameMeta;clears:number;watch:()=>void}
   const cells=game.id==='cell-sentinels'
   const open=playable(game.id)
   const n=game.levels.length
-  const resume=clears>0&&clears<n
-  const label=resume?'Continue':clears===n?'Play again':'Play now'
+  const label=race?'Play now':clears===n?'Play again':clears?'Continue':'Play now'
   return <article className={'af-poster '+(race?'af-race':cells?'af-cell':'af-tale')} aria-labelledby={game.id}
     tabIndex={open?undefined:-1} aria-describedby={open?undefined:game.id+'-status'}>
     <div className="af-art">
       <img src={'/arcade/'+game.id+'/cover.webp'} alt="" draggable="false" fetchPriority="high"/>
     </div>
     <div className="af-print">
-      <h2 id={game.id} aria-label={game.title}>{race?<DerbyMark royal/>:cells?
+      <h2 id={game.id} aria-label={game.title}>{race?<DerbyMark/>:cells?
         <img className="af-cell-mark" src="/arcade/cell-sentinels/mark.svg" alt={game.title} width="780" height="302"/>:
         <LanternMark/>}</h2>
       {cells?<p><span>{game.genre}</span><i/><span>15 waves</span></p>:<p>
         <span>{race?'3D racing':<><span className="af-detail">2D </span>{game.genre}</>}</span><i/>
-        <span>{race&&!clears?<span className="af-detail">Crownpaw + </span>:clears>0?clears+' / ':''}{n} {race?'classics':'stages'}</span>
+        <span>{race?'Crownpaw Kingdom':(clears>0?clears+' / ':'')+n+' stages'}</span>
       </p>}
     </div>
     <div className="af-ticket">

@@ -28,6 +28,8 @@ export function axis(x:number,deadzone:number) {
 export class Input {
   held = new Set<string>()
   fingers = new Map<number,Action>()
+  private steering?:number
+  private turn=0
   private taps=new Set<Action>()
   private startWasDown=false
   private itemWasDown=false
@@ -78,10 +80,35 @@ export class Input {
     this.fingers.set(id,a)
     this.taps.add(a)
   }
-  release=({pointerId}:{pointerId:number})=>this.fingers.delete(pointerId)
+  // Steering is a sampled analogue level. A short tap must never queue a
+  // full turn, and releasing an item finger must never centre the wheel.
+  steer(id:number,value:number){
+    if(!this.active||this.game.id!=='long-dog-grand-prix')return
+    if(this.steering!==undefined&&this.steering!==id)return
+    this.padActive=false
+    this.steering=id
+    this.turn=clamp(value,-1,1)
+  }
+  // A lost action finger must not drop the other thumb's steering or leave
+  // a queued item tap. Return the action only when its last owner was lost.
+  cancelFinger(pointerId:number){
+    const action=this.fingers.get(pointerId)
+    this.release({pointerId})
+    if(!action)return
+    for(const other of this.fingers.values())if(other===action)return
+    for(const key of this.held)if(this.resolve(key)===action)return
+    this.taps.delete(action)
+    return action
+  }
+  release=({pointerId}:{pointerId:number})=>{
+    this.fingers.delete(pointerId)
+    if(this.steering===pointerId){this.turn=0;this.steering=undefined}
+  }
   read():Controls{
     const values=neutral()
     if(!this.active)return values
+    if(this.turn<0)values.left=-this.turn
+    else values.right=this.turn
     for(const key of this.held){
       const a=this.resolve(key)
       if(a) values[a]=1
@@ -127,6 +154,6 @@ export class Input {
     }
     return values
   }
-  reset(){this.held.clear();this.fingers.clear();this.taps.clear();this.itemWasDown=false}
+  reset(){this.steering=undefined;this.turn=0;this.held.clear();this.fingers.clear();this.taps.clear();this.itemWasDown=false}
   destroy(){this.root.abort();this.reset();this.active=false}
 }

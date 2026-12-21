@@ -197,8 +197,8 @@
   },
   {
     "name": "links/arcade.jpg",
-    "bytes": 268206,
-    "sha256": "c9ea7106a92497b9646d2245b4922f3d4adb3a2fa2c7879d7dece14f0c21e740",
+    "bytes": 269963,
+    "sha256": "f627607ed1a1395db0a8213bc7673b058628c29755dae8267891c1966318e675",
     "origin": "Cover art and title layouts, see tools/posters.mjs",
     "rights": "Portfolio game release"
   },
@@ -211,8 +211,8 @@
   },
   {
     "name": "links/crownpaw-grand-prix.jpg",
-    "bytes": 165870,
-    "sha256": "d01099115977f906b837e053e09b31471ad6c52ce58a6e8c06183798eef2b152",
+    "bytes": 170272,
+    "sha256": "610fa2c64a601f707f62df3959fa0a9d5ed578b9355a88881d2c9851ba33a9b8",
     "origin": "Cover art and title layouts, see tools/posters.mjs",
     "rights": "Portfolio game release"
   },
@@ -224,16 +224,9 @@
     "rights": "Portfolio game release"
   },
   {
-    "name": "long-dog-grand-prix/circuits.webp",
-    "bytes": 112316,
-    "sha256": "f852bbc0a3ae7afd767cbe9f7f83156cee940a7366de60f4655b67a106085227",
-    "origin": "Original Classic cup models and scenery, tools/lineup.mjs and tools/circuits.mjs",
-    "rights": "Portfolio game release"
-  },
-  {
     "name": "long-dog-grand-prix/cover.webp",
-    "bytes": 177688,
-    "sha256": "66963df5ace898debb1cf583d7e8664dddb216483133491615ee36b9a5f9ab09",
+    "bytes": 183216,
+    "sha256": "4da8053d78b101138d88cd983153aa3e3a24f5d1075e744ba1b11d2a38620df1",
     "origin": "Original in-engine cover, tools/cover.mjs",
     "rights": "Portfolio game release"
   },
@@ -372,8 +365,8 @@
   },
   {
     "name": "long-dog-grand-prix/crown/guide.webp",
-    "bytes": 279706,
-    "sha256": "329b3fcfc18cca0c01b5eb172fb5c20cea247a7961abe75244779e03af0e35fc",
+    "bytes": 294230,
+    "sha256": "f2cfd156173b8d520cf3c8d56a2c4c3fcb2c8cc7ae667f28148792048fbe7041",
     "origin": "Original in-game demonstration frames from tools/crown/guide.mjs",
     "rights": "Portfolio game release"
   },
@@ -386,8 +379,8 @@
   },
   {
     "name": "long-dog-grand-prix/crown/kingdom.pack",
-    "bytes": 2403690,
-    "sha256": "5ad00f6348edbac6b9d3dc5b37322f68078c9181f225058f9b34eab2381af2f0",
+    "bytes": 2358673,
+    "sha256": "230ba37ac63fa7fda159565b6329b0a1a9c77e2b22ececaa1c369efc1ec2994c",
     "origin": "Original Crownpaw Kingdom meshes, lighting and placements from tools/crown/build.ts",
     "rights": "Portfolio game release"
   },
@@ -435,8 +428,8 @@
   },
   {
     "name": "long-dog-grand-prix/crown/postcard.webp",
-    "bytes": 189912,
-    "sha256": "11d5dde8070cdd50e59ded91eea8d8c2bed0e6768c29087a9e13747cebf0afd7",
+    "bytes": 198064,
+    "sha256": "9dfc6f3cc654d84280cbd0a73c0b5a222c96cf5a9a0a6b552de839e64f29753d",
     "origin": "Sky Falls race photograph and circuit plan via tools/crown/postcard.mjs",
     "rights": "Portfolio game release"
   },
@@ -449,8 +442,8 @@
   },
   {
     "name": "long-dog-grand-prix/crown/reflections.webp",
-    "bytes": 119000,
-    "sha256": "b57dca3226eb1739cb8ea4f5f4ba009813e8e5273ecf0d8163cba6446d663655",
+    "bytes": 132160,
+    "sha256": "09949a0ee6f8c67d69404d5100c60c3c3f10a97aec8145fb77abbe499dddc437",
     "origin": "Eight original environment panoramas captured inside the game using tools/crown/reflections.mjs",
     "rights": "Portfolio game release"
   },
@@ -491,8 +484,8 @@
   },
   {
     "name": "long-dog-grand-prix/crown/sky.webp",
-    "bytes": 117500,
-    "sha256": "fccd73427f9c2deac840ac46c08c60b0e5e37890a65402aca04af8e387b32b19",
+    "bytes": 116504,
+    "sha256": "88bf5c2a0e82359165886f0365f5e4931dea74d0e48297762b2dd0d0bdd43631",
     "origin": "Original two-layer cloud and cirrus atlas from tools/crown/clouds.mjs",
     "rights": "Portfolio game release"
   },
@@ -519,43 +512,36 @@
   },
   {
     "name": "long-dog-grand-prix/crown/tiles.webp",
-    "bytes": 429346,
-    "sha256": "0047200e350a78d0bde10a7413ee3980144167c36095e7e7181593e4f45f680e",
-    "origin": "Original UV paint and environment textures, see Long-Dog-Grand-Prix/CROWNPAW.md",
+    "bytes": 401584,
+    "sha256": "ef243da80377db79efdeb276cbf011cc558f2d5efecd920e7c7fb1f48afddfb8",
+    "origin": "Original hand-designed procedural surface atlas, tools/crown/surfaces.mjs",
     "rights": "Portfolio game release"
   },
   {
     "name": "long-dog-grand-prix/crown/title-h264.mp4",
-    "bytes": 2501592,
-    "sha256": "6005c8b8148b6fdeb827e5f6e69712af326d872a00d910ce409bfb4d3b410370",
+    "bytes": 2496775,
+    "sha256": "1da466780ffc663ed088d661da86ad08fafa70e3d6b7146dff8156b8a0591f84",
     "origin": "Silent 19.2 second race film and first frame. In-engine Crownpaw footage from tools/crown/title-film.mjs",
     "rights": "Portfolio game release"
   },
   {
     "name": "long-dog-grand-prix/crown/title.mp4",
-    "bytes": 2442321,
-    "sha256": "5bdff4acaf0f19fb58f96e8bfb806c0c2edbca85790680fcec4f79f0d706198c",
+    "bytes": 2594214,
+    "sha256": "0937f453dae66271ef5c64e054dccc9d6a4378f7ac49a5b071fd940f45c67955",
     "origin": "Silent 19.2 second race film and first frame. In-engine Crownpaw footage from tools/crown/title-film.mjs",
     "rights": "Portfolio game release"
   },
   {
     "name": "long-dog-grand-prix/crown/title.webp",
-    "bytes": 147342,
-    "sha256": "ad2d79ccfce697a903dca78a75307e0cc61746a700e480a06b5b46ecdc9c5409",
+    "bytes": 154168,
+    "sha256": "eddeaede34eca25ae2e8e19e411744567d3575a70b7dbdbc03fd44f715cb2105",
     "origin": "Silent 19.2 second race film and first frame. In-engine Crownpaw footage from tools/crown/title-film.mjs",
     "rights": "Portfolio game release"
   },
   {
-    "name": "long-dog-grand-prix/lineup.webp",
-    "bytes": 83008,
-    "sha256": "3b2c77862fd67e4140ad71a2eb23a371b45a28e973086ac62b2edce659444149",
-    "origin": "Original Classic cup models and scenery, tools/lineup.mjs and tools/circuits.mjs",
-    "rights": "Portfolio game release"
-  },
-  {
     "name": "long-dog-grand-prix/preview.mp4",
-    "bytes": 7453609,
-    "sha256": "1c32819e238de19c03178555238a99f9d3401c878af1fca655a7ca8742a01d49",
+    "bytes": 7499208,
+    "sha256": "faf6afb14d92d3cc47f0ac67c70427ae6715a3aed514801a93fcac6e633d6d44",
     "origin": "Captured gameplay with Special Delivery, tools/movie.mjs and hand-timed captions. See QA/CROWNPAW-AUDIO.md",
     "rights": "ElevenLabs Music Terms, local review. Verify plan before release"
   },

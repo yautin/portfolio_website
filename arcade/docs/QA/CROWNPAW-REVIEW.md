@@ -1,5 +1,7 @@
 # Crownpaw Grand Prix · race and arcade review
 
+This review predates the removal of the Classic cups. See the [current course, touch and save checks](ENAMEL.md) for the latest build.
+
 21 December 2026 · Hong Kong · `feature/arcade` · local build only
 
 [Portfolio](http://127.0.0.1:4250/) · [For Fun](http://127.0.0.1:4250/fun) · [Start the game](http://127.0.0.1:4250/fun/crownpaw-grand-prix) · [See the captures](http://127.0.0.1:4239/kingdom/encore/#foyer) · [Art and audio credits](../CREDITS.md)
@@ -82,7 +84,7 @@ npm run arcade:bench -- --soak
 VEHICLE=2 TURN_CADENCE=20 TURN_PHASE=4 npx tsx arcade/tools/crown-drive.mjs --portfolio --compact --photo --full-replay
 ```
 
-Use the quick campaign to check all Classic finishes and persistent results. The separate `--soak` check repeats Crownpaw selection, racing, restart and exit 30 times. It stops the scripted gamepad before navigating menus and releases the probe’s frame samples before each heap reading. It writes `Logs/soak.json` and omits frame statistics. Only the unaccelerated browser benchmark measures frame intervals. Run it without competing browser tests. Both the phone viewport and standard controller input are emulated.
+This campaign originally covered all Classic finishes. The current command checks Race, Expert and Time trial on Crownpaw Kingdom and verifies persistent results. The separate `--soak` check repeats Crownpaw selection, racing, restart and exit 30 times. It stops the scripted gamepad before navigating menus and releases the probe’s frame samples before each heap reading. It writes `Logs/soak.json` and omits frame statistics. Only the unaccelerated browser benchmark measures frame intervals. Run it without competing browser tests. Both the phone viewport and standard controller input are emulated.
 
 ## Local records
 
