@@ -1,5 +1,14 @@
 {
-  "rewrites": [{ "source": "/((?!api(?:/|$)).*)", "destination": "/index.html" }],
+  "redirects": [
+    { "source": "/fun/long-dog-grand-prix", "destination": "/fun/crownpaw-grand-prix", "permanent": true }
+  ],
+  "rewrites": [
+    { "source": "/fun", "destination": "/entries/arcade.html" },
+    { "source": "/fun/crownpaw-grand-prix", "destination": "/entries/long-dog-grand-prix.html" },
+    { "source": "/fun/last-lantern", "destination": "/entries/last-lantern.html" },
+    { "source": "/fun/cell-sentinels", "destination": "/entries/cell-sentinels.html" },
+    { "source": "/((?!api(?:/|$)).*)", "destination": "/index.html" }
+  ],
   "headers": [
     {
       "source": "/medical-portfolio(/.*)?",

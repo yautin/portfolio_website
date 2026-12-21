@@ -1,0 +1,439 @@
+/* The gate. A sloped team-colour field sits behind the turntable, while
+   the blue pit wall holds the same eight positions on each screen. */
+.cp-start:not([data-step=title]){
+ --hud-gap:clamp(12px,min(2.15vw,3.5dvh),55px);
+ --grid-gap:clamp(10px,min(1.05vw,1.75dvh),28px);
+ --h:clamp(19px,min(2.47vw,4.7dvh),48px);
+ --label:clamp(15px,min(1.54vw,2.79dvh),36px);
+ --panel:52%;
+ --show-w:calc(100% - var(--panel));
+ --chart-size:clamp(70px,min(14vw,18dvh),250px);
+ --safe-top:max(env(safe-area-inset-top),clamp(12px,2.74dvh,37px));
+ --safe-bottom:max(env(safe-area-inset-bottom),clamp(15px,2.98dvh,47px));
+ background:radial-gradient(ellipse at 26% 29%,#167ee5,#095ec6 40%,#123a95 79%,#10286d);
+}
+.cp-start:not([data-step=title])::before{
+ content:"";position:absolute;inset:0;z-index:-3;pointer-events:none;
+ background:
+  linear-gradient(-29deg,transparent 39%,#dff5ff14 39.03%,#dff5ff06 56%,transparent 56.03%),
+  repeating-conic-gradient(#d4f4ff1c 0 25%,transparent 0 50%) 0 0 / 8vw 8vw;
+ transform:skewX(-14deg) rotate(-9deg) scale(1.55);
+ mask-image:radial-gradient(ellipse at 31% 51%,transparent 10%,#0006 27%,black 42%)
+}
+.cp-start:not([data-step=title])::after{
+ content:"";position:absolute;z-index:-2;top:0;right:-12vw;height:100%;width:calc(var(--show-w) + 12vw);pointer-events:none;
+ background:linear-gradient(90deg,#ffc12a 0 .54vw,#162758 0 .79vw,#fff4c6 0 1.34vw,#132754 0 1.64vw,transparent 0),
+   repeating-linear-gradient(0deg,#fff1 0 2px,transparent 2px 6px),
+   radial-gradient(ellipse at 39% 43%,#fff9e4 0,#fff7ea4a 39%,transparent 73%),
+   linear-gradient(167deg,var(--sky),var(--accent));
+ transform:skewX(-9deg);box-shadow:0 0 0 5px #0b2e7f;
+}
+.cp-way{
+ position:absolute;top:var(--safe-top);left:50%;translate:-50% 0;z-index:3;list-style:none;
+ margin:0;display:flex;align-items:center;gap:.55em;padding:0 1.45em;height:var(--cap);border-radius:1.65em;
+ color:#f8fdff;font:800 clamp(16px,1.39vw,25px)/1 var(--type);letter-spacing:.027em;text-transform:uppercase;
+ background:#102457e8;box-shadow:0 3px 0 #03143c35,inset 0 1px 0 #cfeaff34;
+}
+.cp-way li,.cp-way span,.cp-way button{display:flex;align-items:center;gap:.29em;height:100%;text-transform:inherit}
+.cp-way li+li::before{content:"";width:.44em;height:.44em;border:solid #93beef;border-width:2px 2px 0 0;rotate:45deg;margin-right:.4em}
+.cp-way li[aria-current]{color:#ffdb47}
+.cp-way b,.cp-way svg{display:grid;place-items:center;font:700 .71em/1 Booth,sans-serif;
+ background:#ffffff21;border-radius:50%;width:1.37em;height:1.37em}
+.cp-way li[aria-current] b{color:var(--blue);background:var(--honey)}
+.cp-way button:hover{color:var(--honey)}
+.cp-way button svg{display:block;stroke-width:3;padding:.14em;background:#35dce3;color:#162c66}
+.cp-setup{
+ position:relative;flex:1;min-height:0;display:grid;grid-template-columns:var(--panel) var(--show-w);
+ padding:clamp(8px,2dvh,29px) 0 clamp(8px,1.9dvh,24px)
+}
+.cp-choices{
+ width:calc(100% - var(--edge-space) - max(3.18vw,5.38dvh));height:100%;margin-left:var(--edge-space);
+ min-height:0;display:flex;flex-direction:column;justify-content:center;gap:var(--hud-gap);align-items:stretch;
+ animation:cp-pan .22s cubic-bezier(.22,.75,.2,1)
+}
+@keyframes cp-pan{from{transform:translateX(-2.6%);opacity:.6}}
+.cp-heading{
+ display:flex;align-items:center;gap:.31em;transform:skewX(-11deg);margin-left:.05em;color:#fffbed;
+ font:800 clamp(35px,min(4.82vw,8.9dvh),122px)/.9 var(--type);letter-spacing:-.019em;text-transform:uppercase;
+ paint-order:stroke fill;-webkit-text-stroke:.09em #142d68;text-shadow:0 .06em 0 #13245c;filter:drop-shadow(0 .052em .012em #0f286557)
+}
+.cp-heading i{width:1.55em;height:.5em;display:inline-block;opacity:.94;
+ background:repeating-conic-gradient(var(--butter) 0 25%,transparent 0 50%) 0 0/.5em .5em;mask-image:linear-gradient(90deg,black 48%,transparent)}
+.cp-tiles{
+ width:100%;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));
+ column-gap:var(--grid-gap);row-gap:calc(var(--grid-gap) * 1.19);aspect-ratio:1.93;
+ max-height:clamp(168px,47.8dvh,860px);
+}
+.cp-course-grid{aspect-ratio:1.67;max-height:52dvh}
+.cp-tile{
+ --r:clamp(10px,1.55vw,33px);
+ position:relative;z-index:1;min-width:0;min-height:0;isolation:isolate;display:flex;flex-direction:column;align-items:stretch;
+ border-radius:var(--r);padding:3px;
+ background:linear-gradient(170deg,#fffcf7 0%,#84cfff 93%);color:#fffefa;
+ box-shadow:0 0 0 2px #092f78,0 5px 0 2px #092f78,0 9px 9px #071c603d;
+ font-size:var(--label);line-height:.96;transition:scale .15s,translate .15s,background .15s
+}
+.cp-tile::before{content:"";position:absolute;inset:3px;border-radius:calc(var(--r) - 3px);
+ background:radial-gradient(ellipse at 50% 29%,#fffc,#fff2 59%,transparent 84%),linear-gradient(167deg,var(--sky),var(--accent));z-index:-1}
+.cp-tile::after{content:"";position:absolute;top:3px;right:3px;width:96%;bottom:3px;border-radius:calc(var(--r) - 3px);z-index:-1;
+ background:repeating-linear-gradient(-41deg,#ffffff24 0 .49em,transparent .5em 1.09em);
+ mask-image:linear-gradient(229deg,black,transparent 68%)}
+.cp-tile-art{
+ position:relative;display:block;flex:1;min-height:0;overflow:hidden;border-radius:calc(var(--r) - 3px) calc(var(--r) - 3px) 0 0;
+}
+.cp-tile-art img,.cp-ride,.cp-face{display:block;margin:auto;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.cp-face,.cp-ride{aspect-ratio:1;background-repeat:no-repeat;width:auto;max-height:100%;filter:drop-shadow(0 .151em .064em #09195339)}
+.cp-face{background-image:url(/arcade/long-dog-grand-prix/crown/pilots.webp)}
+.cp-ride{aspect-ratio:256/180;background-image:url(/arcade/long-dog-grand-prix/crown/rides.webp)}
+.cp-tile-art .cp-face,.cp-tile-art .cp-ride{
+ position:absolute;height:auto;width:100%;max-height:none;left:50%;translate:-50% 0;bottom:-15%;transition:scale .19s,translate .19s
+}
+.cp-tile-art .cp-face{width:min(103%,17.7dvh)}
+.cp-tile-art .cp-ride{bottom:50%;translate:-50% 50%;width:min(99%,26dvh);transform-origin:50% 55%}
+.cp-tile-art img{filter:drop-shadow(0 3px 1px #13235531);padding:3%;transition:scale .19s,rotate .19s}
+.cp-tile-label,.cp-seal{
+ position:relative;padding:.222em 0 .271em;display:flex;justify-content:center;align-items:center;border-radius:0 0 calc(var(--r) - 3px) calc(var(--r) - 3px);
+ font:800 1em/.99 var(--type);text-transform:uppercase;color:var(--butter);background:#112961;letter-spacing:.013em;
+}
+.cp-course-grid .cp-tile-label{min-height:2.2em;font-size:.94em;border-radius:0;line-height:.99;padding:.18em .17em .03em;text-wrap:balance}
+.cp-seal{padding:.21em 0 .48em;gap:.22em;white-space:nowrap;font:700 clamp(11px,min(.94vw,1.72dvh),20px)/1.12 Booth,sans-serif;
+ text-transform:none;color:#bce5fe;letter-spacing:-.015em}
+.cp-tile[aria-pressed=true]{
+ z-index:2;background:#fffbdc;scale:1.046;box-shadow:0 0 0 .2em #ffce24,0 0 0 calc(.2em + 2px) #172252,0 .19em 0 .2em #a95c0c,0 .3em 0 .2em #132966,0 .5em .4em #071a6659
+}
+.cp-tile[aria-pressed=true]:focus-visible,.arcade[data-pad=true] .cp-tile[aria-pressed=true]:focus{
+ box-shadow:0 0 0 .2em #ffcf26,0 0 0 .31em #132352;outline:2px solid white;outline-offset:.31em
+}
+.cp-tile[aria-pressed=true] .cp-tile-label,.cp-tile[aria-pressed=true] .cp-seal{color:var(--blue);background:#ffda3a}
+.cp-check{
+ display:grid;place-items:center;position:absolute;right:-.45em;top:-.5em;
+ width:1.52em;height:1.52em;rotate:7deg;z-index:3;background:var(--cherry);color:white;
+ border:2px solid var(--butter);border-radius:50%;box-shadow:0 0 0 2px var(--blue),0 3px var(--blue)
+}
+.cp-check svg{width:79%;height:79%;stroke-width:3.4}
+.cp-random::before{background:linear-gradient(137deg,#e99c49,#ffd642 36%,#fff986 54%,#46ded1 86%)}
+.cp-random img{padding:5%}
+@media(hover:hover){
+ .cp-tile:hover{translate:0 -3px;background:white;z-index:3}
+ .cp-tile:hover img{scale:1.06;rotate:-5deg}
+ .cp-tile:hover :is(.cp-face,.cp-ride){scale:1.06}
+}
+.cp-tile:active{scale:.98}
+
+.cp-mode,.cp-team,.cp-stats{flex:none;min-height:clamp(49px,7.87dvh,105px);display:flex;align-items:center;justify-content:center}
+.cp-mode{padding:4px;background:#101f56;border-radius:4em;box-shadow:0 2px 0 #70dfff8f,inset 0 2px 4px #081534b0}
+.cp-mode button{
+ flex:1;height:100%;min-height:max(43px,6.1dvh);border-radius:2em;text-transform:uppercase;
+ font:800 clamp(16px,min(1.71vw,3.3dvh),36px)/1 var(--type);color:var(--butter);letter-spacing:.02em
+}
+.cp-mode button:not([aria-pressed=true]):hover{background:#2e579f}
+.cp-mode button[aria-pressed=true]{background:linear-gradient(#fffef8,#fff2cb);color:var(--blue);box-shadow:inset 0 -3px 0 #e8c78a}
+.cp-team,.cp-stats{min-width:0;font:700 clamp(12px,min(1.1vw,2dvh),22px)/1.05 Booth,system-ui,sans-serif;color:white}
+.cp-team{gap:1em;justify-content:flex-start}
+.cp-team .cp-ride{margin:0;width:21%;height:auto}
+.cp-team strong,.cp-team span{display:block}
+.cp-team strong{font:800 1.65em/1.1 var(--type);margin-top:.136em;text-transform:uppercase}
+.cp-team span{color:#d6f9ff}
+.cp-team div+div{margin-left:.5em;border-left:1px solid #7db9ff;padding-left:1.42em}
+.cp-stats{gap:1.48em}
+.cp-stats>div{flex:1}
+.cp-gauge{background:#0a2458;box-shadow:0 2px #70cdffa6,inset 0 2px 0 #0004;height:.98em;border-radius:.29em;transform:skewX(-12deg);margin-top:.47em;padding:.16em}
+.cp-gauge i{display:block;background:linear-gradient(#fff288,#ffbe1f);height:100%;border-radius:.13em;transition:width .29s ease-out}
+.cp-gauge::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(to right,transparent 0 calc(20% - 2px),#102754 calc(20% - 2px) 20%)}
+
+
+/* The turntable occupies a stable rectangle. Its render surface is kept
+   outside the driver buttons, caption, settings and bottom actions. */
+.cp-show{
+ position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;
+ isolation:isolate;padding:0 var(--edge-space) 0 3.3vw;justify-content:center;gap:.55em
+}
+.cp-display,.cp-picture,.cp-badge{width:100%;height:0;flex:1;min-height:0;position:relative}
+.cp-display{width:111%;max-height:42vw}
+.cp-paddock,.cp-turn,.cp-standin{position:absolute;inset:0}
+.cp-turn{touch-action:none;cursor:grab}
+.cp-turn:active{cursor:grabbing}
+.cp-paddock{opacity:0;transition:opacity .21s}
+.cp-paddock[data-ready=true]{opacity:1}
+.cp-standin{display:grid;place-items:center;opacity:.82}
+.cp-standin span{width:50%;height:auto;border-radius:30%;mask-image:linear-gradient(#000 0 75%,transparent)}
+.cp-fault{
+ position:absolute;top:50%;left:50%;translate:-50% -50%;padding:1.25em;display:flex;align-items:center;flex-direction:column;gap:12px;
+ min-width:min(87%,300px);background:#121d43ed;text-align:center;border-radius:1em;font-size:clamp(13px,1.2vw,18px)
+}
+.cp-picture{
+ width:96%;max-height:36vw;flex-basis:58%;flex-grow:0;rotate:3deg;
+ border:clamp(4px,.63vw,14px) solid var(--butter);border-radius:clamp(22px,2.5vw,72px);
+ box-shadow:0 0 0 3px var(--blue),0 6px 0 3px #14274a,0 19px 28px #08224957;
+ background:var(--sky);margin-bottom:4.4%;animation:cp-deal .26s ease-out
+}
+@keyframes cp-deal{from{transform:rotate(-4deg) scale(.97)}}
+.cp-picture>img:first-child{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:calc(clamp(22px,2.5vw,72px) - .62vw)}
+.cp-chart{
+ position:absolute;bottom:-8%;left:-5%;width:var(--chart-size);rotate:-11deg;filter:drop-shadow(0 4px 3px #0618426b)
+}
+.cp-badge{display:grid;place-items:center;flex-grow:0;flex-basis:61%;max-height:32vw;margin-bottom:.3em}
+.cp-badge img{position:absolute;width:90%;height:100%;object-fit:contain;filter:drop-shadow(0 .76em .22em #11154b35);animation:cp-deal .31s ease-out}
+.cp-member{
+ position:absolute;bottom:0;right:7%;width:min(28%,14dvh);aspect-ratio:1;border:clamp(3px,.35vw,7px) solid var(--butter);border-radius:50%;
+ background:linear-gradient(var(--sky),var(--accent));overflow:hidden;rotate:8deg;box-shadow:0 0 0 3px var(--blue),0 5px 0 2px var(--blue)
+}
+.cp-member .cp-face{width:100%;height:auto}
+.cp-plaque{
+ display:flex;flex:none;align-items:center;justify-content:space-between;gap:.4em;width:100%;text-align:center;color:white;
+ --rim:#132356;filter:drop-shadow(0 3px 2px #13224b45);margin:0 auto .5dvh
+}
+.cp-plaque>div{flex:auto;min-width:0}
+.cp-plaque h2{
+ font:800 clamp(38px,min(5.35vw,8dvh),118px)/.94 var(--type);text-transform:uppercase;letter-spacing:-.006em;
+ transform:skew(-10deg);color:var(--butter);white-space:nowrap;
+ paint-order:stroke fill;-webkit-text-stroke:.117em var(--rim);text-shadow:0 .067em var(--rim)
+}
+.cp-plaque em{font-style:normal;color:#ffde57;font-size:.67em;-webkit-text-stroke:.149em var(--rim)}
+.cp-plaque strong{font-weight:inherit}
+.cp-plaque button{
+ display:flex;align-items:center;justify-content:center;flex:none;width:max(44px,3.7vw);height:max(44px,3.7vw);
+ border-radius:50%;box-shadow:var(--shadow);color:var(--blue);background:var(--butter);border:2px solid var(--blue)
+}
+.cp-plaque button:hover{background:var(--honey)}
+.cp-plaque button svg{stroke-width:3}
+.cp-show .cp-road,.cp-show .cp-flight-name{
+ display:inline-flex;align-items:center;justify-content:center;gap:.58em;flex:none;color:white;background:var(--blue);
+ margin-top:.8em;padding:.41em 1em;border-radius:1.6em;font:700 clamp(13px,min(1.21vw,2.16dvh),25px)/1.13 Booth,sans-serif;white-space:nowrap
+}
+.cp-road i{display:block;width:.36em;height:.36em;background:#ffdf60;border-radius:50%}
+.cp-show .cp-flight-name{color:#ffe04f}
+.cp-destination .cp-plaque{flex-direction:column;gap:0}
+.cp-destination h2{font-size:clamp(30px,min(4.2vw,7dvh),94px)}
+.cp-cars h2{font-size:clamp(27px,min(3.72vw,6.6dvh),95px)}
+.cp-actions{
+ position:relative;flex:none;display:flex;align-items:center;justify-content:space-between;gap:1em;
+ padding:clamp(10px,2.26dvh,27px) var(--edge-space) var(--safe-bottom);
+ background:linear-gradient(128deg,#0c255afa,#0f1f4ef7);box-shadow:inset 0 2px #3889cd,0 -3px 0 var(--blue)
+}
+.cp-actions::after{
+ position:absolute;content:"";right:0;inset-block:0;width:26%;opacity:.12;pointer-events:none;
+ background:repeating-conic-gradient(#5a9cff 0 25%,transparent 0 50%) 0 0 / 3.8vw 3.8vw;
+ mask-image:linear-gradient(90deg,transparent,black)
+}
+.cp-actions .cp-go{margin-right:.2em;z-index:1;min-width:8.1em}
+.cp-more,.cp-progress,.cp-best,.cp-best>span,.cp-best label{display:flex;align-items:center;gap:.58em;font-weight:700}
+.cp-best>span{white-space:nowrap}
+.cp-best>span svg,.cp-progress svg{color:var(--honey)}
+.cp-best label{cursor:pointer;min-height:40px;gap:.3em}
+.cp-best input{width:1.2em;height:1.2em;accent-color:var(--honey)}
+
+
+/* Short landscapes use the central step marker as the heading. */
+@media(max-width:940px),(max-height:590px){
+ .cp-start:not([data-step=title]){--grid-gap:clamp(8px,1.31vw,11px);--hud-gap:clamp(12px,2.9dvh,21px)}
+ .cp-way{font-size:15px;padding:0 .82em;gap:.35em}
+ .cp-start .cp-way svg{width:16px;height:16px}
+ .cp-start:not([data-step=title]) .ar-title-icons>span{display:none}
+ .cp-start:not([data-step=title]) .ar-title-icons{padding-inline:4px}
+ .cp-check{border:1.5px solid var(--butter);box-shadow:0 0 0 1.5px var(--blue),0 2px var(--blue)}
+ .cp-progress,.cp-best{font-size:13px}.cp-team{gap:.53em}
+ .cp-team div+div{margin-left:.27em;padding-left:.6em}
+ .cp-team strong{font-size:1.46em}
+ .cp-stats{gap:.81em}
+ .cp-plaque{gap:.25em}
+ .cp-plaque button{width:42px;height:42px}
+ .cp-plaque h2{font-size:5.62vw}.cp-destination h2{font-size:4.2vw}.cp-cars h2{font-size:3.71vw}
+ .cp-show .cp-road,.cp-show .cp-flight-name{font-size:clamp(11px,1.6vw,14px);gap:.36em;padding-inline:.65em}
+ .cp-tiles{max-height:44dvh}.cp-course-grid{max-height:46dvh}
+ .cp-tile-art .cp-face{max-width:16dvh}
+ .cp-tile-label{padding-inline:.1em}
+ .cp-check{top:-.32em;right:-.27em}
+ .cp-seal{font-size:10px}
+ .cp-member{width:min(29%,17dvh)}
+}
+@media(min-aspect-ratio:10001/10000) and (max-width:800px){
+ .cp-start:not([data-step=title]){--panel:54%;--label:clamp(13px,1.96vw,15px);--edge-space:max(15px,env(safe-area-inset-left),env(safe-area-inset-right))}
+ .cp-tile-art img{padding:2%}
+ .cp-tile-label{letter-spacing:-.006em}
+ .cp-course-grid{aspect-ratio:1.5}
+ .cp-seal svg{display:none}
+ .cp-heading{font-size:4.7vw}
+ .cp-show{padding-inline:2.4vw var(--edge-space)}
+ .cp-display{max-height:49vw}
+ .cp-way li+li::before{width:.38em;height:.38em;margin-right:3px}
+ .cp-start .cp-more button{font-size:13px;padding-inline:12px}
+ .cp-best{flex-direction:column;gap:0;font-size:12px}
+ .cp-best label{min-height:26px}
+ .cp-pair em{display:none}
+ .cp-cars h2{font-size:4vw}
+ .cp-plaque button{width:34px;height:34px}
+ .cp-plaque button svg{width:21px}
+ .cp-stats{font-size:11px;gap:.65em}
+ .cp-team{font-size:11px}
+ .cp-start:not([data-step=title]) .cp-actions{gap:5px}.cp-start:not([data-step=title]) .cp-go{font-size:20px;padding-inline:.77em}
+}
+@media(min-aspect-ratio:10001/10000) and (max-height:510px){
+ .cp-start:not([data-step=title]){--safe-top:max(7px,env(safe-area-inset-top));--safe-bottom:max(10px,env(safe-area-inset-bottom));
+  --grid-gap:max(8px,2.2dvh);--hud-gap:clamp(11px,3.3dvh,15px);--label:clamp(13px,3.73dvh,18px);--cap:40px}
+ .cp-heading{position:absolute;top:0;left:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .cp-way{font-size:clamp(14px,3.7dvh,17px);height:39px}
+ .cp-setup{padding-block:1.3dvh}
+ .cp-choices{padding:5px 0 2px}
+ .cp-tiles,.cp-course-grid{height:100%;max-height:55dvh;aspect-ratio:auto}
+ .cp-tile{padding:2px;box-shadow:0 0 0 1.5px #092f78,0 3px 0 1.5px #092f78}
+ .cp-tile::before{inset:2px}
+ .cp-tile-art .cp-face{width:min(96%,19dvh);max-width:19dvh}
+ .cp-tile-art .cp-ride{width:min(100%,27dvh)}
+ .cp-tile-art img{padding:1%}
+ .cp-course-grid .cp-tile-label{min-height:2.1em;font-size:.91em;padding-block:.075em}
+ .cp-course-grid .cp-seal{font-size:10px;padding:.03em 0 .23em}
+ .cp-seal svg{display:none}
+ .cp-check{width:1.41em;height:1.41em}
+ .cp-team,.cp-stats,.cp-mode{min-height:clamp(36px,10.49dvh,48px);margin:0}
+ .cp-mode{padding:2px}
+ .cp-mode button{min-height:32px;font-size:clamp(14px,4.53dvh,19px)}
+ .cp-team .cp-ride{width:auto;height:11dvh;margin:0 2%}
+ .cp-team strong{margin-top:1px;font-size:1.29em}
+ .cp-team span{font-size:.93em}
+ .cp-plaque h2{font-size:min(5vw,10dvh)}
+ .cp-cars h2{font-size:min(3.89vw,8dvh)}
+ .cp-destination h2{font-size:min(4vw,8.2dvh)}
+ .cp-show .cp-road,.cp-show .cp-flight-name{font-size:clamp(11px,3.15dvh,14px);margin-top:.45em;padding-block:.32em}
+ .cp-show{gap:.19em}
+ .cp-plaque button{width:36px;height:36px}
+ .cp-plaque button svg{width:24px}
+ .cp-picture{flex-basis:65%;margin-bottom:2.8%;width:91%;border-radius:16px}
+ .cp-picture>img:first-child{border-radius:12px}
+ .cp-chart{width:21dvh;bottom:-6%}
+ .cp-actions{padding-top:7px;gap:7px;--cap:38px}
+ .cp-start:not([data-step=title]) .cp-go{min-height:39px;font-size:clamp(19px,5.5dvh,24px)}
+ .cp-start .cp-more button{padding-inline:10px;font-size:13px}
+ .cp-start .cp-more svg{width:20px}
+ .cp-fault{font-size:12px;padding:.78em;gap:.51em}
+}
+@media(max-width:646px) and (min-aspect-ratio:10001/10000){
+ .cp-best{max-width:120px;text-align:center}.cp-best>span{white-space:normal}
+ .cp-start .cp-more button{padding-inline:8px;font-size:12px}
+ .cp-more{gap:6px}
+ .cp-more svg{display:none}
+ .cp-way{gap:.28em}
+ .cp-way li+li::before{margin-right:.15em}
+ .cp-show .cp-road,.cp-show .cp-flight-name{font-size:10px}
+ .cp-start:not([data-step=title]) .cp-actions{--cap:38px}
+ .cp-start .cp-actions .cp-progress{font-size:12px}
+ .cp-start .cp-actions .cp-progress svg{display:none}
+}
+
+/* Tall and nearly square screens put the full stage above the tile row. */
+@media(max-aspect-ratio:1/1){
+ .cp-start:not([data-step=title]){
+  --safe-top:max(env(safe-area-inset-top),clamp(9px,1.87dvh,27px));--safe-bottom:max(env(safe-area-inset-bottom),clamp(13px,2.15dvh,28px));
+  --grid-gap:clamp(8px,2.3vw,20px);--hud-gap:clamp(14px,2dvh,26px);
+  --shelf:min(82vw,40dvh,602px);--label:clamp(13px,min(3.95vw,1.99dvh),24px)
+ }
+ .cp-start[data-step=course]{--shelf:min(99vw,46.4dvh,670px)}
+ .cp-start:not([data-step=title])::after{display:none}
+ .cp-start:not([data-step=title])::before{background-size:auto,18vw 18vw;mask-image:none;opacity:.66}
+ .cp-setup{grid-template-columns:100%;grid-template-rows:minmax(0,1fr) var(--shelf);padding:0}
+ .cp-choices{grid-row:2;width:calc(100% - var(--edge-space)*2);padding:var(--hud-gap) 0 1.6dvh;margin:auto;justify-content:flex-start}
+ .cp-show{grid-row:1;padding:.98dvh var(--edge-space) 1.62dvh;gap:1dvh;width:100%;max-width:none;height:100%}
+ .cp-show::before{
+  content:"";position:absolute;inset:-200px -5px 0;z-index:-1;
+  background:repeating-linear-gradient(0deg,#ffffff1a 0 2px,transparent 2px 6px),radial-gradient(ellipse at 50% 72%,#fff6ddaa,transparent 68%),linear-gradient(168deg,var(--sky),var(--accent));
+  border-bottom:4px solid #fffde2;box-shadow:0 2px 0 var(--blue),0 6px 0 #ffbe2a,0 8px var(--blue);transform:skewY(-.84deg)
+ }
+ .cp-destination{padding-top:1.83dvh}
+ .cp-display{width:100%;max-height:none;min-height:0;flex:1}
+ .cp-picture{height:0;flex:1;max-height:43vw;width:min(80vw,62dvh);margin-bottom:1.05dvh;rotate:2deg;border-radius:19px}
+ .cp-picture>img:first-child{border-radius:15px}
+ .cp-chart{width:min(18vw,11dvh);left:-3%}
+ .cp-badge{flex:1;max-height:none;width:min(77%,46dvh)}
+ .cp-member{right:0;bottom:4%;width:min(22vw,9dvh)}
+ .cp-plaque{width:min(100%,67dvh);margin-bottom:0}
+ .cp-plaque button{width:max(44px,5.4vw);height:max(44px,5.4vw)}
+ .cp-plaque h2{font-size:clamp(29px,min(8.8vw,5.6dvh),69px)}
+ .cp-cars h2{font-size:clamp(22px,min(7.2vw,4.74dvh),62px)}
+ .cp-destination h2{font-size:clamp(24px,min(8.04vw,4.85dvh),65px)}
+ .cp-show .cp-road,.cp-show .cp-flight-name{font-size:clamp(11px,min(3.2vw,1.78dvh),19px);padding:.38em .92em;gap:.47em;margin-top:.55em}
+ .cp-tiles,.cp-course-grid{height:100%;max-height:none;aspect-ratio:auto;gap:var(--grid-gap);row-gap:calc(var(--grid-gap) + 2px)}
+ .cp-tile-art .cp-face{width:min(108%,13dvh);max-width:none;bottom:-12%}
+ .cp-tile-art .cp-ride{width:min(103%,17dvh)}
+ .cp-tile-art img{padding:2%}
+ .cp-tile-label{padding:.24em 0 .3em}
+ .cp-seal{font-size:clamp(10px,min(2.67vw,1.5dvh),16px);padding-block:.12em .33em}
+ .cp-tile{--r:clamp(10px,3.4vw,25px);padding:2px}
+ .cp-tile::before{inset:2px}
+ .cp-mode,.cp-team,.cp-stats{min-height:clamp(46px,6.6dvh,85px)}
+ .cp-mode button{min-height:38px}
+ .cp-team .cp-ride{height:clamp(44px,7dvh,91px);width:auto}
+ .cp-stats,.cp-team{justify-content:center;font-size:clamp(12px,min(3.04vw,1.95dvh),22px)}
+ .cp-actions{padding-top:1.52dvh;gap:.28em;justify-content:space-between}
+ .cp-start:not([data-step=title]) .cp-go{font-size:clamp(21px,min(5.42vw,3.39dvh),42px);padding-inline:.76em;min-width:7.4em}
+ .cp-more{gap:7px;flex:none}
+ .cp-progress,.cp-best{font-size:clamp(11px,2.36vw,16px)}
+ .cp-heading{position:absolute;top:0;left:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .cp-fault{font-size:13px}
+}
+@media(max-aspect-ratio:1/1) and (max-width:640px){
+ .cp-way{background:var(--blue);padding:0 .82em;height:40px;top:calc(var(--safe-top) + 2px)}
+ .cp-way li:not([aria-current]){display:none}
+ .cp-way li[aria-current]::before{content:"Select";display:block;width:auto;height:auto;rotate:none;border:none;margin:0;color:white}
+ .cp-way li[aria-current] b{display:none}
+ .cp-way li[aria-current]{font-size:clamp(14px,4vw,21px);letter-spacing:.03em}
+ .cp-way li+li::before{margin-right:0}
+ .cp-seal svg{display:none}
+ .cp-tile-art img{padding:1%}
+ .cp-more button.cp-tips{font-size:0;padding:0;width:44px;border-radius:50%}
+ .cp-more button.cp-tips svg{width:23px}
+ .cp-start .cp-more .cp-wings{padding-inline:9px}
+ .cp-start .cp-more .cp-wings svg{width:22px}
+ .cp-start:not([data-step=title]) .ar-title-tools>.ar-text{padding:0 10px;gap:.24em}
+ .cp-start:not([data-step=title]) .cp-actions{min-height:calc(54px + var(--safe-bottom))}
+ .cp-actions:has(.cp-best) .cp-more{gap:5px}
+ .cp-start .cp-actions:has(.cp-best) .cp-more .cp-wings{display:flex;width:44px;font-size:0}
+ .cp-actions:has(.cp-best) .cp-more .cp-wings svg{display:inline-block}
+ .cp-start:not([data-step=title]) .cp-actions:has(.cp-best) .cp-go{min-width:0;flex:0 1 8.1em;padding-inline:.53em;font-size:clamp(17px,4.3vw,22px)}
+ .cp-actions:has(.cp-best) .cp-best{flex:none;max-width:28vw}
+ .cp-actions:has(.cp-best) .cp-go span{display:none}
+ .cp-actions:has(.cp-best) .cp-best span svg{display:none}
+ .cp-best{flex-direction:column;gap:1px;line-height:1.22;text-align:left}
+ .cp-best>span{white-space:normal}
+ .cp-best label{min-height:27px}
+ .cp-best input{height:19px;width:19px}
+ .cp-progress{display:none}
+ .cp-actions .cp-go{flex:1;max-width:10em}
+ .cp-actions .cp-go span{margin-right:0}
+}
+@media(max-aspect-ratio:1/1) and (max-width:389px){
+ .cp-start .cp-more .cp-wings{font-size:12px;padding-inline:7px}
+  .cp-start .cp-more .cp-wings svg{display:none}
+ .cp-way{padding-inline:.58em}
+ .cp-way li[aria-current]{font-size:14px}
+ .cp-start:not([data-step=title]) .ar-title-icons .ar-icon{width:40px;height:44px}
+}
+
+
+@media(max-aspect-ratio:1/1) and (max-height:705px){
+ .cp-start:not([data-step=title]){--shelf:41.6dvh;--hud-gap:12px;--safe-bottom:max(9px,env(safe-area-inset-bottom))}
+ .cp-start[data-step=course]{--shelf:46.35dvh}
+ .cp-choices{padding-top:16px;padding-bottom:1.2dvh}
+ .cp-team,.cp-stats,.cp-mode{min-height:43px}
+ .cp-team .cp-ride{height:42px}
+ .cp-mode{padding:2px}
+ .cp-mode button{min-height:37px}
+ .cp-picture{width:min(78vw,39dvh);margin-bottom:1.37dvh}
+ .cp-show{gap:.84dvh}
+ .cp-show .cp-road,.cp-show .cp-flight-name{margin-top:.43em;padding-block:.29em}
+ .cp-member{bottom:10%}
+ .cp-badge{width:min(67vw,37dvh)}
+ .cp-badge img{max-width:78%}
+ .cp-tile-art .cp-face{bottom:-18%;max-width:min(101%,10.35dvh)}
+ .cp-course-grid .cp-tile-label{min-height:2em;line-height:.96;padding-top:.08em}
+ .cp-actions:has(.cp-best) .cp-best{font-size:10.8px}
+ .cp-start .cp-actions:has(.cp-best) .cp-more{gap:4px}
+ .cp-best>span{gap:0}
+ .cp-plaque h2.cp-pair{font-size:min(7.3vw,4.5dvh)}
+}
+@media(max-aspect-ratio:1/1) and (min-aspect-ratio:8/10) and (max-height:880px){
+ .cp-choices{width:91%;padding-top:max(17px,2.4dvh)}
+ .cp-tile-art img{padding:0}
+ .cp-course-grid .cp-tile-label{min-height:1.4em;padding-top:.15em;font-size:max(12px,1.9dvh)}
+ .cp-start:not([data-step=title]){--grid-gap:min(1.65vw,15px)}
+}
+

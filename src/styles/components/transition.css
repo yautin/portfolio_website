@@ -24,3 +24,24 @@
   z-index: 201;
   pointer-events: none;
 }
+
+/* Keep route recovery usable before either the arcade or its CSS loads. */
+.arcade-entry {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  color: #fff6e5;
+  background: #0f0e12;
+}
+.arcade-entry h1 { font-size: clamp(1.8rem, 5vw, 3rem); font-weight: 750; line-height: 1.08; }
+.arcade-entry p { color: #d1cdda; margin: 1rem 0; }
+.arcade-entry button, .arcade-entry a {
+  display: inline-flex;
+  align-items: center;
+  font-weight: 600;
+  padding: .75rem 1rem;
+  min-height: 48px;
+  cursor: pointer;
+}
+.arcade-entry button { background: #ffbd64; color: #130f19; }

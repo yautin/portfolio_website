@@ -44,7 +44,7 @@ export function featureFlags(env = {}) {
   // --- contact form (src/sections/Contact.jsx) ---
   const hasFormKey = isSet(env.VITE_WEB3FORMS_KEY);
 
-  // --- web3 rewards (src/fun/rewards.js) ---
+  // --- web3 rewards (src/fun/Archive.jsx) ---
   // The functions URL is either explicit or derived from the Supabase URL, so
   // the token address is the variable that actually turns the feature on.
   const hasToken = isSet(env.VITE_REWARD_TOKEN_ADDRESS);

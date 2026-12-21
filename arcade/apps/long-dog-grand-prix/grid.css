@@ -1,0 +1,105 @@
+.dg-grid{--navy:#222344;--cherry:#e52b40;--butter:#fff7dd;position:relative;min-height:100dvh;overflow:hidden;background:#8bddfa;isolation:isolate;color:var(--navy)}
+.dg-scene,.dg-grid:before{position:absolute;z-index:-2;inset:0}
+.dg-grid:before{content:"";z-index:-1;background:linear-gradient(90deg,#ffeab5d9,transparent 52%)}
+.dg-grid .ar-title-tools>*{pointer-events:auto}
+.dg-grid .ar-title-tools{position:absolute;pointer-events:none;top:0;background:none;color:var(--navy);--gold:#dc2542;padding-inline:4%}
+.dg-grid .ar-title-icons,.dg-grid .ar-title-tools>.ar-text,.dg-how,.dg-name{background:#fffae9ed;padding:0 16px;border-radius:40px;color:var(--navy);box-shadow:0 3px 0 #40182c3d}
+.dg-grid .ar-title-icons>span{border-color:#22234452;margin:0;padding-right:10px}
+.dg-grid button:focus-visible{outline:4px solid #1550c7;outline-offset:3px}
+.dg-menu{display:flex;flex-direction:column;align-items:center;width:clamp(355px,41vw,650px);position:relative;margin-left:4%;justify-content:center;min-height:100dvh;padding:96px 0 74px}
+.dg-menu h1{width:100%;margin:0 0 clamp(12px,3vh,40px);line-height:0}
+.dg-rows{width:82%;display:grid;gap:11px}
+.dg-row,.dg-go{display:flex;align-items:center;gap:9px;border-radius:1.3rem;background:var(--butter);padding:0 18px;min-height:clamp(50px,7.2vh,74px);box-shadow:0 4px 0 #e3b279,0 10px 23px #54342726;text-align:left;transition:translate .14s,background-color .14s}
+.dg-row span{width:22%;text-transform:uppercase;font:700 .74em Booth;letter-spacing:.115em;color:#774539}
+.dg-row b{font-size:clamp(15px,1.3vw,23px);line-height:1.05;flex:1}
+.dg-go{justify-content:center;background:var(--cherry);color:white;font:800 clamp(26px,2.46vw,42px)/1 Broadcast;text-transform:uppercase;letter-spacing:.025em;box-shadow:0 6px 0 #972541,0 11px 19px #69282542;min-height:clamp(58px,8.3vh,89px);margin-top:9px}
+.dg-row:hover,.dg-go:hover{translate:0 -3px;filter:brightness(1.06)}
+.dg-grid button:active{translate:0 2px}
+.dg-meta{text-align:center;letter-spacing:.03em;font-weight:700;font-size:14px;padding:7px 0 1px}
+.dg-meta label{margin-left:10px}
+.dg-grid .dg-name,.dg-grid .dg-how{display:flex;align-items:center;gap:9px;position:absolute;bottom:4%;min-height:46px;font-size:15px}
+.dg-name{right:4%}.dg-name b{font-size:18px;color:#c91e39}.dg-how{left:4%;font-weight:700}
+.dg-list{display:grid;gap:9px;margin-bottom:15px}
+.dg-list button{font-weight:bold;font-size:18px;padding:13px 17px;text-align:left;border:1px solid #ffffff40;border-radius:16px}
+.dg-list small{display:block;color:#dfded9;font-weight:400;font-size:13px}
+.dg-list button:hover,.dg-list button[aria-pressed=true]{border-color:#ffdb73;background:#ffffff17;color:#ffe06e}
+.dg-grid .ar-sheet p{margin-top:1em}
+@media(max-aspect-ratio:1/1){
+ .dg-menu{margin:auto;width:min(91vw,470px);padding:calc(56px + 1.5vh) 0 64px;justify-content:space-between}
+ .dg-menu h1{width:min(100%,47vh)}
+ .dg-rows{width:100%;gap:7px}
+ .dg-row,.dg-go{min-height:46px;border-radius:15px}
+ .dg-go{margin-top:4px;min-height:50px}
+ .dg-meta{font-size:12px}
+ .dg-grid:before{background:linear-gradient(0deg,#ffdb9a 7%,transparent 48%)}
+ .dg-grid .dg-how,.dg-grid .dg-name{bottom:10px;font-size:12px;padding:0 12px}
+ .dg-grid .dg-name b{font-size:14px}
+ .dg-grid .ar-title-tools{padding-top:9px}
+}
+@media(max-height:670px) and (orientation:landscape){
+ .dg-grid .ar-title-tools{padding:6px 3%}
+ .dg-menu{padding:49px 0 13px;width:43%;margin:0 0 0 3%}
+ .dg-menu h1{width:min(90%,49vh);margin-bottom:3px}
+ .dg-row,.dg-go{min-height:42px;border-radius:12px;padding:0 10px;font-size:13px}
+ .dg-row b{font-size:14px}.dg-rows{gap:6px;width:93%}.dg-go{margin:0;font-size:23px}
+ .dg-how{left:auto;right:4%;bottom:16%!important}.dg-name{bottom:2%!important}
+ .dg-grid .dg-how,.dg-grid .dg-name{min-height:40px;font-size:12px}
+ .dg-meta{font-size:11px}
+}
+@media(max-height:684px) and (orientation:portrait){
+ .dg-menu{padding:60px 0 56px}
+ .dg-menu h1{width:min(76%,33vh)}
+ .dg-grid .ar-title-icons,.dg-grid .ar-title-tools>.ar-text{padding:0 8px}
+ .dg-grid .ar-title-icons>span{white-space:nowrap}
+ .dg-grid .dg-how,.dg-grid .dg-name{min-height:42px}
+ .dg-go,.dg-row{min-height:44px}
+}
+@media(max-height:340px) and (orientation:landscape){
+ .dg-menu h1{width:39vh}
+ .dg-rows{gap:4px}
+ .dg-meta{padding:2px 0}
+}
+.dg-resume{font-weight:700;color:white;background:var(--navy);min-height:44px;border-radius:15px;margin-top:4px}
+@media(max-height:685px) and (orientation:portrait){
+ .dg-rows:has(.dg-resume) .dg-meta{display:none}
+ .dg-grid:has(.dg-resume) h1{width:27vh}
+}
+.arcade .dg-grid .ar-sheet:has(.dg-list){background:#222344;border:3px solid #fff6db;border-radius:24px;padding:0 clamp(14px,2vw,25px) 12px}
+.dg-grid .ar-sheet:has(.dg-list) .ar-sheet-top{position:sticky;top:0;z-index:1;background:#222344;margin:0 -4px 0 0;padding:10px 0}
+.dg-grid .ar-sheet:has(.dg-list) h2{font:800 32px/1 Broadcast;text-transform:uppercase;letter-spacing:.01em;transform:skewX(-7deg)}
+.dg-list h3{margin:.5em 0 0;font:700 12px/1.3 Booth;text-transform:uppercase;color:#87defe;letter-spacing:.125em}
+.dg-map{float:right;width:20%;height:58px;margin-left:12px;color:#9de4ff}
+.dg-list button[aria-pressed=true] .dg-map{color:#ffe16a}
+.arcade .dg-grid .ar-sheet:has(.dg-dogs){width:min(688px,calc(100% - 22px))}
+.dg-dogs{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.dg-dogs button{padding:0 0 10px;overflow:hidden;text-align:center;background:#343457;position:relative;line-height:1.15;font-size:17px;border:2px solid transparent}
+.dg-dogs button[aria-pressed=true]{border-color:#ffe16a;background:#ffe16a;color:#222344}
+.dg-dogs button[aria-pressed=true] small{color:#222344}
+.dg-dogs button small{font-size:12px;margin-top:3px;line-height:1.16}
+.dg-dogs button i{display:block;border-radius:13px 13px 0 0;aspect-ratio:1;margin:0 0 9px;background:url('/arcade/long-dog-grand-prix/lineup.webp') no-repeat;background-size:400% 300%;background-color:#aadcfa}
+.dg-grid .ar-sheet button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media(max-width:560px){
+ .dg-dogs{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .dg-dogs button{font-size:clamp(13px,3.55vw,16px);padding-bottom:7px}
+ .dg-dogs button i{aspect-ratio:1;margin-bottom:5px}
+ .dg-dogs button small{font-size:11px;min-height:2.3em;padding-inline:2px}
+}
+
+.arcade .dg-grid .ar-sheet:has(.dg-circuits){width:min(710px,calc(100% - 22px))}
+.dg-circuits button{position:relative;min-height:98px;padding-left:166px}
+.dg-scenery{position:absolute;left:8px;top:50%;transform:translateY(-50%);width:144px;aspect-ratio:16/9;background:url('/arcade/long-dog-grand-prix/circuits.webp') no-repeat;background-size:400% 400%;border-radius:10px}
+@media(max-width:610px){
+ .dg-circuits button{font-size:16px;padding:11px 10px 11px 36%;min-height:88px}
+ .dg-circuits small{font-size:12px;line-height:1.35;margin-top:4px}
+ .dg-scenery{width:31%}
+ .dg-circuits .dg-map{display:none}
+}
+.dg-feature{position:absolute;z-index:1;top:22px;left:50%;transform:translateX(-50%);height:44px;padding:0 15px;border-radius:28px;background:#17254b;color:white;font-weight:700;display:flex;align-items:center;justify-content:center;gap:7px;font-size:14px}
+.dg-feature:hover{background:#ad1638}
+@media(max-width:920px),(max-height:670px){
+ .dg-feature{top:auto;left:auto;right:4%;bottom:2%;transform:none;font-size:12px;padding-inline:12px;gap:4px}
+ .dg-grid:has(.dg-feature) .dg-name{display:none}
+}
+@media(orientation:portrait) and (max-width:920px){.dg-feature{bottom:10px}}
+@media(orientation:landscape) and (max-height:670px){.dg-feature{height:40px}}
+@media(max-width:354px){.dg-feature{padding-inline:8px}.dg-feature svg{display:none}.dg-grid .dg-how{gap:6px;padding-inline:10px}}

@@ -5,7 +5,7 @@ const shapes = { orbit: 'grab', hold: 'grabbing', 'hold-west': 'grabbing', 'hold
 export const eligibleMouse = '(hover: hover) and (pointer: fine) and (forced-colors: none)'
 export const action = 'a[href],button,summary,[role="button"],[role="link"]'
 export const prose = 'p,h1,h2,h3,h4,h5,h6,li,dt,dd,blockquote,pre,code,figcaption,td,th,small,strong,em'
-export const native = 'input,textarea,select,option,label,[contenteditable]:not([contenteditable="false"]),[draggable="true"],:disabled,[aria-disabled="true"],iframe,video,audio,dialog,.game-overlay'
+export const native = 'input,textarea,select,option,label,[contenteditable]:not([contenteditable="false"]),[draggable="true"],:disabled,[aria-disabled="true"],iframe,video,audio,dialog,.arcade'
 export const editable = '#contact .contact-field :is(input[type="text"],input[type="email"],textarea):not(:disabled,[readonly],[aria-disabled="true"])'
 export const pan = '#hero[data-motion="playing"] .hero-3d-layout canvas,[data-renderer="particles"] .globe-surface'
 export const pill = '#drugs .drug-pill'

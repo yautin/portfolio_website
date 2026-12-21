@@ -1,0 +1,3 @@
+interface:
+  display_name: "Arcade · Performance"
+  short_description: "Profile arcade frame time and memory by route"

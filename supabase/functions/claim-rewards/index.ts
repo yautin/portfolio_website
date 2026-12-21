@@ -38,7 +38,7 @@ import { isRateLimited } from "../_shared/rateLimit.ts";
 import { safeErrorMessage } from "../_shared/log.ts";
 import { buildBatchMessage, type RewardItem } from "../_shared/message.ts";
 import { adminClients, tokenAbi, verifyMessage, isAddress } from "../_shared/viem.ts";
-import { parseEther, type Hex } from "npm:viem";
+import { parseEther, type Hex } from "npm:viem@2.55.10";
 
 const MIN_ADMIN_BALANCE = parseEther("0.0005");
 const MAX_ITEMS = 30;

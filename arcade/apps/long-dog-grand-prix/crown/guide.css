@@ -1,0 +1,65 @@
+.arcade .cp-start .ar-sheet:has(.cp-guide){
+ --rail:clamp(14px,3vw,24px);width:min(718px,calc(100% - 24px));max-width:none;height:min(512px,100dvh - 26px);
+ max-height:none;padding:0;overflow:hidden;background:linear-gradient(154deg,#273d78,#142147 72%);color:var(--butter);
+ border:3px solid var(--butter);border-radius:24px;box-shadow:0 6px 0 #0e162b,0 18px 90px #0006;user-select:text;-webkit-user-select:text
+}
+.cp-start .ar-sheet[open]:has(.cp-guide){display:flex;flex-direction:column}
+.cp-start .ar-sheet:has(.cp-guide)::backdrop{background:#0f1639ac}
+.cp-start .ar-sheet:has(.cp-guide) .ar-sheet-top{margin:11px var(--rail);flex:none}
+.cp-start .ar-sheet:has(.cp-guide) .ar-sheet-top h2,.cp-guide h3{font:800 32px/1 var(--type);letter-spacing:.01em;text-transform:uppercase;transform:skewX(-7deg)}
+.cp-start .ar-sheet:has(.cp-guide) .ar-sheet-top h2::after{content:"";display:inline-block;vertical-align:.08em;margin-left:.47em;width:1.8em;height:.6em;
+ background:repeating-conic-gradient(var(--honey) 0 25%,transparent 0 50%) 0/ .6em .6em}
+.cp-start .ar-sheet:has(.cp-guide) .ar-icon{border-radius:50%;background:var(--butter);color:var(--blue);margin-right:-4px}
+.cp-guide{display:flex;flex-direction:column;min-height:0;flex:1;font-size:15px;line-height:1.42}
+.cp-guide section{width:100%}
+.cp-guide [role=group]{margin:0 var(--rail) 6px;flex-shrink:0;display:flex;gap:3px;padding:3px;border-radius:28px;background:#0d1638}
+.cp-guide button{flex:1;min-width:0;padding-inline:0;min-height:44px;border-radius:28px;font-weight:700}
+.cp-guide button:hover{background:#ffffff1c}
+.cp-guide button[aria-pressed=true]{color:#141f48;background:linear-gradient(#ffe186,#ffbd24)}
+.cp-page{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px;align-content:space-between;align-items:start;overflow-y:auto;overscroll-behavior:contain;
+ scrollbar-width:thin;scrollbar-gutter:stable both-edges;padding:14px calc(var(--rail) - 5px) 18px;flex:1}
+.cp-page:focus-visible{outline:3px solid var(--butter);outline-offset:-4px;border-radius:18px}
+.cp-frame{display:block;width:100%;aspect-ratio:2;background:url(/arcade/long-dog-grand-prix/crown/guide.webp) center top/100% 700% no-repeat;
+ border-radius:12px;box-shadow:inset 0 0 0 2px #fff7e094,0 3px #0a123467}
+.cp-guide h3{font-size:25px;color:#ffcf4c;margin:14px 0 7px}
+.cp-guide b{color:#ffcf4c}.cp-guide .cp-cyan{color:#61dcff}.cp-guide .cp-rose{color:#ff9bdf}
+.cp-guide table{border-collapse:collapse;table-layout:auto;text-align:center;width:100%;font-size:14px}
+.cp-guide th:first-child{text-align:left}
+.cp-guide th,.cp-guide td{border-bottom:1px solid #fff3;line-height:1.14;padding:5px 2px;height:37px}
+.cp-guide thead th{font-size:13px;color:#ffdc8a;height:28px;padding-top:0}
+.cp-guide kbd{font:700 13px/1.18 Booth,system-ui,sans-serif;display:inline-block;color:#fff;min-width:30px;padding:4px 6px;border-radius:5px;
+ background:#435b97;box-shadow:0 2px #070d27;overflow-wrap:anywhere}
+.cp-guide th:last-child,.cp-guide td:last-child{width:27%}
+.cp-guide td:last-child kbd{color:var(--dark);background:var(--butter);border-radius:20px}
+.cp-guide ul{list-style:none;display:grid;gap:12px}
+.cp-guide li{display:flex;align-items:center;gap:13px}
+.cp-guide li b{display:block}
+.cp-triple{margin-top:11px}
+.cp-guide li img{flex-shrink:0;object-fit:cover;background:#0c173b;border-radius:50%;border:2px solid #fffcde55;width:52px;height:52px;padding:4px}
+.cp-note{grid-column:1/-1;font-size:14px;color:#e5eaff;border-top:1px solid #ffffff38;padding-top:11px;text-wrap:pretty}
+@media(max-width:639px) and (orientation:portrait){
+ .arcade .cp-start .ar-sheet:has(.cp-guide){height:min(810px,100dvh - 24px)}
+ .cp-page{grid-template-columns:1fr;align-content:start;gap:17px}
+ .cp-guide{font-size:14px}
+ .cp-guide section{max-width:400px;justify-self:center}
+ .cp-guide h3{font-size:23px;margin-top:10px}
+ .cp-guide th,.cp-guide td{height:34px}
+}
+@media(max-width:430px),(max-height:516px){
+ .cp-start .ar-sheet:has(.cp-guide) .ar-sheet-top{margin-block:4px}
+ .cp-start .ar-sheet:has(.cp-guide) .ar-sheet-top h2{font-size:26px}
+ .cp-guide button{font-size:13px}
+ .cp-guide table{font-size:13px}
+ .cp-guide kbd{font-size:12px;padding-inline:5px}
+ .cp-page{padding-top:8px}
+}
+@media(max-width:360px){
+ .cp-guide [role=group]{margin-inline:6px;gap:1px}
+ .cp-guide button{font-size:12px}
+}
+@media(max-width:639px) and (orientation:landscape){
+ .cp-page{grid-template-columns:1fr;align-content:start}
+ .cp-guide{font-size:14px}
+ .cp-frame{width:42%;margin:0 14px 6px 0;float:left}
+ .cp-guide h3{margin-top:0;font-size:21px}
+}

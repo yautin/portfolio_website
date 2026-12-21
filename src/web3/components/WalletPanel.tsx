@@ -2,15 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import { erc20Abi, formatUnits } from "viem";
 import type { Address } from "viem";
 import { useAccount, useConnect, useDisconnect, useReadContract, useSwitchChain } from "wagmi";
-import { injected } from "wagmi/connectors";
-import { EXPLORER, REWARD_CHAIN, TOKEN_ADDRESS, TOKEN_META } from "../config";
+import { rewardConnector, EXPLORER, REWARD_CHAIN, TOKEN_ADDRESS, TOKEN_META } from "../config";
 import { watchRewardToken } from "../watchAsset";
 import { useBatchClaim } from "../hooks/useBatchClaim";
 import MetaMaskFox from "./MetaMaskFox";
 import type { RewardItem } from "../types";
 
 const truncate = (a: Address) => `${a.slice(0, 6)}…${a.slice(-4)}`;
-const hasInjectedWallet = () => typeof window !== "undefined" && "ethereum" in window;
 
 // Base blocks are ~2s; poll a little slower than that, and give up well after a
 // mint would normally have landed rather than hammering a public RPC forever.
@@ -26,11 +24,11 @@ export interface WalletPanelProps {
   onClaimed: () => void;
 }
 
-// Persistent "Rewards wallet" card: connect MetaMask, see the $CULT balance, and
+// The chest and History let a player connect MetaMask, see the $CULT balance and
 // batch-claim every beaten-but-unclaimed level in one tx.
 export default function WalletPanel({ isSignedIn, claimable, getAccessToken, onClaimed }: WalletPanelProps) {
-  const { address, isConnected, chainId } = useAccount();
-  const { connect, connectors, isPending } = useConnect();
+  const { address, isConnected, chainId, connector: active } = useAccount();
+  const { connect, connectors, isPending, error: connectionError } = useConnect();
   const { disconnect } = useDisconnect();
   const { switchChain } = useSwitchChain();
 
@@ -86,7 +84,11 @@ export default function WalletPanel({ isSignedIn, claimable, getAccessToken, onC
     : `— $${TOKEN_META.symbol}`;
 
   const wrongNetwork = isConnected && chainId !== REWARD_CHAIN.id;
-  const connector = connectors.find((c) => c.id === "injected") ?? injected();
+  const connector = rewardConnector(connectors);
+  const provider = active ?? connector;
+  const metaMask = provider?.id === "io.metamask" ||
+    (provider?.id === "injected" && window.ethereum?.isMetaMask);
+  const walletName = metaMask ? "MetaMask" : "wallet";
   const n = claimable.length;
   const busy = claimer.status === "connecting" || claimer.status === "signing" || claimer.status === "minting";
   const busyLabel = claimer.status === "connecting" ? "Connecting…" : claimer.status === "signing" ? "Waiting for signature…" : "Minting…";
@@ -96,14 +98,14 @@ export default function WalletPanel({ isSignedIn, claimable, getAccessToken, onC
   // when connected-but-signed-out you were shown an address, a balance and two
   // utility buttons, and only then told why no Claim button existed.
   const signInNote = (
-    <p className="reward-wallet-signin">🔒 Sign in to your account to claim rewards.</p>
+    <p className="reward-wallet-signin">Sign in to your account to claim rewards.</p>
   );
 
   return (
     <div className="reward-wallet">
-      <h3 className="reward-wallet-title">🪙 Rewards wallet</h3>
+      <h3 className="reward-wallet-title">Rewards wallet</h3>
 
-      {!hasInjectedWallet() ? (
+      {!connector && !isConnected ? (
         <>
           <p className="reward-wallet-note">Install MetaMask to hold your ${TOKEN_META.symbol} rewards.</p>
           {!isSignedIn && signInNote}
@@ -112,16 +114,18 @@ export default function WalletPanel({ isSignedIn, claimable, getAccessToken, onC
             Install MetaMask
           </a>
         </>
-      ) : !isConnected || !address ? (
+      ) : !isConnected || !address || !active ? (
         <>
           <p className="reward-wallet-note">
             {n > 0 ? `You have ${n} unclaimed reward${n === 1 ? "" : "s"}. ` : ""}
             Connect to view your ${TOKEN_META.symbol} balance on {REWARD_CHAIN.name}.
           </p>
           {!isSignedIn && signInNote}
-          <button type="button" className="reward-btn is-metamask" disabled={isPending} onClick={() => connect({ connector })}>
-            <MetaMaskFox />
-            {isPending ? "Connecting…" : "Connect MetaMask"}
+          {connectionError && <p className="reward-error" role="alert">Wallet not connected. You can try again.</p>}
+          <button type="button" className="reward-btn is-metamask" disabled={isPending || !connector}
+            onClick={() => connector && connect({ connector })}>
+            {metaMask && <MetaMaskFox />}
+            {isPending ? "Connecting…" : "Connect " + walletName}
           </button>
         </>
       ) : (
@@ -132,7 +136,7 @@ export default function WalletPanel({ isSignedIn, claimable, getAccessToken, onC
               {/* the fox keeps MetaMask present after login — connecting used to
                   replace a big branded button with no wallet identity at all */}
               <span className="reward-wallet-addr" title={address}>
-                <MetaMaskFox size={14} />
+                {metaMask && <MetaMaskFox size={14} />}
                 {truncate(address)}
               </span>
               <button type="button" className="reward-link is-quiet" onClick={() => disconnect()}>Disconnect</button>
@@ -178,13 +182,14 @@ export default function WalletPanel({ isSignedIn, claimable, getAccessToken, onC
               </button>
             </>
           ) : (
-            <p className="reward-wallet-sub">All rewards claimed ✓ — beat a new level to earn more.</p>
+            <p className="reward-wallet-sub">No outstanding rewards from the original games.</p>
           )}
 
           <div className="reward-wallet-actions">
             {/* "Add $CULT" read as "acquire more"; it adds the token to the
                 wallet's watch list (EIP-747) */}
-            <button type="button" className="reward-btn is-ghost" onClick={watchRewardToken}>Add to MetaMask</button>
+            {!wrongNetwork && <button type="button" className="reward-btn is-ghost"
+              onClick={() => watchRewardToken(active)}>Add to {walletName}</button>}
             <a className="reward-btn is-ghost" href={`${EXPLORER}/token/${TOKEN_ADDRESS}?a=${address}`} target="_blank" rel="noopener noreferrer">BaseScan ↗</a>
           </div>
         </>
