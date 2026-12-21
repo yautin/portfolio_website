@@ -1,5 +1,6 @@
 import type {Controls,Cue,Preferences,Result} from '../../platform/types'
 import {approach,clamp,DT,mix,rng,smooth} from '../../platform/math'
+import {autoThrottle} from '../../platform/settings'
 import {Kingdom,lane,mod,offset,flowerPad,rampHeight,rampRun,takeoff,lip,canopy,court,forks,type Fork,type PathPoint} from './course'
 import {angleMix,Motor,neutralCue,wrap,type Command} from './drive'
 
@@ -14,6 +15,7 @@ export const laps=3
 
 const lines=[0,-3.15,2.46,-1.55,4.22,.96]
 const prizeSeed=2939
+const triggerThreshold=.03
 // The windmill gate gives a second updraft. The three rings at the
 // falls build airspeed and guide racers toward the upper bridge.
 export const breeze={after:30,lane:1.55,height:37.8}
@@ -34,7 +36,7 @@ export class Run extends Motor{
  via?:Fork
  sails=0;courts=0;falls=0;plunge=0;marketDrop=false;marketLock=-1e5
  get route():number{return this.via===canopy?1:this.via===court?2:0}
- locked=false;isReversing=false;place=0;passes=0;hasSteered=false
+ locked=false;facingBack=false;place=0;passes=0;hasSteered=false;rollingRecovery=false
  constructor(readonly id:number,chassis:number,readonly track:Kingdom,cue=neutralCue){
   super(chassis,cue)
   this.move(-8-4.6*Math.floor((5-id)/2)+.79*(id%2),id%2?-2.16:2.16)
@@ -69,7 +71,7 @@ export class Run extends Motor{
   const {lo,hi}=this.track.bounds(this.track.at(start),via)
   this.move(start,this.track.sky(start)>=82&&this.track.sky(start)<154?-3:(hi+lo)/2,via)
   this.snag=0
-  this.speed=13
+  this.speed=this.id||this.rollingRecovery?13:0
   this.triggerReset()
   this.safety=1.2;this.rescue=.64;this.mistakes++
   this.cue('warn')
@@ -80,7 +82,7 @@ export class Run extends Motor{
   this.airborne=this.wing=this.upper=this.marketDrop=false
   this.plunge=this.offRoad=0
   this.rub=this.draft=this.shield=this.crown=this.springV=this.hang=this.stun=0
-  this.isReversing=false
+  this.facingBack=false
  }
  result(trial:boolean):Result{
   const time=this.finish,place=this.place,medal=trial?timeMedal(time):raceMedal(place)
@@ -272,14 +274,26 @@ export class Race {
  // A held flare belongs to the wing. Require a fresh squeeze to brake
  // on the road so a landing never turns lift into a skid or reverse.
  private holdingLift=false
+ private holdingGas=false
+ private unlockIfReleased(k:Controls){
+  if(k.a<=.2&&k.b<=.2&&k.down<=triggerThreshold&&k.d<=.2&&k.c<=.25)this.me.locked=false
+ }
  human(k:Controls,p:Preferences):Command{
   const d=this.me
-  // A physical trigger can rest just above zero. A released trigger
-  // must also release the pause lock and leave the brakes at zero.
-  const down=k.down>.03?k.down:0
-  if(!down)this.holdingLift=false
-  else if(d.wing)this.holdingLift=true
-  if(k.a<=.2&&k.b<=.2&&!down&&k.c<=.25)d.locked=false
+  // Either physical trigger can rest a little above zero. A resting
+  // trigger must not launch a parked kart or hold the pause lock.
+  const up=k.up>triggerThreshold?k.up:0
+  const down=k.down>triggerThreshold?k.down:0
+  const gas=autoThrottle(p)?1:up
+  const stop=k.d>.2
+  d.rollingRecovery=gas>0&&!stop&&!down
+  if(!down||k.tapDown)this.holdingLift=false
+  if(d.wing&&down)this.holdingLift=true
+  // Carry the accelerator through takeoff at level trim. A new key press
+  // dives, while the analogue trigger and touch buttons retain direct pitch.
+  if(!k.gasKey||k.tapUp)this.holdingGas=false
+  if(!d.wing&&k.gasKey)this.holdingGas=true
+  this.unlockIfReleased(k)
   if(k.tapB&&!d.locked)d.armed=true
   if(!d.locked&&k.c>.25&&!d.returning&&!d.rescue){
    d.restore()
@@ -293,9 +307,14 @@ export class Race {
    const weight=clamp(.72-.31*Math.abs(turn))
    turn=mix(turn,help.turn,weight)
   }
-  // In the air the automatic throttle holds trim. Up dives and down flares.
-  return {turn,gas:d.wing?k.up:p.throttle?1:k.up,brake:d.locked||(!d.wing&&this.holdingLift)?0:down,
-   drift:!d.locked&&k.a>.2,item:!d.locked&&k.b>.2}
+  const actions={turn,drift:!d.locked&&k.a>.2,item:!d.locked&&k.b>.2}
+  if(d.wing)return {...actions,gas:this.holdingGas?0:up,brake:d.locked?0:down}
+  if(d.locked)return {...actions,gas:stop||down?0:gas,brake:0}
+  const brake=this.holdingLift?0:down
+  const reverse=brake>0&&k.reverseKey
+  if(stop||reverse&&up)return {...actions,gas:0,brake:1,pedal:'stop'}
+  if(reverse)return {...actions,gas:0,brake:1,pedal:'reverse'}
+  return {...actions,gas,brake}
  }
  private award(d:Run,k:number){
   const roll=d.token?this.reserveRoll():this.random()
@@ -393,7 +412,8 @@ export class Race {
   if(this.trial||d.finish)return
   const u=mod(d.s,this.course.length)
   if(d.token&&!d.left)d.left=charges(d.token)
-  if(d.token&&input.item&&d.armed)this.spend(d)
+  // Don't spend a speed item into a held stop or reverse pedal.
+  if(d.token&&input.item&&d.armed&&!(input.pedal&&basePrize(d.token)===1))this.spend(d)
   d.armed=!input.item
   d.itemTime+=DT
   if(!d.reserve&&!d.via&&d.lift<2.9)for(const [a,s] of this.course.crates.entries()){
@@ -418,11 +438,13 @@ export class Race {
    }
   }
  }
- private wake(d:Run){
+ private wake(d:Run,k:Command){
   if(this.trial)return
   const near=this.field.some(o=>o!==d&&!o.finish&&o.s-d.s>2.43&&o.s-d.s<13&&Math.abs(d.d-o.d)<1.56&&o.via===d.via&&Math.abs(d.y-o.y)<4.9&&!o.plunge)
   d.draftWait=decay(d.draftWait)
-  if(near&&!d.draftWait&&d.speed>19&&!d.airborne){
+  if(k.pedal){
+   d.tow=d.slipstream=0
+  }else if(near&&!d.draftWait&&d.speed>19&&!d.airborne){
    d.slipstream=Math.min(.82,d.slipstream+DT)
    d.tow=.35
   }else{
@@ -531,7 +553,7 @@ export class Race {
    if(!d.id)this.say('Back on track')
   }
  }
- private junction(d:Run,s:number,progress:number){
+ private junction(d:Run,s:number,progress:number,k:Command){
   const c=this.course
   const next=c.fork(progress)
   if(!next){d.via=undefined;return}
@@ -545,8 +567,10 @@ export class Race {
   if(next===canopy){
    if(d.s>d.marketLock+60){
     d.sails++;d.marketLock=d.s
-    d.burst(2,1.93)
-    if(!d.id)this.say('Canopy boost!')
+    if(!k.pedal){
+     d.burst(2,1.93)
+     if(!d.id)this.say('Canopy boost!')
+    }
    }
   }else{
    d.courts++
@@ -571,12 +595,15 @@ export class Race {
   }
   const s=d.s,nose=d.nose,wasAir=d.airborne
   d.rescue=decay(d.rescue);d.horn=decay(d.horn);d.smack=decay(d.smack);d.padTime=decay(d.padTime)
-  this.wake(d);this.collectibles(d,k)
+  this.wake(d,k);this.collectibles(d,k)
   // Keep steering, braking, boundaries and rescues under normal control.
   // Crown reduces the grass penalty and protects the driver from attacks.
   if(d.crown&&!d.finish&&!d.snag){
-   d.boost=Math.max(d.boost,d.crown)
-   d.boostStage=3
+   // Protection continues while parked. Resume the boost on throttle.
+   if(d.speed>0||k.gas){
+    d.boost=Math.max(d.boost,d.crown)
+    d.boostStage=3
+   }
    d.offRoad*=.25
   }
   d.advance(k)
@@ -598,7 +625,7 @@ export class Race {
    d.restore();return
   }
   const progress=mod(d.s,c.length)
-  this.junction(d,s,progress)
+  this.junction(d,s,progress,k)
   const wind=progress-c.windmill
   if(d.wing&&wind>=0&&wind<116){
    // The hillside updraft follows the S bend. The pilot controls lateral
@@ -668,6 +695,7 @@ export class Race {
    if(d.s<s||d.speed<5.5||pad.kind!=='turbo'&&progress-(d.s-s)>end)continue
    d.padTime=1.35;d.lastPad=j
    if(pad.kind==='turbo'){
+    if(k.pedal)continue
     d.burst(1,.89)
     if(pad===c.express&&!d.id)this.say('Express mail!')
     if(pad===flowerPad&&!d.id)this.say('Flower power!')
@@ -700,9 +728,12 @@ export class Race {
    if(!d.id)this.say('Missed gate')
    return
   }
-  d.isReversing=(d.s<s&&d.speed<-.1)||Math.cos(d.heading-p.yaw)<-.32
-  if(d.isReversing&&d.s<s-.045)d.stuck+=DT
-  if(d.id&&d.isReversing&&this.tick%126===0)d.restore()
+  // Backing up with the kart facing down the course is a normal manoeuvre.
+  // Only a genuinely wrong heading should trigger the wrong-way warning.
+  d.facingBack=Math.cos(d.heading-p.yaw)<-.32
+  const retreat=d.facingBack||d.s<s&&d.speed<-.1
+  if(retreat&&d.s<s-.045)d.stuck+=DT
+  if(d.id&&retreat&&this.tick%126===0)d.restore()
   d.badge=decay(d.badge)
  }
  private separate(d:Run,distance:number){
@@ -757,6 +788,8 @@ export class Race {
  step(keys:Controls,prefs:Preferences,driver?:Command){
   this.tick++
   if(this.tick<=0){
+   // The grid freezes the cars, but a release after a pause still counts.
+   this.unlockIfReleased(keys)
    if(this.tick===0)this.cue('go')
    else if(this.tick%43===0)this.cue('count')
    return

@@ -7,13 +7,10 @@ type Props={engine:React.RefObject<Engine|null>;deadzone:number}
 export function Steering({engine,deadzone}:Props){
   const surface=useRef<HTMLDivElement>(null)
   const thumb=useRef<Thumb|null>(null)
-  // Position the two layers directly. Neither the React tree nor the
-  // simulation has to redraw just to follow a moving finger.
-  function place(zone:HTMLDivElement,grip:Thumb,x:number,y:number){
+  // Only the knob moves while this pointer owns the wheel.
+  function moveKnob(zone:HTMLDivElement,grip:Thumb,x:number,y:number){
     const {base,id}=grip
     const {dx,dy,turn}=deflect(base,x,y,deadzone)
-    zone.style.setProperty('--pivot-x',base.x+'px')
-    zone.style.setProperty('--pivot-y',base.y+'px')
     zone.style.setProperty('--throw-x',dx+'px')
     zone.style.setProperty('--throw-y',dy+'px')
     zone.dataset.direction=turn<0?'left':turn>0?'right':'neutral'
@@ -64,14 +61,16 @@ export function Steering({engine,deadzone}:Props){
       const base=anchor(x,y,Math.min(rect.height,rect.width*2))
       zone.setPointerCapture(e.pointerId)
       thumb.current={id:e.pointerId,base,width:zone.clientWidth,height:zone.clientHeight,left:rect.left,top:rect.top}
+      zone.style.setProperty('--pivot-x',base.x+'px')
+      zone.style.setProperty('--pivot-y',base.y+'px')
       zone.style.setProperty('--reach',base.reach+'px')
       zone.dataset.down='yes'
-      place(zone,thumb.current,x,y)
+      moveKnob(zone,thumb.current,x,y)
     }}
     onPointerMove={e=>{
       const grip=thumb.current
       if(!grip||grip.id!==e.pointerId)return
-      place(e.currentTarget,grip,e.clientX-grip.left,e.clientY-grip.top)
+      moveKnob(e.currentTarget,grip,e.clientX-grip.left,e.clientY-grip.top)
     }}
     onPointerUp={e=>lift(e.pointerId)}
     onPointerCancel={e=>{e.stopPropagation();lift(e.pointerId)}}

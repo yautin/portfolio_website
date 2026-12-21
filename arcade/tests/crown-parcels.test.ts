@@ -43,14 +43,15 @@ test('all ten regular items are drawable, with a safe opening and more speed in 
 })
 
 test('a real steering line earns a single and a triple at 30, 60 and 144 Hz',()=>{
+ const touch=defaultPrefs(true)
  function run(hz:number){
   const r=new Race(course,0,false),d=r.me,clock=new Clock()
   const events:number[][]=[]
-  const left=axis(.195,prefs.deadzone)
+  const left=axis(.195,touch.deadzone)
   for(let frame=0;frame<hz*15;frame++)clock.advance(frame*1000/hz,()=>{
    if(r.tick>=711)return
    const press=r.tick>=681&&r.tick<688||[690,696,702].includes(r.tick)
-   r.step({...neutral(),left,b:+press},prefs)
+   r.step({...neutral(),left,b:+press},touch)
    if([200,645,681,682,688,691,697,703].includes(r.tick))events.push([r.tick,d.token,d.left,d.reserve,d.uses])
   })
   return events

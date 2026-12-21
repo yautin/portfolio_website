@@ -1,5 +1,5 @@
 .arcade .cp-start .ar-sheet:has(.cp-guide){
- --rail:clamp(14px,3vw,24px);width:min(718px,calc(100% - 24px));max-width:none;height:min(512px,100dvh - 26px);
+ --rail:clamp(14px,3vw,24px);width:min(718px,calc(100% - 24px));max-width:none;height:min(562px,100dvh - 26px);
  max-height:none;padding:0;overflow:hidden;background:linear-gradient(154deg,#273d78,#142147 72%);color:var(--butter);
  border:3px solid var(--butter);border-radius:24px;box-shadow:0 6px 0 #0e162b,0 18px 90px #0006;user-select:text;-webkit-user-select:text
 }
@@ -44,6 +44,11 @@
  .cp-guide section{max-width:400px;justify-self:center}
  .cp-guide h3{font-size:23px;margin-top:10px}
  .cp-guide th,.cp-guide td{height:34px}
+ .cp-page:has(.cp-keys){align-content:space-between;row-gap:12px}
+ .cp-keys tbody th{height:clamp(34px,10dvh - 40px,43px)}
+ .cp-keys + section .cp-frame{float:right;width:46%;margin:0 0 6px 12px}
+ .cp-keys + section h3{margin-top:0;font-size:21px}
+ .cp-keys + section p+p{clear:both;margin-top:9px}
 }
 @media(max-width:430px),(max-height:516px){
  .cp-start .ar-sheet:has(.cp-guide) .ar-sheet-top{margin-block:4px}

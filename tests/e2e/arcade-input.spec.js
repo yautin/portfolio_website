@@ -136,6 +136,7 @@ test('two touch controls can be held, cancelled and used after rotating, includi
   await expect(page.locator('.pad-up')).toBeVisible()
   await expect(page.locator('.pad-left')).toBeVisible()
   await expect(stick).toHaveCount(0)
+  await expectRacingKeys(page,['a','b','down','up'])
   const left=await point('left',1)
   const drift=await point('a',2)
   await gesture('touchStart',left)
@@ -226,6 +227,14 @@ test('the Crownpaw field guide explains each route and scrolls on a short gamepa
     expect(await guide.locator('.cp-guide [role=group]').evaluate(el=>el.scrollWidth-el.clientWidth)).toBe(0)
     expect(await pane.evaluate(el=>el.scrollWidth-el.clientWidth)).toBe(0)
   }
+  if(isMobile){
+    await expect(pane).toContainText('The base stays put until you lift')
+    await expect(pane).toContainText('Hold Brake past a stop to reverse')
+    for(const [width,height] of [[360,740],[390,844]]){
+      await page.setViewportSize({width,height})
+      await expect.poll(()=>pane.evaluate(el=>el.scrollHeight-el.clientHeight)).toBe(0)
+    }
+  }
   await press(1)
   await expect(guide).toHaveCount(0)
   await crownSetup(page)
@@ -234,7 +243,149 @@ test('the Crownpaw field guide explains each route and scrolls on a short gamepa
   await expect(page.locator('.cp-cars strong')).toContainText('Firefly')
 })
 
-test('a saved drift remap keeps Crownpaw recovery available',async({page})=>{
+const motion=page=>page.evaluate(()=>{
+  const {tick,driver:{x,z,speed}}=window.arcadeMonitor().session
+  return {tick,x,z,speed}
+})
+
+async function desktopGrid(page,drive,reverse,brake){
+  await crownSetup(page,{mode:'Time trial'})
+  await button(page,'Race now').click()
+  await expect(page.locator('.cp-lap')).toBeVisible()
+  await expect(page.locator('.ar-controls')).toHaveCount(0)
+  const pedals=page.getByRole('note',{name:'Driving controls'})
+  await expect(pedals.locator('kbd')).toHaveText([drive,'↑',reverse,'↓',brake])
+}
+
+async function holdPedal(page,key,sign){
+  await page.keyboard.down(key)
+  await expect.poll(async()=>sign*(await motion(page)).speed,{message:key,intervals:[40]}).toBeGreaterThan(3)
+  const indicator=page.getByRole('img',{name:'Reverse'})
+  if(sign<0)await expect(indicator).toBeVisible()
+  else await expect(indicator).toHaveCount(0)
+}
+
+// Check the actual grid position after the lights go out. At a stop, wait
+// longer than the hold that would select reverse on a combined brake pedal.
+async function expectStationary(page){
+  const before=await motion(page)
+  expect(before.speed).toBe(0)
+  await page.waitForFunction(t=>window.arcadeMonitor().session.tick>=t,
+    Math.max(0,before.tick)+45,{timeout:10000})
+  const after=await motion(page)
+  expect(after.speed).toBe(0)
+  expect(after.x).toBeCloseTo(before.x,4)
+  expect(after.z).toBeCloseTo(before.z,4)
+  await expect(page.locator('.cp-pace b')).toHaveText('0')
+  await expect(page.getByRole('img',{name:'Reverse'})).toHaveCount(0)
+}
+
+test('Crownpaw waits on the desktop grid and H stops and holds both forward and reverse',async({page,isMobile})=>{
+  test.skip(isMobile,'Desktop pedal defaults')
+  await page.addInitScript(()=>localStorage.setItem('arcade:settings:1',
+    JSON.stringify({derby:true,throttle:true,touch:false})))
+  await page.goto('/fun/crownpaw-grand-prix')
+  await desktopGrid(page,'W','S','H')
+  expect((await motion(page)).tick).toBeLessThan(0)
+  await expectStationary(page)
+  for(const [key,sign] of [['w',1],['s',-1],['ArrowUp',1],['ArrowDown',-1]]){
+    await holdPedal(page,key,sign)
+    // Keep the direction pressed so coasting to rest cannot pass this test.
+    await page.keyboard.down('h')
+    await expect.poll(async()=>(await motion(page)).speed,{intervals:[40]}).toBe(0)
+    await expectStationary(page)
+    await page.keyboard.up(key)
+    await page.keyboard.up('h')
+  }
+})
+
+test('Crownpaw honours a pedal held through loading and forgets released controls',async({page,isMobile})=>{
+  test.skip(isMobile,'Desktop pedals')
+  await page.goto('/fun/crownpaw-grand-prix')
+  await crownSetup(page,{mode:'Time trial'})
+  const pack='**/crown/kingdom.pack'
+  let release
+  const blocked=new Promise(resolve=>{release=resolve})
+  await page.route(pack,async route=>{await blocked;await route.continue()},{times:1})
+  try{
+    const loading=page.waitForRequest(pack)
+    await button(page,'Race now').click()
+    await loading
+    await expect(button(page,'Cancel')).toBeFocused()
+    await page.keyboard.press('s')
+    await page.keyboard.down('w')
+  }finally{release()}
+  await expect(page.locator('.cp-pedals')).toBeVisible()
+  expect((await motion(page)).speed).toBe(0)
+  await page.waitForFunction(()=>window.arcadeMonitor().session.tick>=40)
+  expect((await motion(page)).speed).toBeGreaterThan(3)
+  // A straight run wedges the kart against the outer rail. At zero
+  // speed more throttle alone won't free it, so the hint must switch.
+  await page.waitForFunction(()=>{
+    const {snag,speed}=window.arcadeMonitor().session.driver
+    return snag&&speed===0
+  })
+  await expect(page.locator('.cp-notice')).toHaveText('Steer away from the rail')
+  await page.keyboard.down('ArrowRight')
+  await expect.poll(async()=>(await motion(page)).speed).toBeGreaterThan(1)
+  await page.keyboard.up('ArrowRight')
+  await page.keyboard.up('w')
+})
+
+test('a desktop with a secondary touchscreen still waits for the accelerator',async({page,isMobile})=>{
+  test.skip(isMobile,'Desktop primary pointer')
+  await page.addInitScript(()=>{
+    const media=window.matchMedia.bind(window)
+    window.matchMedia=query=>query.replaceAll(' ','')==='(any-pointer:coarse)'?media('all'):media(query)
+  })
+  await page.goto('/fun/crownpaw-grand-prix')
+  await desktopGrid(page,'W','S','H')
+  await expectStationary(page)
+  await holdPedal(page,'ArrowUp',1)
+  await page.keyboard.up('ArrowUp')
+})
+
+test('Crownpaw reserves auto-accelerate for touch and keeps arrow controls after pedal remaps',async({page,isMobile})=>{
+  test.skip(isMobile,'Desktop pedal remapping')
+  await page.goto('/fun/crownpaw-grand-prix')
+  await button(page,'Settings').click()
+  const settings=page.getByRole('dialog')
+  const touch=settings.getByRole('switch',{name:'Touch controls'})
+  const automatic=settings.getByRole('switch',{name:/Auto-accelerate/})
+  await expect(touch).not.toBeChecked()
+  await expect(automatic).toHaveCount(0)
+  await touch.check()
+  await expect(automatic).toBeChecked()
+  await touch.uncheck()
+  await expect(automatic).toHaveCount(0)
+  await button(settings,'Controls').click()
+  await button(settings,'Throttle / dive · W').click()
+  await page.keyboard.press('i')
+  await button(settings,'Brake · H').click()
+  await page.keyboard.press('s')
+  await expect(button(settings,'Reverse / flare · H')).toBeVisible()
+  await button(settings,'Done').click()
+  await page.reload()
+  await desktopGrid(page,'I','H','S')
+  await page.keyboard.down('w')
+  await expectStationary(page)
+  await page.keyboard.up('w')
+  await holdPedal(page,'i',1)
+  await page.keyboard.down('s')
+  await expect.poll(async()=>(await motion(page)).speed).toBe(0)
+  await page.keyboard.press('p')
+  await button(page,'Resume').click()
+  // Releasing just the brake after pausing must not revive the old throttle.
+  await page.keyboard.up('s')
+  await expectStationary(page)
+  await page.keyboard.up('i')
+  for(const [key,sign] of [['h',-1],['ArrowUp',1],['ArrowDown',-1]]){
+    await holdPedal(page,key,sign)
+    await page.keyboard.up(key)
+  }
+})
+
+test('a saved drift remap keeps Crownpaw recovery available',async({page,isMobile})=>{
   await page.goto('/fun/crownpaw-grand-prix')
   await button(page,'Settings').click()
   const settings=page.getByRole('dialog')
@@ -257,12 +408,14 @@ test('a saved drift remap keeps Crownpaw recovery available',async({page})=>{
   await crownSetup(page)
   await button(page,'Race now').click()
   await expect(page.locator('.cp-lap')).toBeVisible()
-  await expect.poll(()=>page.evaluate(()=>window.arcadeMonitor().session.driver.speed)).toBeGreaterThan(5)
+  if(!isMobile)await page.keyboard.down('w')
+  await expect.poll(()=>page.evaluate(()=>window.arcadeMonitor().session.driver.speed),{timeout:10000}).toBeGreaterThan(5)
+  if(!isMobile)await page.keyboard.up('w')
   await page.keyboard.press('Space')
   await expect.poll(()=>page.evaluate(()=>window.arcadeMonitor().session.driver.mistakes)).toBe(1)
 })
 
-test('clicking sound returns Space to Crownpaw drifting and Tab still operates the button',async({page})=>{
+test('clicking sound returns Space to Crownpaw drifting and Tab still operates the button',async({page,isMobile})=>{
   await page.goto('/fun/crownpaw-grand-prix')
   await crownSetup(page)
   await button(page,'Race now').click()
@@ -270,12 +423,14 @@ test('clicking sound returns Space to Crownpaw drifting and Tab still operates t
   const stage=page.locator('.ar-stage')
   await button(page,'Mute sound').click()
   await expect(stage).toBeFocused()
-  await expect.poll(()=>page.evaluate(()=>window.arcadeMonitor().session.driver.speed)).toBeGreaterThan(16)
+  if(!isMobile)await page.keyboard.down('w')
+  await expect.poll(()=>page.evaluate(()=>window.arcadeMonitor().session.driver.speed),{timeout:10000}).toBeGreaterThan(16)
   await page.keyboard.down('d')
   await page.keyboard.down('Space')
   await expect(page.getByRole('meter',{name:'Drift boost'})).toBeVisible()
   await page.keyboard.up('Space')
   await page.keyboard.up('d')
+  if(!isMobile)await page.keyboard.up('w')
   await expect(button(page,'Enable sound')).toBeVisible()
   await page.keyboard.press('Tab')
   await expect(button(page,'Enable sound')).toBeFocused()
@@ -321,9 +476,12 @@ test('Crownpaw spins both slots, promotes the reserve and spends a triple once p
   await page.emulateMedia({reducedMotion:isMobile?'reduce':'no-preference'})
   await page.goto('/fun/crownpaw-grand-prix')
   await crownSetup(page)
-  // A slight left stick input with auto-accelerate takes Colomba through
-  // the first two rows of crystals. Use only the normal controller and touch APIs.
-  await page.evaluate(()=>{window.testPad.axes[0]=-.195})
+  // A slight left input takes Colomba through both rows of crystals.
+  // Hold RT on desktop and let the touch profile accelerate on its own.
+  await page.evaluate(touch=>{
+    window.testPad.axes[0]=-.195
+    if(!touch)window.testPad.buttons[7]={pressed:true,value:1}
+  },isMobile)
   await button(page,'Race now').click()
   const wheel=page.locator('.cp-hold > .cp-wheel')
   const primary=wheel.locator('.cp-item:not(.cp-reserve)')
@@ -545,7 +703,14 @@ async function touchInput(page){
   const stick=page.locator('.ar-stick')
   const origin=async (along=.5,down=.73)=>{
     const {x,y,width,height}=await stick.boundingBox()
-    return {x:Math.round(x+width*along),y:Math.round(y+height*down),id:1}
+    return {x:x+width*along,y:y+height*down,id:1}
+  }
+  const base=stick.locator('.ar-stick-base')
+  const expectBaseAt=async thumb=>{
+    await expect(base).toBeVisible()
+    const {x,y,width,height}=await base.boundingBox()
+    expect(x+width/2).toBeCloseTo(thumb.x,1)
+    expect(y+height/2).toBeCloseTo(thumb.y,1)
   }
   const point=async (action,id)=>{
     const {x,y,width,height}=await page.locator('.pad-'+action).boundingBox()
@@ -554,9 +719,9 @@ async function touchInput(page){
   }
   const gesture=(type,...touchPoints)=>client.send('Input.dispatchTouchEvent',{type,touchPoints})
   const start=async side=>{
-    const base=await origin()
-    const steer={...base,x:base.x+(side==='left'?-60:60)}
-    await gesture('touchStart',base)
+    const thumb=await origin()
+    const steer={...thumb,x:thumb.x+(side==='left'?-60:60)}
+    await gesture('touchStart',thumb)
     await gesture('touchMove',steer)
     await gesture('touchStart',steer,await point('a',2))
     await expect(stick).toHaveAttribute('data-direction',side)
@@ -564,12 +729,39 @@ async function touchInput(page){
     return steer
   }
   const sample=key=>page.evaluate(key=>window.arcadeMonitor().session.driver[key],key)
-  return {client,point,gesture,start,sample,origin,stick}
+  return {client,point,gesture,start,sample,origin,stick,base,expectBaseAt}
+}
+
+async function expectRacingKeys(page,actions){
+  const keys=page.locator('.ar-act .ar-pad')
+  await expect(keys).toHaveCount(actions.length)
+  const targets=await keys.evaluateAll(keys=>keys.map(key=>{
+    const {x,y,width,height,right,bottom}=key.getBoundingClientRect()
+    const fill=getComputedStyle(key).backgroundColor
+    return {
+      action:key.dataset.action,width,height,
+      alpha:parseFloat(fill.split(',')[3]??fill.split('/')[1]??'1'),
+      inBounds:x>=innerWidth/2&&y>=0&&right<=innerWidth&&bottom<=innerHeight,
+      hit:key.contains(document.elementFromPoint(x+width/2,y+height/2))
+    }
+  }))
+  expect(targets.map(key=>key.action).sort()).toEqual([...actions].sort())
+  const drift=targets.find(key=>key.action==='a')
+  expect(drift.width).toBeGreaterThanOrEqual(72)
+  expect(drift.height).toBeGreaterThanOrEqual(70)
+  for(const key of targets){
+    expect(key).toMatchObject({inBounds:true,hit:true})
+    expect(key.alpha,key.action).toBeGreaterThan(0)
+    expect(key.alpha,key.action).toBeLessThan(1)
+    if(key===drift)continue
+    expect(Math.min(key.width,key.height),key.action).toBeGreaterThanOrEqual(60)
+    expect(drift.width*drift.height,key.action).toBeGreaterThan(key.width*key.height)
+  }
 }
 
 test('Crownpaw solo touch layout omits items and releases both thumbs on rotation',async({page,isMobile})=>{
   test.skip(!isMobile,'Uses a touch profile')
-  const {client,gesture,origin,stick,point}=await touchInput(page)
+  const {client,gesture,origin,stick,point,base,expectBaseAt}=await touchInput(page)
   await page.goto('/fun/crownpaw-grand-prix')
   await crownSetup(page,{touch:true,mode:'Time trial'})
   await button(page,'Race now').tap()
@@ -579,17 +771,11 @@ test('Crownpaw solo touch layout omits items and releases both thumbs on rotatio
     await expect(page.locator('.pad-b,.cp-item,.cp-place,.pad-left,.pad-right')).toHaveCount(0)
     await expect.poll(async()=>(await stick.boundingBox()).width).toBeCloseTo(width/2,0)
     await expect(page.locator('[data-down=yes]')).toHaveCount(0)
+    await expect(base).toBeHidden()
     // Rotation must reset the game before the fingers physically lift.
     // End that first CDP contact before reusing its id in landscape.
     if(width===844)await gesture('touchEnd')
-    for(const action of ['a','down']){
-      const hit=await page.locator('.pad-'+action).evaluate(el=>{
-        const rect=el.getBoundingClientRect()
-        return rect.width>=44&&rect.height>=44&&el.contains(document.elementFromPoint(
-          rect.x+rect.width/2,rect.y+rect.height/2))
-      })
-      expect(hit).toBe(true)
-    }
+    await expectRacingKeys(page,['a','down'])
     const thumb=await origin(.38,.44)
     await gesture('touchStart',thumb)
     await expect(stick).toHaveAttribute('data-direction','neutral')
@@ -598,17 +784,126 @@ test('Crownpaw solo touch layout omits items and releases both thumbs on rotatio
     await expect(stick).toHaveAttribute('data-direction','left')
     await gesture('touchStart',left,await point('down',2))
     await expect(page.locator('.pad-down')).toHaveAttribute('data-down','yes')
+    await expectBaseAt(thumb)
     if(width===844)await gesture('touchEnd')
   }
   await client.detach()
 })
 
-test('Crownpaw floating touch stick follows a thumb and steers proportionally across the midline',async({page,isMobile})=>{
+test('a touch driver can hold Brake to back up and release it to drive',async({page,isMobile})=>{
   test.skip(!isMobile,'Uses native touch events')
-  const {client,gesture,origin,stick,point,sample}=await touchInput(page)
-  const centre=async selector=>{
-    const {x,y,width,height}=await stick.locator(selector).boundingBox()
-    return {x:Math.round(x+width/2),y:Math.round(y+height/2)}
+  const {client,point,gesture,sample,stick,expectBaseAt}=await touchInput(page)
+  await page.setViewportSize({width:320,height:568})
+  await page.goto('/fun/crownpaw-grand-prix')
+  await crownSetup(page,{touch:true,mode:'Time trial'})
+  await button(page,'Race now').tap()
+  await expect(stick).toBeVisible()
+  await button(page,'Pause').tap()
+  await button(page,'Resume').tap()
+  await expect(stick).toBeVisible()
+  const start=(await motion(page)).tick
+  await page.waitForFunction(t=>window.arcadeMonitor().session.tick>t+3,start)
+  expect((await motion(page)).tick).toBeLessThan(0)
+  const brake=await point('down',1)
+  await gesture('touchStart',brake)
+  await expect.poll(()=>sample('speed'),{timeout:10000}).toBeLessThan(-2)
+  await expect(page.locator('.cp-notice')).toHaveText('Reverse')
+  // A fresh steering touch must work where Recover used to pop up.
+  await expect(page.locator('.pad-c')).toHaveCount(0)
+  const thumb={id:2,x:77,y:430}
+  await gesture('touchStart',brake,thumb)
+  await expectBaseAt(thumb)
+  await gesture('touchMove',brake,{...thumb,x:128})
+  await expect(stick).toHaveAttribute('data-direction','right')
+  await expectBaseAt(thumb)
+  expect(await sample('mistakes')).toBe(0)
+  await gesture('touchEnd')
+  await expect.poll(()=>sample('speed')).toBeGreaterThan(2)
+  await expect(page.locator('.cp-notice')).not.toHaveText('Reverse')
+  await expect(page.locator('.pad-c')).toHaveCount(0)
+  await client.detach()
+})
+
+test('Recover leaves the steering half free at the rail with automatic and manual touch controls',async({page,isMobile})=>{
+  test.skip(!isMobile,'Uses native touch events')
+  const {client,gesture,sample,stick,expectBaseAt}=await touchInput(page)
+  await page.setViewportSize({width:320,height:568})
+  await page.goto('/fun/crownpaw-grand-prix')
+  await crownSetup(page,{touch:true})
+  await button(page,'Race now').tap()
+  const recover=page.locator('.pad-c')
+  await expect(recover).toBeVisible({timeout:15000})
+  await expect(page.locator('.cp-notice')).toHaveText('Steer away from the rail')
+  const checkPosition=async below=>{
+    const key=await recover.boundingBox()
+    const next=await page.locator('.pad-'+below).boundingBox()
+    expect(Math.min(key.width,key.height)).toBeGreaterThanOrEqual(60)
+    expect(key.x).toBeGreaterThanOrEqual(page.viewportSize().width/2)
+    expect(key.x).toBeCloseTo(next.x,0)
+    expect(key.y+key.height).toBeLessThan(next.y)
+    expect(await recover.evaluate(el=>{
+      const {x,y,width,height,right,bottom}=el.getBoundingClientRect()
+      return el.contains(document.elementFromPoint(x+width/2,y+height/2))&&el.scrollWidth<=el.clientWidth&&
+        [...document.querySelectorAll('.cp-compass,.cp-place,.ar-act .ar-pad')].every(other=>{
+          const r=other.getBoundingClientRect()
+          return r.left>=right||r.top>=bottom||r.right<=x||r.bottom<=y
+        })
+    })).toBe(true)
+  }
+  await checkPosition('down')
+  const thumb={x:77,y:430,id:1}
+  await gesture('touchStart',thumb)
+  await expectBaseAt(thumb)
+  await expect(stick).toHaveAttribute('data-direction','neutral')
+  await gesture('touchEnd')
+  expect(await sample('mistakes')).toBe(0)
+  await button(page,'Pause').tap()
+  await button(page,'Settings').tap()
+  await page.getByRole('switch',{name:/Auto-accelerate/}).uncheck()
+  await button(page,'Done').tap()
+  await button(page,'Resume').tap()
+  await expect(page.locator('.pad-up')).toBeVisible()
+  await checkPosition('b')
+  await page.setViewportSize({width:568,height:320})
+  await expect.poll(async()=>(await stick.boundingBox()).width).toBeCloseTo(284,0)
+  await checkPosition('up')
+  await recover.tap()
+  await expect.poll(()=>sample('mistakes')).toBe(1)
+  await expect(recover).toHaveCount(0)
+  expect(await sample('speed')).toBe(0)
+  await client.detach()
+})
+
+test('Crownpaw lets a second thumb slide between Drift, Item and Brake on small phones',async({page,isMobile})=>{
+  test.skip(!isMobile,'Uses native touch events')
+  const {client,gesture,start,stick,point}=await touchInput(page)
+  await page.goto('/fun/crownpaw-grand-prix')
+  await crownSetup(page,{touch:true})
+  await button(page,'Race now').tap()
+  await expect(stick).toBeVisible()
+  for(const [width,height] of [[320,568],[568,320]]){
+    await page.setViewportSize({width,height})
+    await expectRacingKeys(page,['a','b','down'])
+    const steer=await start('left')
+    for(const action of ['a','b','down']){
+      if(action!=='a')await gesture('touchMove',steer,await point(action,2))
+      await expect(page.locator('.pad-'+action)).toHaveAttribute('data-down','yes')
+      await expect(page.locator('.ar-act [data-down=yes]')).toHaveCount(1)
+      await expect(stick).toHaveAttribute('data-direction','left')
+      await expectRacingKeys(page,['a','b','down'])
+    }
+    await gesture('touchEnd')
+    await expect(page.locator('[data-down=yes]')).toHaveCount(0)
+  }
+  await client.detach()
+})
+
+test('Crownpaw touch steering stays centred on each touchdown through long diagonal drags',async({page,isMobile})=>{
+  test.skip(!isMobile,'Uses native touch events')
+  const {client,gesture,origin,stick,point,sample,base,expectBaseAt}=await touchInput(page)
+  const knob=async()=>{
+    const {x,y,width,height}=await stick.locator('.ar-stick-knob').boundingBox()
+    return {x:x+width/2,y:y+height/2}
   }
   await page.setViewportSize({width:390,height:844})
   await page.goto('/fun/crownpaw-grand-prix')
@@ -619,19 +914,21 @@ test('Crownpaw floating touch stick follows a thumb and steers proportionally ac
   const thumb=await origin(.45,.6)
   await gesture('touchStart',thumb)
   await expect(stick).toHaveAttribute('data-direction','neutral')
-  expect(await centre('.ar-stick-base')).toEqual({x:thumb.x,y:thumb.y})
+  await expectBaseAt(thumb)
   await gesture('touchMove',{...thumb,x:thumb.x+3,y:thumb.y+50})
   await expect(stick).toHaveAttribute('data-direction','neutral')
+  await expectBaseAt(thumb)
   const partial={...thumb,x:thumb.x+18}
   await gesture('touchMove',partial)
   await expect(stick).toHaveAttribute('data-direction','right')
-  expect((await centre('.ar-stick-knob')).x).toBe(partial.x)
+  expect((await knob()).x).toBeCloseTo(partial.x,1)
   // A second thumb using a driving button cannot steal or release the stick.
   const brake=await point('down',2)
   await gesture('touchStart',partial,brake)
   await expect(page.locator('[data-down=yes]')).toHaveCount(2)
   await gesture('touchEnd',brake)
   await expect(stick).toHaveAttribute('data-down','yes')
+  await expectBaseAt(thumb)
   await expect(page.locator('.pad-down')).not.toHaveAttribute('data-down','yes')
   // Let the wheel settle. Sampling a moving wheel once can mistake the
   // start of a digital turn for a sustained analogue input.
@@ -640,23 +937,51 @@ test('Crownpaw floating touch stick follows a thumb and steers proportionally ac
   const turn=await sample('wheel')
   expect(turn).toBeGreaterThan(.2)
   expect(turn).toBeLessThan(.5)
-  const far={...thumb,x:thumb.x+154}
+  // Cross the screen midpoint and drag much farther than the stick's radius.
+  const far={...thumb,x:370,y:80}
   await gesture('touchMove',far)
   await expect.poll(()=>sample('wheel')).toBeGreaterThan(.9)
-  expect((await centre('.ar-stick-base')).x).toBeGreaterThan(thumb.x+90)
-  // Countersteer without crossing back over the original anchor.
-  await gesture('touchMove',{...far,x:far.x-69})
+  await expectBaseAt(thumb)
+  const full=await knob()
+  expect(full.x).toBeGreaterThan(partial.x)
+  expect(Math.hypot(full.x-thumb.x,full.y-thumb.y)).toBeLessThan((await base.boundingBox()).width/2)
+  // Retracing the drag still turns right until we cross the original centre.
+  await gesture('touchMove',{...thumb,x:thumb.x+80,y:thumb.y+240})
+  await expect(stick).toHaveAttribute('data-direction','right')
+  await expectBaseAt(thumb)
+  await gesture('touchMove',thumb)
+  await expect(stick).toHaveAttribute('data-direction','neutral')
+  await expectBaseAt(thumb)
+  await gesture('touchMove',{...thumb,x:8,y:160})
   await expect(stick).toHaveAttribute('data-direction','left')
-  await expect.poll(()=>sample('wheel')).toBeLessThan(-.45)
+  await expect.poll(()=>sample('wheel')).toBeLessThan(-.9)
+  await expectBaseAt(thumb)
   await gesture('touchEnd')
-  await expect(stick.locator('.ar-stick-base')).toBeHidden()
+  await expect(base).toBeHidden()
+  await expect.poll(async()=>Math.abs(await sample('wheel'))).toBeLessThan(.02)
+
+  // A fresh contact near the bezel centres exactly there, even when the
+  // rim would be partially off screen. Cancellation clears both fingers.
+  const next=await origin(.1,.82)
+  await gesture('touchStart',next)
+  await expect(stick).toHaveAttribute('data-direction','neutral')
+  await expectBaseAt(next)
+  await gesture('touchStart',next,brake)
+  const diagonal={...next,x:330,y:140}
+  await gesture('touchMove',diagonal,brake)
+  await expect(page.locator('[data-down=yes]')).toHaveCount(2)
+  await expect(stick).toHaveAttribute('data-direction','right')
+  await expectBaseAt(next)
+  await gesture('touchCancel')
+  await expect(page.locator('[data-down=yes]')).toHaveCount(0)
+  await expect(base).toBeHidden()
   await expect.poll(async()=>Math.abs(await sample('wheel'))).toBeLessThan(.02)
   await client.detach()
 })
 
 test('a prolonged two-thumb hold cannot select the game and a lost button leaves steering active',async({page,isMobile})=>{
   test.skip(!isMobile,'Uses native touch events')
-  const {client,gesture,origin,stick,point,sample}=await touchInput(page)
+  const {client,gesture,origin,stick,point,sample,expectBaseAt}=await touchInput(page)
   await page.goto('/fun/crownpaw-grand-prix')
   await crownSetup(page,{touch:true})
   await button(page,'Race now').tap()
@@ -665,7 +990,7 @@ test('a prolonged two-thumb hold cannot select the game and a lost button leaves
   await controls.evaluate(el=>el.addEventListener('gotpointercapture',event=>{
     if(event.target===el)el.dataset.activePointer=String(event.pointerId)
   }))
-  const thumb=await origin(.62,.48), steer={...thumb,x:thumb.x-23}
+  const thumb=await origin(.62,.48), steer={...thumb,x:thumb.x-95,y:thumb.y+185}
   const brake=await point('down',2)
   await expect.poll(()=>sample('speed'),{timeout:10000}).toBeGreaterThan(1)
   await gesture('touchStart',thumb)
@@ -675,6 +1000,7 @@ test('a prolonged two-thumb hold cannot select the game and a lost button leaves
   await expect(page.locator('[data-down=yes]')).toHaveCount(2)
   // Hold past the browser's default long-press delay.
   await page.waitForTimeout(820)
+  await expectBaseAt(thumb)
   expect(await page.evaluate(()=>String(getSelection()))).toBe('')
   for(const query of ['.ar-stage canvas','.cp-lap','.ar-stick','.pad-down']){
     const guarded=await page.locator(query).first().evaluate(el=>
@@ -687,6 +1013,7 @@ test('a prolonged two-thumb hold cannot select the game and a lost button leaves
   await gesture('touchMove',steer,{...brake,y:brake.y+8})
   await expect(page.locator('.pad-down')).not.toHaveAttribute('data-down','yes')
   await expect(stick).toHaveAttribute('data-direction','left')
+  await expectBaseAt(thumb)
   await expect.poll(()=>sample('wheel')).toBeLessThan(-.25)
   await gesture('touchEnd')
   await expect(page.locator('[data-down=yes]')).toHaveCount(0)
@@ -723,6 +1050,7 @@ test('Crownpaw kart multitouch discards charged drift on cancel or rotation and 
   await button(page,'Race now').tap()
   await expect(page.locator('.pad-a')).toBeVisible()
   await expect(page.locator('.pad-b')).toBeVisible()
+  await expectRacingKeys(page,['a','b','down'])
   await charge()
   await gesture('touchCancel')
   await expect(page.locator('[data-down=yes]')).toHaveCount(0)
@@ -733,6 +1061,7 @@ test('Crownpaw kart multitouch discards charged drift on cancel or rotation and 
   await button(page,'Restart race').tap()
   await expect(page.locator('.pad-a')).toBeVisible()
   await expect.poll(()=>page.locator('.ar-stage canvas').evaluate(c=>c.width/c.height)).toBeGreaterThan(2)
+  await expectRacingKeys(page,['a','b','down'])
   await charge()
   await gesture('touchEnd')
   await expect(page.locator('[data-down=yes]')).toHaveCount(0)

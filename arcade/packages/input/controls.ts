@@ -1,6 +1,6 @@
 import type {Action,Controls,GameMeta,Preferences} from '../platform/types'
 import {clamp} from '../platform/math'
-import {binding} from '../platform/settings'
+import {actions,binding} from '../platform/settings'
 
 export const neutral=():Controls=>({left:0,right:0,up:0,down:0,a:0,b:0,c:0,d:0})
 export const keyName=(key:string)=>key.replace(/^Key|^Digit/,'').replace('ShiftLeft','Shift').replace('ShiftRight','R Shift')
@@ -31,16 +31,33 @@ export class Input {
   private steering?:number
   private turn=0
   private taps=new Set<Action>()
+  private pedalTaps=new Set<'up'|'down'>()
   private startWasDown=false
   private itemWasDown=false
   private connected?:number
   padActive=false
   private root=new AbortController()
-  active=false
+  private phase:'loading'|'playing'|'inactive'='loading'
+  get active(){return this.phase==='playing'}
+  set active(playing:boolean){
+    // Only a pedal still held when the initial grid opens can carry over.
+    // Pause, restart, failure and the results screen all clear the input.
+    if(!playing||this.phase!=='loading')this.reset()
+    this.phase=playing?'playing':'inactive'
+  }
   constructor(private game:GameMeta, public prefs:Preferences, private pause:()=>void) {
     const opts={signal:this.root.signal}
     window.addEventListener('keydown',e=>{
-      if(!this.active||e.metaKey||e.altKey||e.ctrlKey) return
+      if(e.metaKey||e.altKey||e.ctrlKey)return
+      if(!this.active){
+        // Key repeat cannot recover a down event lost while the course loads.
+        // Keep Space available to the loading screen's Cancel button.
+        if(this.phase==='loading'&&this.game.id==='long-dog-grand-prix'&&!e.repeat&&!e.defaultPrevented&&e.code!=='Space'){
+          const action=this.resolve(e.code)
+          if(action==='up'||action==='down'||action==='d')this.held.add(e.code)
+        }
+        return
+      }
       if(this.game.id==='cell-sentinels'&&e.defaultPrevented)return
       if(e.code==='Escape' || e.code==='KeyP') {
         if(!e.repeat)this.pause()
@@ -52,8 +69,13 @@ export class Input {
       if(a) {
         if(e.code==='Space'&&e.target instanceof HTMLElement&&e.target.closest('button, input, select, a'))return
         e.preventDefault()
-        if(!e.repeat)this.held.add(e.code)
-        if (!e.repeat)this.taps.add(a)
+        if(!e.repeat){
+          if(this.game.id==='long-dog-grand-prix'&&(a==='up'||a==='down')){
+            // The arrow and its letter are aliases for a single pedal.
+            if(!this.keyHeld(a))this.pedalTaps.add(a)
+          }else this.taps.add(a)
+          this.held.add(e.code)
+        }
       }
     },opts)
     window.addEventListener('keyup',e=>{this.held.delete(e.code)},opts)
@@ -73,6 +95,10 @@ export class Input {
       const key=binding(this.game,this.prefs,a)
       if(key===code||arrows[a]===code||(key==='ShiftLeft'&&code==='ShiftRight'))return a
     }
+  }
+  private keyHeld(action:Action){
+    for(const key of this.held)if(this.resolve(key)===action)return true
+    return false
   }
   press(id:number,a:Action){
     if(!this.active)return
@@ -96,7 +122,7 @@ export class Input {
     this.release({pointerId})
     if(!action)return
     for(const other of this.fingers.values())if(other===action)return
-    for(const key of this.held)if(this.resolve(key)===action)return
+    if(this.keyHeld(action))return
     this.taps.delete(action)
     return action
   }
@@ -112,6 +138,17 @@ export class Input {
     for(const key of this.held){
       const a=this.resolve(key)
       if(a) values[a]=1
+    }
+    // Capture keyboard intent before touch and gamepad pedals merge into
+    // the same levels. A tap can begin and end between two physics ticks.
+    if(this.game.id==='long-dog-grand-prix'){
+      // A quick release and re-press can request a dive or a brake
+      // without a neutral sample between the two key presses.
+      if(this.pedalTaps.has('up')){values.tapUp=true;values.up=1}
+      if(this.pedalTaps.has('down')){values.tapDown=true;values.down=1}
+      this.pedalTaps.clear()
+      if(values.up)values.gasKey=true
+      if(values.down)values.reverseKey=true
     }
     for(const a of this.fingers.values())values[a]=1
     // An up and a second down can land between successive physics ticks.
@@ -129,7 +166,7 @@ export class Input {
       this.startWasDown=pressed
       const x=axis(pad.axes[0]||0,this.prefs.deadzone)
       if(Math.abs(x)>.1||pad.buttons.some(b=>b.pressed))this.padActive=true
-      for(const a of Object.keys(values) as Action[]){
+      for(const a of actions){
         if(padIndex[a]!==menuButton)values[a]=Math.max(values[a],pad.buttons[padIndex[a]]?.value||0)
       }
       values.left=Math.max(values.left,-x)
@@ -154,6 +191,6 @@ export class Input {
     }
     return values
   }
-  reset(){this.steering=undefined;this.turn=0;this.held.clear();this.fingers.clear();this.taps.clear();this.itemWasDown=false}
-  destroy(){this.root.abort();this.reset();this.active=false}
+  reset(){this.steering=undefined;this.turn=0;this.held.clear();this.fingers.clear();this.taps.clear();this.pedalTaps.clear();this.itemWasDown=false}
+  destroy(){this.root.abort();this.active=false}
 }

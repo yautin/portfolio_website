@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "arcade/apps/long-dog-grand-prix/crown/crown.css"
+        ],
+        "createdAt": "2026-12-21T18:27:18.971Z",
+        "reason": "Agent review of portrait and landscape race captures: the touch buttons have a complete 2px border. Bottom and top inset shadows give the released and pressed states distinct depth."
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "arcade/packages/ui/player.css"
+        ],
+        "createdAt": "2026-12-21T18:27:37.650Z",
+        "reason": "Agent review of the race captures: the circular steering knob has a complete 2px rim. Its lower inset shadow makes the moving thumb control appear raised above the fixed ring."
+      }
+    ]
+  }
+}
