@@ -11,7 +11,9 @@ export const cars=[
  {kind:'ATV',width:1.08,top:32.5,accel:11.3,rate:.99,grip:.89,weight:1.34,dirt:.83,glide:.96}
 ] as const
 export type Car=typeof cars[number]
-export interface Command{turn:number;gas:number;brake:number;drift:boolean;item:boolean}
+// Touch and controller share a brake that selects reverse after a hold.
+// Keyboard pedals distinguish a deliberate reverse from a stop.
+export interface Command{turn:number;gas:number;brake:number;pedal?:'stop'|'reverse';drift:boolean;item:boolean}
 export const gas:Command={turn:0,gas:1,brake:0,drift:false,item:false}
 export const spark=(power:number)=>power>=1.76?3:power>=1.06?2:power>=.46?1:0
 export const neutralCue:Cue=()=>{}
@@ -40,6 +42,7 @@ export class Motor implements Motion {
  cancel(){
   this.resetGrip()
   this.wheel=this.omega=this.steer=this.brakeTime=0
+  this.reverse=false
   this.held=true
  }
  burst(stage=1,time=[0,.74,1.29,1.92][stage]){
@@ -95,7 +98,7 @@ export class Motor implements Motion {
   const braking=clamp(k.brake)
   this.throttle=braking>.01?0:clamp(k.gas)
   this.brake=braking
-  this.brakeTime=braking>.35&&!this.airborne?this.brakeTime+DT:0
+  this.brakeTime=braking>.35&&!this.airborne&&!k.pedal?this.brakeTime+DT:0
   if(!braking)this.reverse=false
   const canSlide=!this.stun&&!this.airborne&&this.speed>9&&!braking&&!this.lostGrip
   if(!k.drift)this.held=false
@@ -153,8 +156,12 @@ export class Motor implements Motion {
    this.pitch=approach(this.pitch,-.058+.164*braking-.096*k.gas,4.6,DT)
   }else if(!this.airborne){
    if(braking){
-    if(this.speed<.15&&this.brakeTime>.45)this.reverse=true
-    this.speed=Math.max(this.reverse?-8:0,this.speed-braking*DT*(this.reverse?11:29))
+    if(k.pedal)this.reverse=k.pedal==='reverse'&&this.speed<=0
+    else if(this.speed<.15&&this.brakeTime>.45)this.reverse=true
+    const stop=braking*DT*29
+    if(this.reverse)this.speed=Math.max(-8,this.speed-braking*DT*11)
+    else if(k.pedal==='stop'&&this.speed<0)this.speed=Math.min(0,this.speed+stop)
+    else this.speed=Math.max(0,this.speed-stop)
     this.boost=0
    }else{
     const v=this.speed
@@ -167,7 +174,8 @@ export class Motor implements Motion {
     else{
      const accel=gas*(boost?24:car.accel*(1-.54*clamp(v/max)**2))
      const drag=(1-gas)*(4.1+.134*v)+(this.side?3.9:3.48*this.wheel*this.wheel)
-     const hill=12*Math.sin(this.tilt)
+     // Slopes affect a rolling kart, but cannot launch a parked one.
+     const hill=v||gas?12*Math.sin(this.tilt):0
      this.speed=v>max?approach(v,max,this.offRoad?4.5:1.89,DT):clamp(v+DT*(accel-drag-hill),0,max)
     }
    }

@@ -99,15 +99,16 @@ test('drifts require a corner, release once, countersteer widens the arc, brake 
  }
 })
 
-test('automatic throttle stops at an unattended bend and manual throttle holds the grid',()=>{
+test('touch auto throttle stops at an unattended bend and manual throttle holds the grid',()=>{
  const r=new Race(road,0,true)
- for(let j=0;j<999;j++)r.step(neutral(),{...prefs,throttle:false})
+ const touch=defaultPrefs(true)
+ for(let j=0;j<999;j++)r.step(neutral(),prefs)
  assert.equal(r.me.speed,0)
  assert.ok(r.me.s<0)
- for(let j=0;j<3000;j++)r.step(neutral(),prefs)
+ for(let j=0;j<3000;j++)r.step(neutral(),touch)
  assert.ok(r.me.s>40&&r.me.s<200)
  assert.ok(r.me.snag)
- r.step({...neutral(),left:1},prefs)
+ r.step({...neutral(),left:1},touch)
  assert.equal(r.me.snag,0)
 })
 

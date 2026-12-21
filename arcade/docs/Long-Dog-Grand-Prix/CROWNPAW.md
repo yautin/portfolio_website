@@ -1,6 +1,6 @@
 # Crownpaw Kingdom
 
-21 December 2026 · Crownpaw Grand Prix · local review on `feature/arcade`
+22 December 2026 · Crownpaw Grand Prix · local review on `feature/arcade`
 
 [Play Crownpaw](http://127.0.0.1:4250/fun/crownpaw-grand-prix) · [Compare the course and audition the score](http://127.0.0.1:4239/kingdom/) · [Before and after](http://127.0.0.1:4239/kingdom/enamel/) · [Driver review](http://127.0.0.1:4239/cast/teams/) · [Glider review](http://127.0.0.1:4239/cast/teams/#gliders) · [Watch the drivers and items](http://127.0.0.1:4239/kingdom/encore/) · [Local verification](../QA/CROWNPAW-REVIEW.md)
 
@@ -28,15 +28,20 @@ Crownpaw has one start and finish line and a 1.83 km main route. The distance yo
 | --- | --- | --- | --- |
 | Steer | A / D or left / right | Left stick or directional pad | Drag on the left half |
 | Drift | Hold Space and turn | Hold A and turn | Hold Drift with the other thumb |
-| Throttle or dive | W or up | RT | Gas with manual throttle, Dive in flight |
-| Brake, reverse or flare | S or down | LT | Brake or Lift |
+| Drive or dive | W or ↑ | RT | Automatic by default, Gas with manual throttle, Dive in flight |
+| Reverse or lift | S or ↓ | Hold LT | Hold Brake past a stop, Lift in flight |
+| Brake | H | Y | Brake |
 | Use item | E | X | Item |
 | Recover | R | B | Recover when facing back or caught |
 | Pause | Escape or P | Start | Pause |
 
-**On a phone**, put a thumb anywhere on the left half. Slide sideways to turn. The base follows a long swipe so you can change direction quickly. Lift to centre the wheel. Keep steering with one thumb and drift or use an item with the other. Under **Settings**, adjust the **Stick dead zone** or choose **Touch steering → Arrows**. [Mobile and race checks](../QA/ENAMEL.md)
+**On desktop**, the kart waits at the grid until you give it gas. You can hold W or ↑ while the course loads to start on Go. Release to coast. Hold S or ↓ to slow through a stop and reverse. A yellow R beside the speed shows when you are backing up. H brakes in either direction. Pressing both directions together also stops the kart. The countdown shows your current bindings.
 
-Acceleration is automatic on the ground by default. In flight, leave the throttle alone for neutral trim. A flare helps reach a distant landing. To brake after a flare, release and squeeze again. Open Controls for illustrated tips on driving, gliding, routes, items and medals. Remap keys and turn on steering assistance, low graphics or reduced effects in Settings.
+**On a phone**, touch anywhere on the left half to set the centre. Slide sideways to turn. The ring stays where you started, even after a long swipe. Slide back to the centre to straighten up. Lift and touch again to pick a new centre. The steering thumb can stay down while the other thumb moves between the translucent buttons. Gold shows which button is held. In **Settings**, adjust **Stick dead zone**, choose **Touch steering → Arrows** or turn off **Auto-accelerate** to add a Gas button. [Controls demo](http://127.0.0.1:4239/kingdom/enamel/#controls) · [Input checks](../QA/CONTROLS.md)
+
+**At a rail**, steer away or hold Brake to back up. On touchscreens, tap **Recover** on the right to return to the road if you get stuck or face the wrong way. Sliding across it from another button keeps your current action.
+
+**In flight**, keep holding W or ↑ through takeoff for a level glide. Release and press again to dive. Use S or ↓ for lift. Release Lift after landing before braking or backing up. Touch and controller players can adjust pitch directly. Open Controls for illustrated tips on driving, gliding, routes, items and medals. Remap keys and turn on steering assistance, low graphics or reduced effects in Settings.
 
 - **Slide through a bend.** Steer in to tighten the line. Countersteer to widen it. Release on blue, amber or pink sparks to spend the charge. A straight exit makes the boost a little longer. Braking cancels the slide.
 - **Pass in traffic.** Tuck in behind a rival, then leave the wake. A short burst helps you complete the pass.

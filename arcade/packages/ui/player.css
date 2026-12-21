@@ -179,8 +179,8 @@
 .ar-drive .ar-pad[data-down]{background:#dd2c48}
 .ar-drive .ar-curtain .ar-primary{background:#ffe16a;border-radius:16px;box-shadow:0 4px 0 #ac6d34;color:#222344}
 
-/* Thumb-relative steering for Crownpaw. The touch surface stays
-   put when the base slides under the finger, including across the midline. */
+/* Each press fixes a new origin. The knob can travel one reach from
+   centre and still fit inside the ring, even on a 320px screen. */
 .ar-stick{
   position:absolute;inset:0 50% 0 0;pointer-events:auto;touch-action:none;
   color:#fff9df;cursor:default;isolation:isolate
@@ -200,8 +200,8 @@
 .ar-stick-base{
   display:none;align-items:center;justify-content:space-between;
   position:absolute;left:0;top:0;transform:translate3d(var(--pivot-x),var(--pivot-y),0) translate(-50%,-50%);
-  width:calc(var(--reach) * 2.85);aspect-ratio:1;padding-inline:calc(var(--reach) * .31);
-  border:2px solid #fff6d4d6;border-radius:50%;background:radial-gradient(circle,#1827545c 55%,#182655a3 76%);
+  width:calc(var(--reach) * 3.6);aspect-ratio:1;padding-inline:calc(var(--reach) * .31);
+  border:2px solid #fff6d4d6;border-radius:50%;background:radial-gradient(circle,#18275438 38%,#1826558c 78%);
   box-shadow:inset 0 0 0 3px #12204d55,0 2px 4px #06133963;
 }
 .ar-stick[data-down] .ar-stick-base{display:flex}
@@ -211,10 +211,10 @@
 .ar-stick-base i{width:11%;height:11%;filter:drop-shadow(0 1px 2px #18234c)}
 .ar-stick[data-direction=left] i:first-child,.ar-stick[data-direction=right] i+i{color:#ffdd45;border-width:0 4px 4px 0}
 .ar-stick-knob{
-  display:grid;place-items:center;position:absolute;top:50%;left:50%;width:48%;aspect-ratio:1;
+  display:grid;place-items:center;position:absolute;top:50%;left:50%;width:40%;aspect-ratio:1;
   transform:translate3d(var(--throw-x),var(--throw-y),0) translate(-50%,-50%);
   border-radius:50%;color:#163675;border:2px solid #fff6d4;
-  background:linear-gradient(#fffbe6,#ffdd6b 75%);box-shadow:inset 0 -3px #ed8d32,0 3px #172a59bf,0 5px 10px #091b4688
+  background:linear-gradient(#fffbe6dc,#ffdd6bb8 75%);box-shadow:inset 0 -3px #ed8d32ae,0 3px #172a598f,0 5px 10px #091b4666
 }
 .ar-stick-knob svg{display:block;width:65%;height:auto}
 @media(max-width:356px){.ar-stick-hint{gap:6px;padding:8px 9px}}

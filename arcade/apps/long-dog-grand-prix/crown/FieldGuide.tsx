@@ -1,7 +1,7 @@
 import {useState} from 'react'
 import {keyName} from '../../../packages/input/controls'
-import {binding} from '../../../packages/platform/settings'
-import type {Preferences} from '../../../packages/platform/types'
+import {autoThrottle,binding} from '../../../packages/platform/settings'
+import type {Action,Preferences} from '../../../packages/platform/types'
 import {Sheet} from '../../../packages/ui/Settings'
 import {title} from '../../../packages/long-dog-grand-prix/crown/info'
 import {targetLabels} from '../../../packages/long-dog-grand-prix/crown/rules'
@@ -27,13 +27,15 @@ const places=['1st','2nd or 3rd','4th to 6th']
 const Frame=({shot}:{shot:number})=><span className="cp-frame" aria-hidden="true" style={{backgroundPosition:'center '+shot*100/6+'%'}}/>
 
 function Drive({prefs}:{prefs:Preferences}){
- const key=(name:'left'|'right'|'up'|'down'|'a'|'b'|'c')=>keyName(binding(title,prefs,name))
+ const key=(name:Action)=>keyName(binding(title,prefs,name))
+ const stick=prefs.touch&&prefs.steering!=='buttons'
  const keys=[
   ['Steer',key('left')+' / '+key('right'),prefs.steering==='buttons'?'← / →':'Drag left side','Stick'],
+  ['Drive / dive',key('up')+' / ↑',autoThrottle(prefs)?'Auto / Dive':'Gas / Dive','RT'],
+  ['Reverse / lift',key('down')+' / ↓','Hold Brake / Lift','LT'],
+  ['Brake',key('d'),'Brake','Y'],
   ['Drift',key('a'),'Drift','A'],
   ['Use item',key('b'),'Item','X'],
-  ['Gas / dive',key('up'),prefs.throttle?'Dive':'Gas / Dive','RT'],
-  ['Brake / lift',key('down'),'Brake / Lift','LT'],
   ['Recover',key('c'),'Recover','B'],
   ['Pause','P / Esc','Ⅱ','Start']
  ]
@@ -46,15 +48,17 @@ function Drive({prefs}:{prefs:Preferences}){
   </table>
   <section>
    <Frame shot={0}/>
-   <h3>Drift for a boost</h3>
-   {prefs.touch&&prefs.steering!=='buttons'&&<p>Touch anywhere on the left half and slide sideways. The farther you slide, the tighter you turn. Lift to centre.</p>}
-   <p>Hold <b>Drift</b> as you turn. Steer the other way to widen the arc. Release on <b className="cp-cyan">blue</b>, <b>amber</b> or <b className="cp-rose">pink</b> sparks. Each stage gives a longer boost.</p>
+   <h3>{stick?'Steer and drift':'Drift for a boost'}</h3>
+   {stick&&<p>Drag sideways on the left half to turn. The base stays put until you lift. Touch again to move it.</p>}
+   <p>Hold <b>Drift</b> as you turn. Steer the other way to go wider. Release on <b className="cp-cyan">blue</b>, <b>amber</b> or <b className="cp-rose">pink</b> sparks. Each stage gives a longer boost.</p>
   </section>
-  <p className="cp-note">{prefs.throttle?'Acceleration is automatic.':'Hold the gas to accelerate.'} {prefs.touch?'Recover appears when you get stuck.':'The arrow keys also work.'} Change assists and keys in Settings.</p>
+  <p className="cp-note">{prefs.touch?
+   <>{autoThrottle(prefs)?'Auto-accelerate is on.':<>Hold <b>Gas</b> to drive.</>} Hold <b>Brake</b> past a stop to reverse. <b>Recover</b> appears when you get stuck.</>:
+   <>Hold <b>{key('up')}</b> or <b>↑</b> to drive. Release to coast. Hold <b>{key('down')}</b> or <b>↓</b> to slow down and reverse. <b>{key('d')}</b> stops you in either direction. Change keys in Settings.</>}</p>
  </>
 }
 
-function Flight(){
+function Flight({prefs}:{prefs:Preferences}){
  return <>
   <section>
    <Frame shot={1}/>
@@ -66,7 +70,8 @@ function Flight(){
    <h3>The Sky Falls</h3>
    <p>Aim left for the wide quay or follow the rings right to boost along the gold skyway. For <b>Express Mail</b>, bank far right and dive early onto the red strip.</p>
   </section>
-  <p className="cp-note">Each ride has its own glider. Brake for lift or use the gas to dive. Release both to glide.</p>
+  <p className="cp-note">{prefs.touch?'Hold Dive to descend or Lift to stay aloft.':
+   <>Hold the accelerator through takeoff to glide. Release and press <b>{keyName(binding(title,prefs,'up'))}</b> or <b>↑</b> again to dive. Use <b>{keyName(binding(title,prefs,'down'))}</b> or <b>↓</b> for lift.</>} Release both for a level glide.</p>
  </>
 }
 
@@ -93,7 +98,7 @@ export function FieldGuide({prefs,close}:{prefs:Preferences;close:()=>void}){
    <div role="group" aria-label="Racing tips">{topics.map((topic,i)=>
     <button key={topic} aria-pressed={step===i} onClick={()=>select(i)}>{topic}</button>)}</div>
    <div className="cp-page" key={step} aria-label={topics[step]} role="region" tabIndex={0} data-pad-scroll="">
-    {step===0?<Drive prefs={prefs}/>:step===1?<Flight/>:step===2?<Routes/>:step===3?<>
+    {step===0?<Drive prefs={prefs}/>:step===1?<Flight prefs={prefs}/>:step===2?<Routes/>:step===3?<>
      <section>
       <Frame shot={3}/>
       <h3>Break a crystal</h3>

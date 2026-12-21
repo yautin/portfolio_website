@@ -69,12 +69,15 @@ async function dragStick(side){
       await page.mouse.down()
     }
     await wait('.ar-stick[data-down=yes][data-direction=neutral] .ar-stick-base')
-    for(const [direction,dx] of [['right',60],['left',-22]]){
+    const reach=await stick.evaluate(e=>parseFloat(e.style.getPropertyValue('--reach')))
+    for(const [direction,dx] of [['right',19],['right',115],['left',-22]]){
       if(touch)await send('touchMove',dx)
       else await page.mouse.move(x+dx,y,{steps:4})
       await wait('.ar-stick[data-direction='+direction+']')
       const knob=await stick.locator('.ar-stick-knob').boundingBox()
-      assert.ok(Math.abs(knob.x+knob.width/2-x-dx)<2,side+' steering knob follows drag')
+      const ring=await stick.locator('.ar-stick-base').boundingBox()
+      assert.ok(Math.hypot(ring.x+ring.width/2-x,ring.y+ring.height/2-y)<1,side+' steering base remains anchored')
+      assert.ok(Math.abs(knob.x+knob.width/2-x-Math.min(reach,dx))<2,side+' steering knob tracks within the ring')
     }
   }finally{
     if(touch){
@@ -277,7 +280,15 @@ async function play(side) {
   if(await page.locator('.ar-transport').count()){
     assert.equal(await page.evaluate(()=>typeof window.arcadeMonitor),'undefined','Debug monitor in static build')
     if(race)await wait('.cp-dash .cp-lap')
-    await page.keyboard.down(race?'w':'d')
+    // Check the two startup defaults independently. Sending W on a touch
+    // profile would let a broken auto-accelerate setting pass unnoticed.
+    const driveKey=race?(mobile?null:'w'):'d'
+    if(race&&!mobile){
+      await wait('.cp-pedals')
+      await page.locator('.cp-notice').getByText(/to accelerate/).waitFor()
+      assert.equal(await page.locator('.cp-pace b').innerText(),'0','Desktop moved on its own')
+    }
+    if(driveKey)await page.keyboard.down(driveKey)
     await page.waitForTimeout(race?3780:720)
     if(race&&mobile)await dragStick(side)
     if(race){
@@ -286,7 +297,7 @@ async function play(side) {
       assert.equal(await page.locator('.cp-right .cp-place,.cp-right .cp-compass').count(),2)
     }
     await record(side+'-live')
-    await page.keyboard.up(race?'w':'d')
+    if(driveKey)await page.keyboard.up(driveKey)
     await press('Pause')
     await wait('.ar-curtain')
     await record(side+'-pause')

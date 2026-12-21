@@ -24,7 +24,9 @@ The packed course contains 371 parts with 3,358 placements. The final file measu
 
 ## Touch steering
 
-- Place a thumb on the left half. A light sideways drag trims the line. A longer drag reaches full lock and moves the base so the thumb can turn back without retracing a long swipe. Lift to straighten up. **Settings → Touch steering → Arrows** restores the fixed controls. **Stick dead zone** adjusts sensitivity near the centre.
+[Current controls and retest](CONTROLS.md) · The next pass anchored the joystick at touchdown and enlarged the pedals. The [demo](http://127.0.0.1:4239/kingdom/enamel/#controls) and bike links now show the new layout. The measurements below document the earlier course pass.
+
+- **Settings → Touch steering → Arrows** restores the fixed controls. **Stick dead zone** adjusts sensitivity near the centre.
 - Separate pointer captures let the second thumb hold Drift, brake, use an item or adjust flight. Cancelling a hold discards the charge. The live surface suppresses selection, dragging and long-press callouts. The rest of the portfolio keeps normal text selection.
 - Chrome touch events on the built site covered 320 × 568, 390 × 844, 428 × 926, 667 × 375, 844 × 390 and 1024 × 768. Checks included different origins, light and full deflection, simultaneous holds, a direction change, release, rotation, pause, switching back to arrows and long-press selection. WebKit checked styles, event prevention and a touch tap.
 - The iPhone 17 Pro simulator exposed two additional issues in an iOS 26.5 WKWebView. Drift could stay down after rotation and the browser sometimes omitted the click after a Pause tap. Resizing now cancels held controls and lifting a finger over Pause works even if that click never arrives. Repeated native gestures cleared both steering and Drift on rotation. Eight follow-up Pause taps worked on the first try. Dragging off the button cancelled it. Neither the game nor the HUD selected text on a long hold.

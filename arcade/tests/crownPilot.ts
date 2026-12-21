@@ -38,7 +38,10 @@ export function controller(race:Race,spacing:number,drift=true,phase=0,line:Line
    }
   }
   const keys=neutral()
-  keys.up=plan.gas;keys.down=plan.brake;keys.a=+!!(plan.drift&&drift);keys.b=+plan.item
+  // Supply the same full trigger the touch assist gives on the ground.
+  // The two profiles still share one trace, including analog pitch in flight.
+  keys.up=d.wing?plan.gas:1
+  keys.down=plan.brake;keys.a=+!!(plan.drift&&drift);keys.b=+plan.item
   const turn=Math.round(plan.turn*1000)/1000
   const x=axis(.86*turn+Math.sign(turn)*.14,.14)
   keys.right=Math.max(0,x);keys.left=Math.max(0,-x)

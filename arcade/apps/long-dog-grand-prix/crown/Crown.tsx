@@ -12,6 +12,7 @@ import {startingPair} from '../../../packages/long-dog-grand-prix/crown/fleet'
 import {cast,machines,signature,crownBook,title,rememberBest,recordKey} from '../../../packages/long-dog-grand-prix/crown/info'
 import {matchingLine} from '../../../packages/long-dog-grand-prix/crown/recording'
 import {Dash} from './Dash'
+import {DriveKey} from './DriveKey'
 import {Timing} from './Timing'
 import {Tiles} from './Tiles'
 import {cards,theme,stages,modes,type Step} from './board'
@@ -203,7 +204,7 @@ export default function Crown(props:GameProps){
  },[])
  const enter=(launch:Launch)=>setPlay({launch:warning?{...launch,ghost:false}:launch,audio:unlockAudio(),at:performance.now()})
  if(play)return <Player key={play.at} {...play} game={title} prefs={prefs} setPrefs={setPrefs}
-   book={best} Dashboard={Dash} ResultPanel={Timing} exit={exit} retry={()=>enter(start)} save={r=>{
+   book={best} Dashboard={Dash} PadFace={DriveKey} ResultPanel={Timing} exit={exit} retry={()=>enter(start)} save={r=>{
     if(play.launch.generation!==generation)return
     const {stored,book}=rememberBest(play.launch,r,best)
     save(values=>({...values,[key]:{book,stored}}))

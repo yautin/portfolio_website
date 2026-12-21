@@ -37,6 +37,29 @@
 .cp-lead{padding:.56em .67em;font-size:.91em}
 .cp-pace{font-size:3em;text-align:left;transform-origin:bottom left}
 .cp-pace b{font-weight:800}
+.cp-pace em{
+ display:inline-block;vertical-align:.16em;margin-right:.36em;padding:.17em .29em;
+ font-size:.64em;font-style:normal;line-height:1;letter-spacing:0;color:var(--blue);
+ background:var(--honey);-webkit-text-stroke:0;border-radius:.25em
+}
+.cp-pedals{
+ position:absolute;left:50%;bottom:var(--bt);translate:-50% 0;display:flex;gap:1.2em;
+ padding:.72em 1.12em;border-radius:2em;box-shadow:var(--shadow);
+ font-size:clamp(13px,1.12vw,18px);font-weight:700;background:#142350df;color:var(--butter)
+}
+.cp-pedals span{display:flex;gap:.32em;align-items:center}
+.cp-pedals kbd{
+ min-width:1.75em;padding:.34em;text-align:center;border-radius:.45em;background:var(--butter);
+ color:var(--blue);box-shadow:0 .14em #cabb94;font:inherit
+}
+.cp-pedals span:first-child kbd{background:var(--honey);box-shadow:0 .14em #cb761e}
+@media(max-width:640px){
+ .cp-pedals{gap:.9em;font-size:12px}
+ .cp-pedals kbd+kbd{display:none}
+}
+@media(max-height:420px) and (max-width:640px){
+ .cp-pedals span:not(:first-child){display:none}
+}
 .cp-pace span{font-size:.41em;letter-spacing:.01em;text-transform:uppercase;color:#ffda69;-webkit-text-stroke:.198em var(--rim);margin-left:.19em}
 .cp-pace div{margin-top:.41em;font-size:.41em;letter-spacing:.018em;-webkit-text-stroke:.168em var(--rim);text-transform:uppercase}
 .cp-compass{width:clamp(115px,14.3vw,253px);height:min(22dvh,12vw);overflow:visible;filter:drop-shadow(0 2px 3px #1010398a)}
@@ -97,24 +120,92 @@
 .cp-photo strong{font-size:clamp(12px,3.8vw,16px);padding:.42em 1em;color:white;border-radius:32px;background:var(--blue)}
 @keyframes cp-count{from{scale:.46;opacity:.19}to{scale:1;opacity:1}}
 @keyframes cp-pop{from{scale:.71}to{scale:1}}
-.cp-player .ar-controls{--gap:9px}
-.cp-player .ar-pad{
- font-weight:700;font-size:clamp(12px,1.12vw,19px);border:2px solid #fff6e4c7;background:#131b42cf;
- box-shadow:0 3px 0 #1725528f;pointer-events:auto}
-.cp-player .ar-pad.pad-a,.cp-player .ar-pad.pad-up{background:#c51237de;border-color:#ffecd6;color:white}
-.cp-player .ar-pad.pad-b{color:var(--blue);background:#fff5d9ed}
-.cp-player .ar-pad[data-down]{background:var(--honey);color:#101c41;translate:0 2px;box-shadow:none}
-.cp-player .ar-recover{position:absolute;left:var(--sx);bottom:calc(var(--bt) + var(--key) * 1.24 + 9px)}
+/* The steering surface owns the left half. On narrow screens the
+   other half becomes a pair of generous thumb columns. Keep the
+   right column fixed when Dive joins the controls at takeoff. */
+.cp-player.has-touch{
+ --pad-side:max(env(safe-area-inset-right) + 6px,clamp(11px,2.65vw,40px));
+ --pad-bottom:max(env(safe-area-inset-bottom) + 6px,clamp(13px,4.3dvh,46px));
+ --pad-gap:clamp(8px,1.7vmin,14px);
+ --pad-width:min(clamp(176px,50dvh,274px),50vw - var(--pad-side) - 3px);
+ --pad-main:clamp(72px,20.5dvh,112px);
+ --pad-top:clamp(60px,17.6dvh,90px);
+ --pad-type:clamp(17px,4.6dvh,23px)
+}
+.cp-player.has-touch .ar-transport{background:#fff9e5ca}
+.cp-player.has-touch .ar-transport .ar-icon{width:clamp(44px,11vmin,48px);height:clamp(44px,11vmin,48px)}
+.cp-player.has-touch .ar-transport svg{width:21px;height:21px}
+.cp-player .ar-stick-hint{
+ /* Leave space for the whole ring when the hint is the first touch. */
+ bottom:max(calc(var(--pad-bottom) + var(--pad-main) * .5 - 19px),clamp(46px,14vmin,75px));
+ min-height:38px;padding-block:6px;
+ background:#111d45a6;font:800 clamp(15px,4.1vmin,20px)/1.1 var(--type);
+ letter-spacing:.035em;text-transform:uppercase
+}
+.cp-player .ar-controls{--gap:var(--pad-gap)}
+.cp-player .ar-act,.cp-player .ar-move{
+ width:var(--pad-width);bottom:var(--pad-bottom);grid-template-columns:45fr 55fr;
+ grid-template-rows:var(--pad-top) var(--pad-main)
+}
+.cp-player .ar-act{right:var(--pad-side)}
 .cp-player .ar-act .pad-up{grid-area:1 / 1}
 .cp-player .ar-act .pad-b{grid-area:1 / 2}
 .cp-player .ar-act .pad-down{grid-area:2 / 1}
 .cp-player .ar-act .pad-a{grid-area:2 / 2}
-.cp-player .ar-pad.pad-c{width:calc(var(--key) * 2 + 8px);height:44px;border-radius:32px}
+.cp-player .ar-move{
+ left:max(var(--pad-side),env(safe-area-inset-left));grid-template-columns:1fr 1fr;grid-template-rows:var(--pad-main)
+}
+.cp-player .ar-controls .ar-pad{
+ --ink:17 29 69;--wash:.59;--edge:#fff9e6ce;
+ box-sizing:border-box;width:100%;height:100%;min-width:0;
+ display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;
+ background-color:rgb(var(--ink)/var(--wash));
+ background-image:linear-gradient(160deg,#ffffff23,transparent 47%,#0b16401c);
+ border:2px solid var(--edge);border-radius:clamp(18px,5vmin,29px);
+ box-shadow:0 0 0 1.5px #0b17495c,0 3px 0 #111c4b77,inset 0 -4px 0 #111d482b;
+ font:800 var(--pad-type)/1 var(--type);text-transform:uppercase;letter-spacing:.025em;
+ color:#fffbed;pointer-events:auto
+}
+.cp-player .ar-pad>*{pointer-events:none}
+.cp-player .ar-pad span{
+ transform:skewX(-8deg);paint-order:stroke fill;-webkit-text-stroke:.115em #101c43b8;
+ text-shadow:0 .08em .1em #0b17496b
+}
+.cp-player .ar-pad svg{
+ width:1.54em;height:1.54em;filter:drop-shadow(0 1.5px 1px #0c1948a6)
+}
+.cp-player .ar-act .pad-a{
+ --ink:195 9 48;--wash:.63;--edge:#fff2d8ed;
+ border-radius:clamp(24px,7.2vmin,43px);font-size:calc(1.22 * var(--pad-type))
+}
+.cp-player .ar-act .pad-up{--ink:0 77 121}
+.cp-player .ar-act .pad-b{
+ --ink:255 250 216;--wash:.62;--edge:#fff5cef2;
+ border-radius:99px;color:var(--dark)
+}
+.cp-player .pad-b span,.cp-player .ar-pad[data-down] span{-webkit-text-stroke:.13em #fff6c48c;text-shadow:none}
+.cp-player .pad-b svg,.cp-player .ar-pad[data-down] svg{filter:drop-shadow(0 1px 1px #fffacbc7)}
+.cp-player .ar-controls .ar-pad[data-down]{
+ --ink:255 191 11;--wash:.72;--edge:#fffce4;
+ color:var(--dark);box-shadow:0 0 0 2px #16255288,inset 0 3px 0 #bc570559,inset 0 0 0 2px #fff7c276
+}
+.cp-player .ar-pad[data-down] svg{transform:translateY(1px) scale(.92)}
+/* Leave the steering half free at the rail. A separate pointer group
+   keeps a slide between the driving buttons from triggering Recover. */
+.cp-player .ar-recover{
+ position:absolute;left:calc(100% - var(--pad-side) - var(--pad-width));
+ width:calc((var(--pad-width) - var(--pad-gap)) * .45);height:var(--pad-top);
+ bottom:calc(var(--pad-bottom) + var(--pad-main) + var(--pad-gap))
+}
+.cp-player .ar-recover:has(~ .ar-act:not(.automatic)){
+ bottom:calc(var(--pad-bottom) + var(--pad-main) + var(--pad-top) + var(--pad-gap) * 2)
+}
+.cp-player .ar-recover .pad-c{--wash:.68;font-size:clamp(14px,4.2vmin,20px)}
+.cp-player .ar-recover svg{width:1.25em;height:1.25em}
 .cp-player.has-touch .cp-right{bottom:auto;top:calc(var(--sy) + 62px);gap:.7em}
 .cp-player.has-touch .cp-compass{width:clamp(100px,15vw,188px);height:min(18dvh,13vw)}
 .cp-player.has-touch .cp-place{font-size:4.65em}
-.cp-player.has-touch .cp-left{bottom:calc(var(--bt) + clamp(77px,11vw,119px))}
-.cp-player.has-touch:has(.ar-recover) .cp-pace{display:none}
+.cp-player.has-touch .cp-left{bottom:calc(var(--pad-bottom) + var(--pad-main) + var(--pad-gap) + 5px)}
 @media(max-width:920px),(max-height:620px){
  .cp-dash{--unit:12px}
  .cp-hold{--slot:clamp(60px,min(10vw,15dvh),86px)}
@@ -158,7 +249,6 @@
 @media(max-height:510px){
  .cp-photo{top:2.7%;gap:4px}
  .cp-photo strong{font-size:12px}
- .cp-player .ar-controls{--key:clamp(46px,12.69dvh,65px)}
  .cp-player .ar-transport .ar-icon{height:40px}
  .cp-notice{top:var(--sy)}
  .cp-notice b{font-size:74px;margin-top:9vh}
@@ -167,7 +257,6 @@
  .cp-player.has-touch .cp-right{top:calc(var(--sy) + 50px)}
  .cp-player.has-touch .cp-compass{width:clamp(74px,13vw,115px);height:20dvh}
  .cp-player.has-touch .cp-place{font-size:clamp(33px,10dvh,49px)}
- .cp-player.has-touch .cp-left{bottom:calc(var(--bt) + 70px)}
  .cp-lap b{font-size:1.22em}.cp-pace{font-size:2.24em}
  .cp-legends>*{font-size:11px}
  .cp-legends{flex-direction:column;align-items:flex-start}
@@ -176,6 +265,43 @@
  .cp-player.has-touch .cp-pace{display:none}
 }
 @media(max-width:356px){.cp-dash{--unit:11px}.cp-drift i{width:2.59em}.cp-notice span{padding:.46em .48em}}
+
+@media(orientation:portrait){
+ .cp-player.has-touch{
+  --pad-side:max(env(safe-area-inset-right) + 6px,clamp(9px,2.8vw,32px));
+  --pad-main:clamp(76px,min(25vw,14.5dvh),116px);
+  --pad-top:clamp(62px,min(20vw,11.75dvh),94px);
+  --pad-type:clamp(17px,4.9vw,24px)
+ }
+ /* With Gas visible, keep the extra row beside the kart. */
+ .cp-player .ar-recover:has(~ .ar-act:not(.automatic)){
+  left:auto;right:var(--pad-side);width:calc((var(--pad-width) - var(--pad-gap)) * .55)
+ }
+ /* Keep the gauge in the space between the reels and Pause. The
+    entire lower half is in reach of a steering or braking thumb. */
+ .cp-player.has-touch .cp-drift{
+  top:calc(var(--sy) + 8px);bottom:auto;left:51%;width:min(27vw,12em)
+ }
+ .cp-player.has-touch .cp-drift i{flex:1;height:.73em}
+ .cp-player.has-touch .cp-drift span{font-size:1.68em}
+ .cp-player.has-touch .cp-dash:not(:has(.cp-hold)) .cp-drift{top:calc(var(--sy) + 60px)}
+}
+@media(orientation:landscape){
+ /* Reserve the middle for the boost meter even with two large cutouts. */
+ .cp-player.has-touch{
+  --pad-width:min(clamp(176px,50dvh,274px),max(142px,50vw - var(--pad-side) - 48px))
+ }
+ .cp-player.has-touch .cp-drift{max-width:calc(100vw - 2 * (var(--pad-side) + var(--pad-width)) - 20px)}
+}
+@media(orientation:landscape) and (max-height:510px){
+ /* Stack the map and rank in the outer column, clear of Recover.
+    Reserve 50px for Pause and 42px for the rank and its spacing. */
+ .cp-player.has-touch .cp-right{gap:4px}
+ .cp-player.has-touch .cp-compass{
+  max-width:calc((var(--pad-width) - var(--pad-gap)) * .55);
+  max-height:calc(100dvh - var(--sy) - 92px - var(--pad-top) - var(--pad-gap) - var(--pad-main) - var(--pad-bottom))
+ }
+}
 
 /* Give the one incoming storm the space usually used by a driving hint. */
 .cp-notice span.cp-gale{

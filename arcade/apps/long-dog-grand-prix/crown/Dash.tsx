@@ -1,7 +1,7 @@
 import {clamp,time} from '../../../packages/platform/math'
 import {winningMargin} from '../../../packages/long-dog-grand-prix/crown/rules'
 import {keyName} from '../../../packages/input/controls'
-import {binding} from '../../../packages/platform/settings'
+import {autoThrottle,binding} from '../../../packages/platform/settings'
 import type {Action,ItemReel,ScoreDisplay} from '../../../packages/platform/types'
 import {prizeIndex,prizeShapes,prizes,rollTicks,strip} from '../../../packages/long-dog-grand-prix/crown/reels'
 import {cast} from '../../../packages/long-dog-grand-prix/crown/fleet'
@@ -92,20 +92,28 @@ export const Dash:typeof Hud=({game,launch,data:d,prefs})=>{
    </strong></div>
  const key=(a:Action,pad:string)=>d.pad?pad:prefs.touch?game.controls[a]![2]:keyName(binding(game,prefs,a))
  const place=d.place||6,m=d.radar
- const instruction=(!prefs.throttle&&!d.speed&&k.count<0?'Hold '+key('up','RT')+' to accelerate':
+ const reverse=(d.speed??0)<-.1
+ const instruction=(d.caption==='stopped'?'':
+   reverse?(prefs.touch&&!d.pad?'Reverse':'Reverse · '+key('d','Y')+' to stop'):
+   d.caption==='steer'?'Steer away from the rail':
+   d.caption==='wrong'?(prefs.touch&&!d.pad?'Wrong way · Tap Recover':'Wrong way · '+key('c','B')+' to recover'):
+   !autoThrottle(prefs)&&!d.speed&&k.count<0?'Hold '+key('up','RT')+(prefs.touch||d.pad?'':' or ↑')+' to accelerate':
    d.caption==='drift'?(prefs.touch&&!d.pad?'Hold Drift in a turn':'Turn + hold '+key('a','A')+' to drift'):
    d.caption==='canopy'?'Right for the roof boost':
    d.caption==='court'?'Right for the shortcut':
    d.caption==='release'?'Release for a boost':
    d.caption==='dive'||d.caption==='mail'?(prefs.touch&&!d.pad?'Dive':key('up','RT')+' · Dive')+
      (d.caption==='mail'?' for Express Mail':' to land'):
-   d.caption==='steer'?'Steer away from the rail':
-   d.caption==='wrong'?'Wrong way · '+key('c','B')+' to recover':
    d.caption==='updraft'?'Fly through the ring':d.caption==='fly'?'Wings ready':d.caption==='right'?'Aim right for the skyway':'')
  // Commit to a route before announcing a drift that paid out at the fork.
  const route=d.caption==='canopy'||d.caption==='court'||d.caption==='dive'||d.caption==='mail'
  const notice=k.count>=0?'':route?instruction:d.message||instruction
  return <div className="cp-dash" data-grid={k.count>0} data-stick={prefs.touch&&prefs.steering!=='buttons'} role="group" aria-label="Game status">
+  {!prefs.touch&&k.count>=0&&!d.speed&&<div className="cp-pedals" role="note" aria-label="Driving controls">
+   <span><kbd>{key('up','RT')}</kbd>{!d.pad&&<kbd>↑</kbd>} Drive</span>
+   <span><kbd>{key('down','LT')}</kbd>{!d.pad&&<kbd>↓</kbd>} Reverse</span>
+   <span><kbd>{key('d','Y')}</kbd> Brake</span>
+  </div>}
   {!launch.trial&&<div className="cp-hold">
    <div className="cp-wheel" aria-live="polite" aria-atomic="true">
     <Slot reel={k.primary} reduce={prefs.reduce}/>
@@ -126,7 +134,7 @@ export const Dash:typeof Hud=({game,launch,data:d,prefs})=>{
   </div>
   <div className="cp-left">
    <div className="cp-pace">
-    <b>{Math.round(Math.abs(d.speed||0)*3.6)}</b><span>km/h</span>
+    {reverse&&<em role="img" aria-label="Reverse">R</em>}<b>{Math.round(Math.abs(d.speed||0)*3.6)}</b><span>km/h</span>
     <div>{k.location}</div>
    </div>
    <div className="cp-lap">
