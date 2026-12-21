@@ -1,27 +1,29 @@
-import {useState,useEffect,useRef,useEffectEvent} from 'react'
+import {useState,useEffect,useCallback,useLayoutEffect,useRef,useEffectEvent} from 'react'
 import {useAudioGate} from './useAudioGate'
 import {useMenuPad} from '../input/menus'
 import {Engine,type Report} from '../platform/engine'
 import {Settings,type Config} from './Settings'
+import {Steering} from './Steering'
 import {Hud} from './Hud'
 import {Keepsake,Results} from './Results'
 import {Icon} from './Icons'
 import {time} from '../platform/math'
-import type {Standing,Action,GameMeta,Launch,Result,RecordBook,ScoreDisplay} from '../platform/types'
+import type {Action,GameMeta,Launch,Result,RecordBook,ScoreDisplay} from '../platform/types'
 import './player.css'
 
 type Props=Config&{
   Dashboard?:typeof Hud;ResultPanel?:typeof Results;launch:Launch;game:GameMeta;audio:AudioContext|null;exit:()=>void
-  book?:RecordBook;advance?:(table:Standing[])=>void
+  book?:RecordBook
   next?:()=>void;ending?:()=>void;retry:()=>void;save:(result:Result)=>void
 }
 const first:ScoreDisplay={time:0,score:0,progress:0,message:''}
-function Touch({game,engine,throttle,flight=false,returnable=false,solo=false}:{
+function Touch({game,engine,throttle,stick,deadzone,flight=false,returnable=false,solo=false}:{
   game:GameMeta;engine:React.RefObject<Engine|null>;throttle:boolean
-  flight?:boolean;returnable?:boolean;solo?:boolean
+  stick:boolean;deadzone:number;flight?:boolean;returnable?:boolean;solo?:boolean
 }){
-  // Keep pointer capture on the original element, even as a thumb rolls
-  // onto the next key. Two fingers can press the same key independently.
+  // Capture on the controls layer. Buttons can change underneath a held
+  // finger when landing or recovering. Two fingers can hold the same key.
+  const field=useRef<HTMLDivElement>(null)
   const held=useRef(new Map<number,HTMLButtonElement>())
   function press(id:number,key:HTMLButtonElement){
     if(held.current.get(id)===key)return
@@ -32,13 +34,37 @@ function Touch({game,engine,throttle,flight=false,returnable=false,solo=false}:{
     key.dataset.down='yes'
     engine.current?.press(id,action)
   }
-  function release(id:number){
+  const release=useCallback((id:number,cancel=false)=>{
     const key=held.current.get(id)
     if(!key)return
     held.current.delete(id)
     if(!Array.from(held.current.values()).includes(key))delete key.dataset.down
-    engine.current?.release(id)
-  }
+    if(cancel)engine.current?.cancelFinger(id)
+    else engine.current?.release(id)
+  },[engine])
+  // On iOS a finger can stay captured through a rotation, then lift over
+  // the new layout. Discard the old hold before it can spend a drift.
+  useLayoutEffect(()=>{
+    const zone=field.current
+    if(!zone||game.id!=='long-dog-grand-prix')return
+    let width=zone.clientWidth,height=zone.clientHeight
+    const observer=new ResizeObserver(()=>{
+      if(width===zone.clientWidth&&height===zone.clientHeight)return
+      width=zone.clientWidth
+      height=zone.clientHeight
+      for(const id of held.current.keys()){
+        release(id,true)
+        if(zone.hasPointerCapture(id))zone.releasePointerCapture(id)
+      }
+    })
+    observer.observe(zone)
+    return ()=>observer.disconnect()
+  },[game.id,release])
+  // A temporary Dive or Recover button can disappear before pointerup.
+  // Keep the steering finger and all keys still on screen independent.
+  useLayoutEffect(()=>{
+    for(const [id,key] of held.current)if(!key.isConnected)release(id,true)
+  },[flight,returnable,throttle,solo,stick,release])
   function control(a:Action){
     const [label,,short]=game.controls[a]!
     const glide=flight&&a==='up'?'Dive':flight&&a==='down'?'Lift':''
@@ -47,13 +73,13 @@ function Touch({game,engine,throttle,flight=false,returnable=false,solo=false}:{
       {a==='left'||a==='right'?<Icon name={a} size={29}/>:glide||short}
     </button>
   }
-  return <div className="ar-controls"
+  return <div className="ar-controls" ref={field}
     onPointerDown={e=>{
       if(!(e.target instanceof Element))return
       const key=e.target.closest<HTMLButtonElement>('button.ar-pad')
       if(!key)return
       e.preventDefault()
-      key.setPointerCapture(e.pointerId)
+      e.currentTarget.setPointerCapture(e.pointerId)
       press(e.pointerId,key)
     }}
     onPointerMove={e=>{
@@ -63,17 +89,17 @@ function Touch({game,engine,throttle,flight=false,returnable=false,solo=false}:{
       if(key&&key.parentElement===current.parentElement)press(e.pointerId,key)
     }}
     onPointerUp={e=>release(e.pointerId)}
-    onPointerCancel={e=>{engine.current?.cancel();release(e.pointerId)}}
-    onLostPointerCapture={e=>{if(held.current.has(e.pointerId))engine.current?.cancel();release(e.pointerId)}}>
+    onPointerCancel={e=>release(e.pointerId,true)}
+    onLostPointerCapture={e=>release(e.pointerId,true)}>
     {returnable&&<div className="ar-recover">{control('c')}</div>}
-    <div className="ar-move">{control('left')}{control('right')}</div>
+    {stick?<Steering engine={engine} deadzone={deadzone}/>:<div className="ar-move">{control('left')}{control('right')}</div>}
     <div className={'ar-act'+(game.id==='long-dog-grand-prix'&&throttle&&!flight?' automatic':'')}>{game.id==='long-dog-grand-prix'?
       <>{control('down')}{!solo&&control('b')}{control('a')}{(!throttle||flight)&&control('up')}</>:
       <>{control('d')}{control('c')}{control('b')}{control('a')}</>}
     </div>
   </div>
 }
-export function Player({Dashboard=Hud,ResultPanel=Results,game,launch,prefs,setPrefs,audio,exit,next,ending,save,retry,book,advance}:Props){
+export function Player({Dashboard=Hud,ResultPanel=Results,game,launch,prefs,setPrefs,audio,exit,next,ending,save,retry,book}:Props){
   const ref=useRef<HTMLDivElement>(null),stage=useRef<HTMLDivElement>(null)
   const controller=useRef<Engine|null>(null)
   const focus=useRef<HTMLButtonElement>(null)
@@ -88,6 +114,22 @@ export function Player({Dashboard=Hud,ResultPanel=Results,game,launch,prefs,setP
   useMenuPad(mode!=='playing'&&(mode!=='loading'||!!launch.kingdom||cells))
   const locked=useAudioGate(audio,mode==='playing')
   const racing=game.id==='long-dog-grand-prix'
+  // iOS may start a selection from the HUD or open a callout on a canvas
+  // even with user-select on the parent. Suppress it only in a live race.
+  // Leave transport clicks, dialogs and the page outside this player alone.
+  useEffect(()=>{
+    const host=ref.current
+    if(!host||!racing||mode!=='playing')return
+    const prevent=(e:Event)=>{if(e.cancelable)e.preventDefault()}
+    const contact=(e:TouchEvent)=>{
+      if(e.target instanceof Element&&e.target.closest('.ar-stage,.ar-controls'))prevent(e)
+    }
+    const guard=new AbortController()
+    const opts={capture:true,passive:false,signal:guard.signal}
+    for(const name of ['selectstart','contextmenu','dragstart'])host.addEventListener(name,prevent,opts)
+    host.addEventListener('touchstart',contact,opts)
+    return ()=>guard.abort()
+  },[racing,mode])
   const level=game.levels[launch.level]
   const currentPrefs=useEffectEvent(()=>prefs)
   // Save rerenders the parent with merged records. Keep the earlier
@@ -145,7 +187,7 @@ export function Player({Dashboard=Hud,ResultPanel=Results,game,launch,prefs,setP
     setPrefs({...prefs,audio:{...prefs.audio,mute:!prefs.audio.mute}})
   }
   const end=mode==='won'||mode==='lost'
-  const playNext=mode==='won'&&(advance&&result?.table?()=>advance(result.table!):next||ending)
+  const playNext=mode==='won'&&(next||ending)
   const resume=()=>controller.current?.resume()
   const restart=()=>controller.current?.restart()
   const retryWave=()=>controller.current?.retryWave()
@@ -162,8 +204,8 @@ export function Player({Dashboard=Hud,ResultPanel=Results,game,launch,prefs,setP
   const resetLabel=cells?'Restart run':racing?'Restart race':'Restart stage'
   const primary=mode==='paused'?resume:mode==='error'?retry:waveRetry?retryWave:playNext||restart
   const primaryLabel=mode==='paused'?'Resume':mode==='error'?'Reload scene':waveRetry?'Retry wave':
-    playNext?racing?'Next race':ending?'See the ending':'Continue':resetLabel
-  return <div className={'ar-player '+(cells?'ar-cell':launch.kingdom?'ar-drive cp-player':racing?'ar-drive':'ar-light')+(prefs.touch?' has-touch':'')} ref={ref} role="region" aria-label={game.title}>
+    playNext?ending?'See the ending':'Continue':resetLabel
+  return <div className={'ar-player '+(cells?'ar-cell':racing?'ar-drive cp-player':'ar-light')+(prefs.touch?' has-touch':'')} ref={ref} role="region" aria-label={game.title}>
     <div ref={stage} className="ar-stage" inert={cells&&mode!=='playing'} tabIndex={-1} role="group" aria-label={level.name+'. '+level.goal.replace(/\.$/,'')+(cells?'. Press P to pause.':'. Press P or Escape to pause.')}/>
     {mode==='playing'&&<>
       {!replay?<Dashboard game={game} data={snapshot} launch={launch} prefs={prefs}/>:<div className="ar-film">Replay · {time(snapshot.time)}</div>}
@@ -181,12 +223,22 @@ export function Player({Dashboard=Hud,ResultPanel=Results,game,launch,prefs,setP
         {document.fullscreenEnabled&&<button type="button" className="ar-icon ar-full" aria-label={full?'Exit fullscreen':'Fullscreen'} onClick={expand}><Icon name={full?'restore':'full'} size={20}/></button>}
         <button type="button" className="ar-icon" aria-label="Pause" aria-keyshortcuts="P Escape"
           onPointerDown={e=>{
+            if(e.pointerType!=='touch')return
             // A second finger doesn't generate a compatibility click during a drift.
-            if((launch.kingdom||cells)&&e.pointerType==='touch'&&!e.isPrimary){e.preventDefault();controller.current?.pause()}
+            if((launch.kingdom||cells)&&!e.isPrimary){e.preventDefault();controller.current?.pause()}
+            else if(launch.kingdom)e.currentTarget.setPointerCapture(e.pointerId)
+          }}
+          onPointerUp={e=>{
+            // WebKit can omit the primary click just after a long hold.
+            // Still let the player drag off the button to cancel.
+            if(!launch.kingdom||e.pointerType!=='touch'||!e.isPrimary||!e.currentTarget.hasPointerCapture(e.pointerId))return
+            const {left,right,top,bottom}=e.currentTarget.getBoundingClientRect()
+            if(e.clientX>=left&&e.clientX<=right&&e.clientY>=top&&e.clientY<=bottom)controller.current?.pause()
           }}
           onClick={()=>controller.current?.pause()}><Icon name="pause" size={19}/></button>
       </div>
       {!cells&&prefs.touch&&!replay&&!snapshot.photo&&<Touch game={game} engine={controller} throttle={prefs.throttle}
+        stick={racing&&prefs.steering!=='buttons'} deadzone={prefs.deadzone}
         solo={launch.kingdom&&launch.trial} flight={snapshot.kingdom?.air} returnable={snapshot.kingdom?.wrong||!!snapshot.kingdom?.snag}/>}
     </>}
     {mode==='loading'&&<div className="ar-loading">

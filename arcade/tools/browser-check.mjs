@@ -51,6 +51,39 @@ const press = async (name,scope=page) => {
   else await target.click()
 }
 const wait = selector=>page.locator(selector).first().waitFor({state:'visible'})
+async function dragStick(side){
+  const stick=page.locator('.ar-stick')
+  await stick.waitFor({state:'visible'})
+  const box=await stick.boundingBox()
+  const x=Math.round(box.x+box.width*.5),y=Math.round(box.y+box.height*.69)
+  // Chrome supports trusted touch drags through CDP. Playwright's touch
+  // API on the other engines only taps, so drag the same pointer surface.
+  const touch=choice==='chrome'?await page.context().newCDPSession(page):null
+  const send=(type,dx=0)=>touch.send('Input.dispatchTouchEvent',{
+    type,touchPoints:type==='touchEnd'?[]:[{x:x+dx,y,id:1}]
+  })
+  try{
+    if(touch)await send('touchStart')
+    else{
+      await page.mouse.move(x,y)
+      await page.mouse.down()
+    }
+    await wait('.ar-stick[data-down=yes][data-direction=neutral] .ar-stick-base')
+    for(const [direction,dx] of [['right',60],['left',-22]]){
+      if(touch)await send('touchMove',dx)
+      else await page.mouse.move(x+dx,y,{steps:4})
+      await wait('.ar-stick[data-direction='+direction+']')
+      const knob=await stick.locator('.ar-stick-knob').boundingBox()
+      assert.ok(Math.abs(knob.x+knob.width/2-x-dx)<2,side+' steering knob follows drag')
+    }
+  }finally{
+    if(touch){
+      await send('touchEnd')
+      await touch.detach()
+    }else await page.mouse.up()
+  }
+  await wait('.ar-stick:not([data-down])')
+}
 async function record(name, check=true){
   await page.evaluate(()=>document.fonts.ready)
   await page.waitForTimeout(260)
@@ -200,7 +233,7 @@ async function links(){
 }
 
 async function play(side) {
-  const race=side!=='tale'
+  const race=side==='race'
   if(race){
     const poster=page.locator('.af-race .af-play')
     if(mobile)await poster.tap()
@@ -208,13 +241,8 @@ async function play(side) {
   }else await page.goto(base+entry('last-lantern').path)
   await wait('.ar-title-tools')
   if(race)await kingdom(page)
-  if(side==='classic'){
-    await press('Classic cups')
-    await wait('.dg-menu')
-    await wait('.dg-scene canvas,.dg-grid [role="alert"]')
-  }
   await record(side+'-title')
-  if(side==='race'){
+  if(race){
     await raceSetup(page,{touch:mobile,record})
     const car=page.locator('.cp-cars strong')
     const first=await car.textContent()
@@ -227,7 +255,7 @@ async function play(side) {
   }
   await press(race?'Controls':'How to play')
   await record(side+'-guide')
-  if(side==='race'){
+  if(race){
     for(const topic of ['Glide','Routes','Items','Medals']){
       await press(topic)
       await wait('.cp-page[aria-label="'+topic+'"]')
@@ -243,16 +271,16 @@ async function play(side) {
     await wait('.ll-fable')
     await record('tale-prologue')
   }
-  if(side==='race'&&!mobile)await page.getByRole('button',{name:'Race now',exact:true}).press('Enter')
+  if(race&&!mobile)await page.getByRole('button',{name:'Race now',exact:true}).press('Enter')
   else await press(race?'Race now':'Start stage')
   await wait('.ar-transport,.ar-curtain')
   if(await page.locator('.ar-transport').count()){
     assert.equal(await page.evaluate(()=>typeof window.arcadeMonitor),'undefined','Debug monitor in static build')
-    if(race)await wait(side==='classic'?'.dog-place':'.cp-dash .cp-lap')
+    if(race)await wait('.cp-dash .cp-lap')
     await page.keyboard.down(race?'w':'d')
     await page.waitForTimeout(race?3780:720)
-    if(race&&mobile)await page.locator('.ar-controls [data-action=right]').tap()
-    if(side==='race'){
+    if(race&&mobile)await dragStick(side)
+    if(race){
       await page.waitForFunction(()=>Number(document.querySelector('.cp-pace b')?.textContent)>0)
       assert.equal(await page.locator('.cp-hold .cp-item').count(),2)
       assert.equal(await page.locator('.cp-right .cp-place,.cp-right .cp-compass').count(),2)
@@ -272,12 +300,7 @@ async function play(side) {
   }
   await press('Back to '+(race?'grid':'chapters'))
   await wait('.ar-title-tools')
-  if(side==='race'){await ready(page);await exitGrid(page)}
-  if(side==='classic'){
-    await wait('.dg-scene canvas')
-    await press('Crownpaw Kingdom')
-    await kingdom(page)
-  }
+  if(race){await ready(page);await exitGrid(page)}
   await press('Arcade')
   await wait('.af-bill')
   await posterFocus(race?'long-dog-grand-prix':'last-lantern')
@@ -310,7 +333,7 @@ try{
     await record('race-trailer')
     await press('Close trailer')
   }
-  for(const side of raceOnly?['race','classic']:['race','classic','tale']){
+  for(const side of raceOnly?['race']:['race','tale']){
     try{await play(side)}
     catch(e){
       errors.push(String(e).slice(0,600))

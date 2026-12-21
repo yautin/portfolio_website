@@ -4,7 +4,7 @@ import {gameIds,type Action,type GameMeta,type Preferences} from './types'
 const key='arcade:settings:1'
 export const defaultPrefs=(touch=false,reduce=false):Preferences=>({
   audio:{master:.86,music:.89,fx:.84,ambience:.76,mute:false,soft:false},touch,
-  quality:'auto',reduce,assist:false,throttle:true,sensitivity:1,deadzone:.14,bindings:{}
+  quality:'auto',steering:'stick',reduce,assist:false,throttle:true,sensitivity:1,deadzone:.14,bindings:{}
 })
 export const actions:Action[]=['left','right','up','down','a','b','c','d']
 export const supported=(k:string)=>/^(Key[A-OQ-Z]|Digit[0-9]|ShiftLeft|ShiftRight|Space|Comma|Period|Slash|Semicolon|Quote|BracketLeft|BracketRight|Minus|Equal)$/.test(k)
@@ -14,6 +14,7 @@ export function preferences(data:unknown,defaults=defaultPrefs()){
   const p=data as Partial<Preferences>
   const result={...defaults,audio:{...defaults.audio},bindings:{...defaults.bindings}}
   for(const k of ['touch','reduce','assist'] as const)if(typeof p[k]==='boolean')result[k]=p[k]
+  if(p.steering==='buttons'||p.steering==='stick')result.steering=p.steering
   if('derby' in p && typeof p.throttle==='boolean')result.throttle=p.throttle
   if(p.quality==='high'||p.quality==='low'||p.quality==='auto')result.quality=p.quality
   result.sensitivity=range(p.sensitivity,1,.55,1.45)
@@ -47,9 +48,8 @@ export function binding(game:GameMeta,p:Preferences,a:Action){
   const map=p.bindings[game.id]
   if(map?.[a])return map[a]
   if(game.id!=='long-dog-grand-prix'||a!=='c')return game.controls[a]?.[1]||''
-  // Classic shares bindings with Crownpaw but has no Recover button. Include
-  // its key in swaps, even while editing the Classic controls. For older saves
-  // that already used R, follow the swaps back to the key they freed.
+  // Older preferences could remap R before Recover existed. Follow the
+  // swaps back to the key they freed.
   let key=game.controls.c?.[1]||'KeyR'
   if(map)for(let i=0;i<actions.length;i++){
     const owner=actions.find(k=>map[k]===key)

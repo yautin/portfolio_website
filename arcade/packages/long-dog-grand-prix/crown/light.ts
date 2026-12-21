@@ -14,10 +14,20 @@ export function lightScene(scene:T.Scene,renderer:T.WebGLRenderer){
  cam.updateProjectionMatrix()
  renderer.shadowMap.enabled=true
  renderer.shadowMap.type=T.PCFShadowMap
+ // Lock the shadow camera to its own texel grid. Small turns through
+ // the market used to slide the roof-edge shadows by a fraction of a pixel.
+ const across=new T.Vector3(sunbeam.z,0,-sunbeam.x).normalize()
+ const up=new T.Vector3().crossVectors(sunbeam,across)
+ const pitch=(cam.right-cam.left)/shadow.mapSize.x
+ const lock=(axis:T.Vector3)=>{
+  const q=sun.target.position.dot(axis)/pitch
+  sun.target.position.addScaledVector(axis,(Math.round(q)-q)*pitch)
+ }
  scene.add(sun,sun.target,new T.HemisphereLight(0xfffaff,0xfce3e4,1.94))
  return {
   move(x:number,y:number,z:number){
    sun.target.position.set(x,y,z)
+   lock(across);lock(up)
    sun.position.copy(sun.target.position).addScaledVector(sunbeam,108)
   },
   detail(low:boolean){renderer.shadowMap.enabled=!low},
@@ -42,6 +52,14 @@ export const vertexTail=`
   vec4 pos=viewMatrix*worldPosition;
   depth=-pos.z;
   gl_Position=projectionMatrix*pos;
+  #ifdef CROWN_RELIEF
+    // Receiver bias follows the slope, particularly on the harbour coil.
+    // Offset only the lookup. Neither the painted surface nor the shadow
+    // caster moves, and the kart keeps its tight contact with the ground.
+    float alignment=dot(vN,key);
+    float skip=.018+.059*(1.-smoothstep(.31,.86,abs(alignment)));
+    worldPosition.xyz+=vN*sign(alignment)*skip;
+  #endif
   #include <shadowmap_vertex>
 }
 `
@@ -54,7 +72,7 @@ export const sunProjection=`
    vec2 xy=p.xz-vec2(106.,-36.)-(p.y-19.)*key.xz/key.y;
    vec2 grid=(xy+n.xz*.132)/638.+.5;
    if(any(greaterThan(abs(grid-.5),vec2(.499))))return 1.;
-   vec2 at=grid*2048.-.5;
+   vec2 at=grid*2048.;
    vec2 f=fract(at);
    ivec2 i=ivec2(floor(at));
    vec4 occluders=vec4(texelFetch(daylight,i,0).r,texelFetch(daylight,i+ivec2(1,0),0).r,
@@ -75,17 +93,17 @@ varying float depth;
 
 vec3 aerial(vec3 c){
  // Blue occlusion builds up quickly below the cliffs and clears above tree level.
- float v=min(depth*.0029,2.);
+ float v=clamp((depth-4.)*.00273,0.,2.);
  vec3 fog=mix(vec3(.43,.696,.964),vec3(.86,.95,1.),smoothstep(-16.,110.,vPos.y));
- return mix(c,fog,1.-exp(-v*v*.79-v*.095));
+ return mix(c,fog,1.-exp(-v*v*(.38+.54*smoothstep(.36,1.32,v))-v*.033));
 }
 vec3 matte(vec3 albedo,vec3 n,float visibility){
  float nl=dot(n,key);
- float facing=mix(.21,1.,smoothstep(-.29,.8,nl));
+ float facing=mix(.126,1.,smoothstep(-.34,.91,nl));
  float sun=visibility*facing;
- vec3 bounce=mix(vec3(.57,.312,.41),vec3(.389,.554,.814),n.y*.5+.5);
- return albedo*(.75*bounce+vec3(.865,.744,.51)*sun)
-       +vec3(.022,.018,.046)*max(.0,1.-sun);
+ vec3 bounce=mix(vec3(.599,.307,.411),vec3(.377,.56,.865),n.y*.5+.5);
+ return albedo*(.774*bounce+vec3(.936,.784,.481)*sun)
+       +vec3(.008,.007,.025)*max(.0,1.-sun);
 }
 `
 

@@ -64,7 +64,7 @@ function move(root:HTMLElement,action:Command){
   )).filter(e=>e.tabIndex>=0&&!e.closest('[inert]')&&e.getClientRects().length>0)
   if(!controls.length)return
   const selected=document.activeElement as HTMLElement
-  const initial=controls.find(e=>e.matches('.af-play,.cp-go,.dg-go,.ar-primary,.ar-stack button'))??controls[0]
+  const initial=controls.find(e=>e.matches('.af-play,.cp-go,.ar-primary,.ar-stack button'))??controls[0]
   const chosen=controls.includes(selected)?selected:initial
   root.dataset.pad='true'
   if(action==='back'){

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {spill,bouncedLight} from './bounce'
 import {cutGlass,windows} from './glass'
 import {cascadeShader,cascadeVertex} from './cascade'
 import {boosterShader} from './boosters'
@@ -112,12 +113,14 @@ function geometry(group:Collection,models:Piece[],sky:Uint8Array){
  return geom
 }
 
-function ceramic(atlas:T.Texture,sun:T.DataTexture){
+function ceramic(atlas:T.Texture,sun:T.DataTexture,bulbs:number[][]){
  return new T.ShaderMaterial({
   uniforms:{...T.UniformsUtils.clone(T.UniformsLib.lights),key:{value:sunbeam},
-   tiles:{value:atlas},ripples:{value:null as T.DataTexture|null},daylight:{value:sun},clock:{value:0},interior:{value:0},leader:{value:350}},
+   tiles:{value:atlas},spill:{value:spill(bulbs)},ripples:{value:null as T.DataTexture|null},daylight:{value:sun},clock:{value:0},interior:{value:0},leader:{value:350}},
   lights:true,vertexColors:true,side:T.DoubleSide,shadowSide:T.DoubleSide,
+  defines:{CROWN_RELIEF:1},
   vertexShader:vertexHead+`
+  uniform vec3 key;
   attribute vec2 paint;
   attribute float occlusion;
   varying float which,fx,ao;
@@ -178,7 +181,7 @@ function ceramic(atlas:T.Texture,sun:T.DataTexture){
   uniform float clock,interior;
   uniform sampler2D tiles;
   varying float which,fx,ao;
-  `+sunProjection+boosterShader+cascadeShader+`
+  `+sunProjection+boosterShader+cascadeShader+bouncedLight+`
   void main(){
     vec3 n=normalize(vN);
     float index=which-1.;
@@ -188,6 +191,38 @@ function ceramic(atlas:T.Texture,sun:T.DataTexture){
     float texAmount=1.-smoothstep(71.,221.,depth)*.48;
     vec3 tex=index<-.5?vec3(1.):mix(vec3(.74,.725,.72),pat,texAmount);
     vec3 ink=vInk*tex;
+    // A small height response from the filtered print. World tangents
+    // keep it independent of the road's slope and the direction of travel.
+    // Taper the relief out before its bevels become subpixel.
+    vec3 dx=dFdx(vPos),dy=dFdy(vPos);
+    float h=dot(tex,vec3(.28,.56,.16));
+    vec2 grad=vec2(dFdx(h),dFdy(h));
+    vec3 a=cross(dy,n),b=cross(n,dx);
+    float det=dot(dx,a);
+    float scale=which<.5?0.:which<1.5?.041:which<4.5?.094:which<7.5?.048:0.;
+    float fade=1.-smoothstep(.002,.063,abs(det));
+    vec3 slope=scale*fade*sign(det)*(grad.x*a+grad.y*b)/max(abs(det),.00031);
+    slope/=1.+2.8*length(slope);
+    vec3 normal=normalize(n-slope);
+    // The paired Carillon borders borrow the turquoise, gold pinline
+    // and pearl diamonds from the mechanism above the harbour. The
+    // inlay follows the stone bond, filtered before its lines get too thin.
+    if(fx>224.5&&fx<225.5){
+      float shore=1.-abs(vUv.x-1.);
+      float w=clamp(fwidth(vUv.x)*.54,.001,.032);
+      float diamond=abs(fract(2.*vUv.y)-.5)+abs(shore-.108)*3.27;
+      float dw=clamp(fwidth(diamond)*.54,.011,.24);
+      vec3 enamel=mix(vec3(.031,.173,.292),vec3(.026,.546,.623),smoothstep(.044,.135,shore));
+      float cap=abs(shore-.108);
+      float pin=1.-smoothstep(.006-w,.006+w,abs(cap-.063));
+      float fine=1.-smoothstep(.003-w,.003+w,abs(cap-.084));
+      float jewel=1.-smoothstep(.128-dw,.128+dw,diamond);
+      float gem=1.-smoothstep(.068-dw,.068+dw,diamond);
+      float band=1.-smoothstep(.064-w,.064+w,cap);
+      vec3 inlay=mix(ink,tex*enamel,band*.91);
+      inlay=mix(inlay,tex*vec3(1.16,.561,.059),max(pin,jewel));
+      ink=mix(inlay,tex*vec3(1.16,1.071,.765),max(fine,gem));
+    }
     float baked=visibilityAt(vPos,n);
     float visibility=.15+.85*baked;
     #ifdef USE_SHADOWMAP
@@ -196,24 +231,32 @@ function ceramic(atlas:T.Texture,sun:T.DataTexture){
     vec3 eye=normalize(cameraPosition-vPos);
     float edge=1.-abs(dot(n,eye));
     float fill=clamp(.52+.55*n.y,0.,1.);
-    vec3 c=matte(ink,n,visibility*(1.-ao*.46));
-    c*=mix(vec3(1.),vec3(.387,.342,.562),ao);
+    vec3 c=matte(ink,normal,visibility*(1.-ao*.32));
+    c*=mix(vec3(1.),vec3(.414,.347,.581),ao);
     // The sun catches the glaze on the roof tiles, window frames and fruit.
     vec3 halfLight=normalize(key+eye);
-    float spec=pow(max(.0,dot(n,halfLight)),38.);
+    float spec=pow(max(.0,dot(normal,halfLight)),42.);
     float sky=visibility*max(.0,dot(n,key));
-    float gloss=which<.5?.223:abs(which-8.)<.5?.66:abs(which-5.)<.5?.045:.092;
+    float gloss=which<.5?.223:abs(which-8.)<.5?.66:abs(which-5.)<.5?.045:.119;
     c+=vec3(.91,.719,.508)*spec*sky*gloss;
     c+=vec3(.39,.56,.91)*edge*edge*edge*fill*.063*(1.-ao);
+    // Wax on the sunlit sides and green transmission through the canopy.
+    float wax=pow(edge,3.)*smoothstep(-.34,.72,dot(n,key))*visibility;
+    c+=wax*vec3(.178,.122,.07)*(.57+.41*ink);
+    if(abs(which-14.)<.4){
+      float flank=1.-smoothstep(-.26,.49,dot(n,key));
+      c+=vec3(.17,.21,.07)*flank*fill*ink*(1.-ao);
+    }
     if(abs(which-8.)<.4){
      // A reflection band tracks the viewer across the high windows.
      vec3 ref=reflect(-eye,n);
      float glare=1.-smoothstep(.033,.16,abs(.26-ref.y-.19*ref.x-.23*ref.z));
      c+=vec3(.112,.214,.346)*pat*(.57+glare*.91+edge*edge);
     }
-    vec2 forest=abs(vPos.xz-vec2(173.,-211.));
-    float grove=(1.-smoothstep(18.,46.,forest.x))*(1.-smoothstep(48.,70.,forest.y));
-    c=mix(c,c*vec3(.4,.57,.89)+vec3(.015,.018,.063),grove);
+    vec2 forest=abs(vPos.xz-vec2(167.,-219.));
+    float grove=(1.-smoothstep(30.,52.,forest.x))*(1.-smoothstep(32.,57.,forest.y));
+    c=mix(c,c*vec3(.261,.466,.94)+vec3(.004,.012,.039),grove);
+    c+=bounceFromLamps(ink,n);
     if(fx==201. || abs(which-9.)<.34)c+=ink*(.48+.36*interior+grove*.59);
     if(fx==202.)c+=ink*.18;
     if(fx==203.)c=ink;
@@ -280,7 +323,7 @@ export class Village {
   this.coast=coast
   this.bounds=bounds
   this.sun=sun
-  this.mat=ceramic(this.map,sun)
+  this.mat=ceramic(this.map,sun,glows)
   this.glazing=windows(sun,this.reflections)
   this.ambient=lanterns(course,glows,this.map)
   this.group.add(this.ambient)
@@ -364,6 +407,7 @@ export class Village {
   this.glazing?.dispose()
   this.reflections?.dispose()
   for(const pane of this.panes)pane.dispose()
+  this.mat?.uniforms.spill.value.dispose()
   this.mat?.dispose()
   for(const {mesh} of this.blocks)mesh.geometry.dispose()
   this.group.clear()

@@ -178,6 +178,24 @@ export class Effects{
     .26+random()*.233,cloud?.47:1,cloud?6:19)
   }
  }
+ private contact(d:Frame){
+  const side=Math.sign(d.wobble)
+  if(d.offRoad<.08||d.y-d.ground>.2){
+   this.burst(socket(p,d,side,.563,.018),.68,0xffbf25)
+   return
+  }
+  // Shake the flowering verge loose at the point of impact. The leaves
+  // tumble back towards the tyres, with a few light petals drifting up.
+  const random=this.random,s=Math.sin(d.yaw),c=Math.cos(d.yaw)
+  const total=this.low?7:13
+  for(let j=0;j<total;j++){
+   const flower=j%4===0
+   socket(p,d,side*(1.08+.22*random()),.48+.32*random(),random()-.5)
+   const across=-side*(.5+3.9*random()),back=5.8*random()-1.9
+   this.spark(p,c*across-s*back,1.65+random()*4.3,s*across+c*back,.075+.09*random(),
+    flower?white:j%2?0x68ae2d:0xd5ed55,Brush.Petal,flower?.63:.446,1,flower?10:18)
+  }
+ }
  private tyre(d:Frame,i:number,sign:number,dt:number,car:Rider){
   const state=this.cars[i]
   const bike=car.family===1
@@ -285,7 +303,7 @@ export class Effects{
    if(d.badge>prev.badge+.04)this.burst(socket(p,d,0,1.03,0),.916,lemon)
    if(d.thrust>.25&&prev.thrust<=.25)this.burst(socket(p,d,0,.296,1.327),i?.6:.883,0xffa422)
    if(d.landing>prev.landing+.04)this.burst(socket(p,d,0,.084,.78),.78,0xffefd5,true)
-   if(Math.abs(d.wobble)>prev.wobble+.39)this.burst(socket(p,d,Math.sign(d.wobble),.563,.018),.68,0xffbf25)
+   if(Math.abs(d.wobble)>prev.wobble+.39)this.contact(d)
    if(i===0&&(d.thrust>.31||d.slipstream>.1||d.flight>.5)){
     const a=Math.max(d.thrust,d.slipstream,d.flight*.41)
     for(let b=0;b<23;b++){

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {sentinels} from '../packages/cell-sentinels/meta'
-import {derby} from '../packages/long-dog-grand-prix/meta'
+import {title as derby} from '../packages/long-dog-grand-prix/crown/info'
 import {lantern} from '../packages/last-lantern/meta'
 import {actions,bind,binding,defaultPrefs,preferences} from '../packages/platform/settings'
 import {Engine,type Report} from '../packages/platform/engine'

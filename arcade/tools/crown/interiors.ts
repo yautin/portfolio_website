@@ -52,59 +52,95 @@ function pastry(b:Clay,kind:number){
  for(const s of [-1,0,1]){
   const x=s*.818,y=s?.35:.642,width=s?.276:.463,h=s?.47:.746
   const glaze=s===0?icing:s<0?cream:fruit[(kind+2)%6]
+  b.drum(x,.027,0,.21,.054,spun(oak),8,.817)
   b.drum(x,y*.5,0,.143,y,spun(brass),6,.56,0,0,1,1,true)
-  b.drum(x,y-.042,0,width+.054,.097,spun(cream),9)
+  b.drum(x,y-.042,0,width+.054,.097,spun(cream),12)
+  b.drum(x,y-.061,0,width+.06,.034,spun(brass),12,1,0,0,1,1,true)
   b.drum(x,y+h*.5,0,width,h,spun(kind%2?0x82321f:0xb84f21),10,1,0,0,1,1,true)
   b.drum(x,y+h*.457,0,width+.012,.115,spun(cream),10,1,0,0,1,1,true)
-  b.grid(12,2,(u,v)=>{
+  b.grid(18,2,(u,v)=>{
    const a=turn*u,r=v===1?0:width+.023
    return [x+r*Math.sin(a),y+h+(v===0?-.109-.054*Math.cos(a*6):.047),r*Math.cos(a)]
   },spun(glaze))
   b.bulb(x,y+h+.144,0,s?.103:.164,s?.126:.183,s?.11:.16,spun(0xff1645),6,4)
+  if(s===0){
+   for(let k=0;k<5;k++){
+    const a=(k-2)*.67
+    b.bulb(x+Math.sin(a)*.343,y+h+.081,Math.cos(a)*.343,.088,.106,.086,spun(cream),5,3)
+   }
+   b.strut([x,y+h+.262,0],[x+.122,y+h+.472,-.094],.026,0x578154,5,.64)
+   b.bulb(x+.193,y+h+.482,-.081,.119,.051,.094,0x79c444,5,3,[0,.183,.24])
+  }
  }
 }
 
 function sherbet(b:Clay,i:number){
  b.drum(0,.113,0,.51,.215,spun(brass),11,.55)
  b.drum(0,.643,0,.203,.921,spun(0xf48336),10,2.66)
+ for(let j=0;j<3;j++){
+  const r=.302+.084*j
+  b.drum(0,.416+j*.23,0,r,.042,spun(0xffbb45),10,1.03,0,0,1,1,true)
+ }
  b.drum(0,1.074,0,.573,.167,spun(brass),10)
  for(const s of [-1,1]){
   b.bulb(.278*s,1.331,0,.401,.371,.414,spun(s<0?cream:fruit[(i+2)%6]),10,7)
  }
  b.bulb(0,1.712,-.093,.435,.397,.408,spun(fruit[i]),10,7)
  b.bulb(.118,2.138,-.097,.145,.137,.145,spun(0xff2444),7,5)
+ for(let j=0;j<7;j++){
+  const angle=j*2.4,r=.141+.055*(j%3)
+  const x=r*Math.cos(angle),y=r*Math.sin(angle),z=.408*Math.sqrt(1-(x/.435)**2-(y/.397)**2)
+  b.bulb(x,1.712+y,z-.103,.068,.026,.025,j%2?cream:brass,5,3,[0,0,angle])
+ }
  b.box(-.452,1.692,-.167,.223,.871,.136,brass,[0,0,.51])
  for(let j=-1;j<=1;j++){
   b.face(-.541-j*.093,1.861+j*.164,-.089,.216,.061,oak,0,[0,0,.51])
  }
 }
 
-function buoy(b:Clay){
+function buoy(b:Clay,i:number){
  for(const s of [-1,1]){
   b.box(.396*s,.154,0,.121,.308,.197,brass)
   b.box(.396*s,.028,0,.32,.055,.376,oak)
  }
- for(let k=0;k<8;k++)b.grid(3,4,(u,v)=>{
+ // A lifeline runs behind the cork, stitched under each canvas band.
+ const orange=i%2?0xff7416:0xf52613
+ b.grid(40,2,(u,v)=>{
+  const a=turn*u,r=1.006+.073*Math.cos(4*a)+.059*(v-.5)
+  return [Math.sin(a)*r,1.125+Math.cos(a)*r,.053+.048*(v===.5?1:0)]
+ },(_,v)=>v===.5?cream:0xb76328)
+ for(let k=0;k<8;k++)b.grid(4,5,(u,v)=>{
   const a=turn*((k+u)/8-.0625),c=pi*v,r=.761+.228*Math.cos(c)
-  return [Math.sin(a)*r,1.098+Math.cos(a)*r,.229*Math.sin(c)]
- },(_,v)=>shade(k%2?0xff2b16:cream,.472+.582*Math.sin(pi*v)))
+  return [Math.sin(a)*r,1.125+Math.cos(a)*r,.229*Math.sin(c)]
+ },(u,v)=>shade(k%2?orange:cream,.42+.572*Math.sin(pi*v)+.12*Math.cos((u+k)*pi*.25)))
+ for(let j=0;j<4;j++)b.at(0,1.125,0,[0,0,(j+.5)*pi*.5],()=>{
+  b.face(0,.978,.117,.115,.104,brass)
+  b.disc(0,.978,.125,.034,oak,0,6)
+ })
 }
 
 function yacht(b:Clay,i:number){
  const colour=[0x1ac4c9,0xff7546,0xff3448,0x35b2ff,0xffc936][i]
- b.box(0,.12,0,1.23,.24,.39,brass)
- b.grid(16,2,(u,v)=>{
+ const paint=spun(colour),trim=spun(cream)
+ b.box(0,.044,0,1.406,.082,.49,oak)
+ b.box(0,.151,0,1.23,.158,.39,rise(brass))
+ b.grid(16,4,(u,v)=>{
   const a=turn*u
   return [Math.sin(a)*(.68+v*.4),.218+v*.4,Math.cos(a)*(.204+v*.117)]
- },(_,v)=>v===1?cream:colour)
- b.box(0,.684,0,2.139,.124,.288,cream)
+ },(u,v)=>v===1?navy:v===.25?trim(u,v):paint(u,v))
+ b.box(0,.684,0,2.139,.124,.288,rise(cream,.361))
+ b.face(0,.644,.192,2.135,.038,brass)
  b.box(-.144,1.41,0,.069,1.653,.087,brass)
- b.grid(1,1,(u,v)=>[-.127+.58*u,2.21-.184*v*(1-u),.043],0xff4042)
+ b.grid(3,1,(u,v)=>[-.127+.55*u,2.143-.195*v*(1-u)-u*.079,.044+.079*Math.sin(5*u)],0xff3244)
  for(const s of [-1,1]){
-  b.grid(3,4,(u,v)=>[-.141+s*(.088+.78*u*(1-v*.95)),.817+v*(s<0?1.228:1.05),
-   .218*Math.sin(pi*u)*(1-v)],(_,v)=>v===.75?colour:cream)
-  b.disc(s*.493,.522,.318,.068,navy,0,7)
+  const panel=s===1?colour:cream
+  b.grid(4,4,(u,v)=>[-.141+s*(.088+.78*u*(1-v*.95)),.776+v*(s<0?1.228:1.05)+.036*Math.sin(pi*u),
+   .218*Math.sin(pi*u)*(1-v)],u=>shade(panel,.821+.252*Math.sin(pi*u)))
+  b.disc(s*.493,.486,.318,.09,brass,0,10)
+  b.disc(s*.493,.486,.326,.062,navy,0,10)
  }
+ b.face(-.493,1.118,.18,.162,.162,colour,0,[0,0,pi/4])
+ b.disc(-.493,1.118,.189,.054,cream,0,9)
 }
 
 function furnish(b:Clay,index:number,s:number,wharf:boolean){
@@ -127,7 +163,7 @@ function furnish(b:Clay,index:number,s:number,wharf:boolean){
  b.face(0,-1.251,.028,2.702,.042,brass)
  b.at(0,-1.067,-.685,[0,wharf?s*.174:s*.137,0],()=>{
   if(wharf){
-   if(s<0)buoy(b)
+   if(s<0)buoy(b,index)
    else yacht(b,index)
   }else if((s>0)===(index%2===0))pastry(b,index)
   else sherbet(b,index)

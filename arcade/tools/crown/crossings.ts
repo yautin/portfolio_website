@@ -39,7 +39,8 @@ function span(b:Clay,c:Kingdom,f:Fork,start:number,end:number){
   return coord(c,s,(u*2-1)*r.width+dx,h,f)
  }
  b.grid(7,n,(u,v)=>q(u,v),u=>tint(wood,0xa898aa,.21*(2*u-1)**6),high?3:7,[high?1.1:1.35,Math.round((end-start)/6.87),0])
- b.grid(4,n,(u,v)=>q(u,v,-.876,(2*u-1)*.17),0x994653,6,[1,(end-start)/3,0],true)
+ b.grid(2,n,(u,v)=>q(u,v,-.89,(2*u-1)*.17),
+  u=>u===.5?high?0xf39b5e:cream:high?0xaa3941:navy,high?3:6,[1,(end-start)/6,0],true)
  const launch=high&&start===f.start
  if(launch){
   b.wind=boosterPaint.canopy
@@ -56,7 +57,8 @@ function span(b:Clay,c:Kingdom,f:Fork,start:number,end:number){
   for(let j=0;j<count;j++){
    const tone=j%2?cream:open?navy:colour
    b.grid(1,2,(u,v)=>d((j+v)/count,-.45+u*.53,.04),tone,0,[1,1,0],side<0)
-   b.grid(4,2,(u,v)=>d((j+u)/count,.194,-.443-(.238+.164*Math.sin(pi*u))*(1-v)),j%2?cream:colour,0,[1,1,0],side<0)
+   b.grid(4,1,(u,v)=>d((j+u)/count,.221,-.339-(.263+.209*Math.sin(pi*u))*(1-v)),
+    (_,v)=>tint(j%2?cream:colour,0x7f293a,.21*v),0,[1,1,0],side<0)
   }
   b.grid(1,n,(u,v)=>d(v,-.859+u*.25,.05),open?gold:colour,0,[1,1,0],side<0)
   b.grid(1,n,(u,v)=>d(v,-.584+u*.048,.05),white,0,[1,1,0],side<0)
@@ -64,9 +66,14 @@ function span(b:Clay,c:Kingdom,f:Fork,start:number,end:number){
   if(open)continue
   b.grid(1,n,(u,v)=>d(v,.063+.19*u,.063),cream,0,[1,1,0],side<0)
   for(const h of [.06,.671]){
-   b.grid(1,n,(u,v)=>d(v,.073,h+u*.18),h>.3?colour:gold,0,[1,1,0],side<0)
+   b.grid(1,n,(u,v)=>d(v,.073,h+u*.18),u=>tint(h>.3?colour:gold,high?0x842245:navy,(1-u)*.42),0,[1,1,0],side<0)
    b.grid(1,n,(u,v)=>d(v,.28,h+u*.18),h>.3?colour:gold,0,[1,1,0],side>0)
    b.grid(1,n,(u,v)=>d(v,.07+.213*u,h+.18),h>.3?gold:cream,0,[1,1,0],side<0)
+   for(const endPoint of [0,1]){
+    const s=endPoint?end+.01:start-.01
+    if(s>f.start&&s<f.end&&c.edge(s,side,f)==='rail')continue
+    b.grid(1,1,(u,v)=>d(endPoint,.07+.213*u,h+v*.18),gold,0,[1,1,0],endPoint?side>0:side<0)
+   }
   }
  }
 }
@@ -98,28 +105,42 @@ function highWire(b:Clay,halfSpan:number,centre:number){
 function lintels(w:Diorama,f:Fork){
  const c=w.course,high=f===canopy
  const id=w.part('lamp '+f.id,b=>{
-  b.drum(0,.396,0,.139,1.235,high?0xc54529:0x137295,7)
-  b.drum(0,.953,0,.172,.186,gold,8)
+  // The brass shoes, post and shade share one turned profile. Set the
+  // globe a little proud of the socket to read clearly against the sky.
+  const dye=high?0xd03a28:0x137295
+  const profile=[[.02,.172,navy],[.262,.142,gold],[.345,.127,dye],
+   [.823,.118,dye],[.956,.199,gold],[1.029,.105,cream]]
+  b.grid(6,5,(u,v)=>{
+   const [h,r]=profile[Math.round(v*5)]
+   return [Math.sin(2*pi*u)*r,h,Math.cos(2*pi*u)*r]
+  },(_,v)=>profile[Math.round(v*5)][2])
   b.wind=201
-  b.bulb(0,1.104,0,.157,.198,.157,0xffffb9,7,5)
+  b.bulb(0,1.099,0,.151,.176,.151,(_,v)=>tint(0xffbb50,0xffffdd,v),8,4)
   b.wind=0
  })
- for(const k of [-1,1])for(let s=f.start+.7;s<f.end;s+=4.16){
-  if(c.edge(s,k,f)!=='rail')continue
-  const p=c.at(s)
-  const a=coord(c,s,(ribbon(p,f).width+.173)*k,0,f)
-  w.place(id,...a,0,1,1)
+ // Both ends of every rail land on a post, including the exposed exits.
+ const [a,z]=high?spillway:courtLedges
+ for(const [k,from,to] of [[-1,f.start,f.end],[1,f.start,a],[1,z,f.end]]){
+  const n=Math.round((to-from)/4.16)
+  for(let j=0;j<=n;j++){
+   const s=mix(from+.248,to-.248,j/n),p=c.at(s)
+   const q=coord(c,s,(ribbon(p,f).width+.218)*k,0,f)
+   w.place(id,...q,0,1,1)
+  }
  }
  const name=high?'roof':'terrace',station=f.start+.61,centre=.88
  const marker=w.part(name+' fork sign',b=>{
   if(high)highWire(b,c.at(station).width+1.83,centre)
   else{
-   b.drum(0,3.65,0,.18,8,navy,8)
-   b.drum(0,1.17,0,.236,2.539,aqua,9)
-   for(const y of [.24,.68,1.12])b.drum(0,y,0,.251,.214,cream,8)
+   // Hang the enamel from the vaulted ceiling. A floor-mounted sign
+   // can sweep through the chase lens as a racer changes lanes.
+   b.drum(0,16.152,0,.066,14.732,gold,7)
+   b.drum(0,10.112,0,.195,1.402,navy,8)
+   for(const y of [9.501,10.646])b.drum(0,y,0,.239,.233,gold,8)
   }
-  // Stand the enamel face clear of the post. The gallery has a lit
+  // Seat both faces on the suspension bracket. The gallery has a lit
   // nameplate so its split still reads against the stained glass.
+  b.box(0,8.622,.105,.322,.53,.147,navy)
   b.drum(0,8.83,0,.24,.18,gold,9)
   b.bulb(0,9.207,0,.353,.422,.353,gold,10,6)
   b.at(0,7.361,.25,0,()=>{

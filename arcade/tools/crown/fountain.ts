@@ -1,5 +1,6 @@
 import {CatmullRomCurve3,Vector3} from 'three'
 import {type Clay,type Diorama,type V,pi,turn,white,gold,rise,tint} from './clay'
+import {lathe} from './foliage'
 
 // The guardian of Sun Court. A shell of rose porcelain, a winking sea dog
 // and a crown of pearl-tipped spray. All co-ordinates are local to the pool.
@@ -14,16 +15,21 @@ function arc(b:Clay,path:V[],r:number,col:number,n=7){
 }
 
 function pedestal(b:Clay){
- b.drum(0,.24,0,10.38,2.65,reef,24,.96)
- b.drum(0,1.691,0,10.09,.492,gilt,24,.97)
- b.drum(0,2.84,0,9.912,2.01,rise(0x7dddc4),24,.754)
- b.drum(0,4.26,0,8.26,.967,light,24)
- b.drum(0,5.87,0,7.706,2.531,reef,24,.711)
- b.drum(0,7.537,0,6.271,1.179,gilt,24)
- b.drum(0,8.751,0,6.402,1.551,0xffaf8e,24,1.597)
- b.drum(0,9.443,0,11.04,.951,rise(rose),24,1.082)
- b.drum(0,10.19,0,11.86,.677,light,24)
- b.drum(0,10.55,0,11.761,.106,aqua,24)
+ // Throw the porcelain plinth in one continuous profile. The blue glaze
+ // pools in the grooves between the rolled gold bands.
+ const bands=[
+  [-1.09,10.38,reef],[1.419,9.946,sea],[1.464,10.07,gold],[1.853,10.009,light],
+  [2.012,9.788,sea],[3.696,7.816,0x7dddc4],[3.803,8.173,gold],[4.246,8.302,light],
+  [4.642,8.096,gilt],[4.741,7.637,reef],[6.941,5.632,sea],[7.071,6.226,gold],
+  [7.746,6.38,light],[8.092,6.399,0xffaf8e],[8.861,10.289,coral],[9.103,11.024,rose],
+  [9.683,11.768,rose],[9.904,11.897,gold],[10.429,11.837,light],
+  [10.543,11.616,sea],[10.601,11.313,aqua],[10.601,.02,aqua]
+ ]
+ const row=(v:number)=>bands[Math.round(v*(bands.length-1))]
+ lathe(b,24,bands.length-1,(a,v)=>{
+  const [y,r]=row(v)
+  return [r*Math.sin(a),y,r*Math.cos(a)]
+ },(_,v)=>row(v)[2])
 }
 
 // One twelfth of the shell, including the spillway beneath the fluted lip.
@@ -37,14 +43,18 @@ function shell(b:Clay){
   return [r*Math.sin(a),11.233+.69*s-.623*(1-v),r*Math.cos(a)]
  },(_u,v)=>tint(0xe57822,light,v))
  b.bulb(0,11.642,13.18,.596,.574,.568,milk,8,5)
- b.bulb(0,9.508,11.613,.926,.948,.737,rise(berry),8,5)
- b.wind=204
+ b.bulb(0,9.508,11.613,.926,.948,.737,rise(berry,.38),10,6)
+ b.bulb(-.272,9.819,12.22,.174,.207,.088,0xffcdaf,6,4)
+ // Use the same water as the falls. UV time starts on the back of the
+ // rim and runs down to the foam, so the streaks follow the spill.
+ b.wind=214
  b.grid(6,9,(u,v)=>{
-  const a=(u-.5)*.242+pi/12
-  const r=11.67+2.361*Math.sin(v*1.48)+.131*Math.cos(11*u)
-  return [r*Math.sin(a),11.227*(1-v*v)+.168*Math.cos(9*u),r*Math.cos(a)]
- },(u,v)=>tint(0x01a8fc,0xd7fdfc,.18+.41*v+.33*Math.abs(2*u-1)),0,[1,2.417,0])
- b.wind=208
+  const d=1-1.18*v,a=(u-.5)*(.194+.04*d*d)+pi/12
+  const r=12.276+1.927*Math.sin(d*1.527)+.131*Math.cos(11*u)
+  const y=11.57-11.927*Math.max(0,d)**2+.137*Math.cos(9*u)+1.998*Math.min(0,d)
+  return [r*Math.sin(a),y,r*Math.cos(a)]
+ },(u,v)=>tint(0x01a8fc,0xd7fdfc,.18+.41*v+.33*Math.abs(2*u-1)),0,[.236,1,0])
+ b.wind=216
  for(let j=-1;j<=1;j++){
   const a=pi/12+j*.099
   b.bulb(Math.sin(a)*14.27,.362,Math.cos(a)*14.27,1.079,.71+.238*(j+1),1.09,foam,7,4,a)
@@ -56,16 +66,16 @@ function shell(b:Clay){
 // the arc itself, leaving an air gap between each jet and the shell wall.
 function spray(b:Clay){
  for(let i=0;i<2;i++)b.at(0,0,0,i*pi,()=>{
-  b.wind=204
-  b.grid(8,18,(u,v)=>{
-   const a=u*turn,r=.42+.125*Math.cos(6.282*v)
+  b.wind=214
+  lathe(b,8,18,(a,t)=>{
+   const v=1-t,r=.454+.115*Math.cos(turn*v)
    const y=10.82*(1-v)+31.73*v*(1-v)
    const dy=20.91-63.46*v
    const z=11.37+6.173*v*(2-v),dz=12.346*(1-v)
    const inv=1/Math.hypot(dy,dz)
    return [r*Math.sin(a),y+dz*inv*r*Math.cos(a),z-dy*inv*r*Math.cos(a)]
-  },(u,v)=>tint(0x0caceb,foam,.43+.34*Math.sin(u*turn)+v*.21),0,[1,3,0])
-  b.wind=208
+  },(a,t)=>tint(0x0caceb,foam,.43+.34*Math.sin(a)+(1-t)*.21),0,[.134,1,0],true)
+  b.wind=216
   for(let j=-1;j<=1;j++)b.bulb(j*.851,.43,17.53-.12*j,.943,1.267-.36*j,.995,white,7,5)
   b.wind=0
   b.ring(0,.168,17.54,1.96,.116,foam,14,flat)

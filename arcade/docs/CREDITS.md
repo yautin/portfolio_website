@@ -4,9 +4,9 @@ Original browser games for Marco Ng’s portfolio, made with Codex. The artwork 
 
 ## Crownpaw Grand Prix
 
-Seven animal drivers each bring a signature vehicle and matching glider to a miniature world built in Three.js. The racing wordmark is original vector lettering. The title sequence and the trailer are separate edits of in-engine footage.
+Seven animal drivers each bring a signature vehicle and matching glider to a miniature world built in Three.js. Original procedural artwork supplies the sixteen surface tiles, painted sky and course models. The shop glass uses reflection captures of the game world. The racing wordmark is original vector lettering. The title sequence and the trailer are separate edits of in-engine footage.
 
-*Coast Road* follows the title and race setup with a guitar theme. *Special Delivery* plays through every lap at its original tempo. Two original Eleven Music performances provide the race recording and the two finish cues. The cast and menu buttons feature original ElevenLabs voices and sound effects. The sixteen Classic circuits retain their score, *Hot on your Heels*.
+*Coast Road* follows the title and race setup with a guitar theme. *Special Delivery* plays through every lap at its original tempo. Two original Eleven Music performances provide the race recording and the two finish cues. The cast and menu buttons feature original ElevenLabs voices and sound effects.
 
 [Course and model recipes](Long-Dog-Grand-Prix/CROWNPAW.md) · [Menu music, voices and effects](QA/OPENING.md) · [Racing score](QA/CROWNPAW-AUDIO.md)
 

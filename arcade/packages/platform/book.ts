@@ -1,15 +1,17 @@
 import type {GameID,RecordBook,Result} from './types'
 
 export const guest='guest'
-export const storageKey=(game:GameID,profile:string)=>'arcade:book:1:'+profile+':'+game
+const bookPrefix=(profile:string)=>'arcade:book:1:'+profile+':'
+export const storageKey=(game:GameID,profile:string)=>bookPrefix(profile)+(game==='long-dog-grand-prix'?'crownpaw-kingdom':game)
 export const blank=(reset=0):RecordBook=>({version:1,stamp:reset,reset,results:{}})
-import {count} from '../long-dog-grand-prix/grid'
-export const levelCount=(game:GameID)=>game==='long-dog-grand-prix'?count:game==='cell-sentinels'?1:12
+export const levelCount=(game:GameID)=>game==='last-lantern'?12:1
 const usable=(value:unknown,max:number):value is number=>typeof value==='number'&&Number.isFinite(value)&&value>=0&&value<=max
 export function decode(game:GameID,raw:unknown){
   const c=raw as Partial<RecordBook>|null
   if(!c||c.version!==1||!usable(c.stamp,Number.MAX_SAFE_INTEGER)||!c.results||typeof c.results!=='object')return blank()
   const book=blank(usable(c.reset,c.stamp)?c.reset:0)
+  // Kingdom stores mode records separately. Only a reset marker belongs here.
+  if(game==='long-dog-grand-prix')return book
   book.stamp=c.stamp
   for(let i=0;i<levelCount(game);i++){
     const r=c.results[i]
@@ -18,10 +20,6 @@ export function decode(game:GameID,raw:unknown){
     if(game!=='cell-sentinels'){
       if(r.memory===true)item.memory=true
       if(usable(r.trialTime,86400)&&r.trialTime>0)item.trialTime=r.trialTime
-    }
-    if(game==='long-dog-grand-prix'&&item.trialTime){
-      if(r.trialOnly===true)item.trialOnly=true
-      if(usable(r.trialMedal,3))item.trialMedal=r.trialMedal
     }
     book.results[i]=item
   }
@@ -36,13 +34,9 @@ export function merge(a:RecordBook,b:RecordBook):RecordBook{
     const k=Number(key)
     const left=a.results[k]
     if(!left){book.results[k]=right;continue}
-    const raceOnly=left.trialOnly?right:left
     const best:Result={
       time:Math.min(left.time,right.time),score:Math.max(left.score,right.score),medal:Math.max(left.medal,right.medal)
     }
-    if(left.trialOnly&&right.trialOnly)best.trialOnly=true
-    else if(left.trialOnly||right.trialOnly){best.time=raceOnly.time;best.medal=raceOnly.medal;best.score=raceOnly.score}
-    if(left.trialMedal||right.trialMedal)best.trialMedal=Math.max(left.trialMedal||0,right.trialMedal||0)
     if(left.memory||right.memory)best.memory=true
     if(left.trialTime||right.trialTime)best.trialTime=Math.min(left.trialTime||Infinity,right.trialTime||Infinity)
     book.results[k]=best
@@ -51,17 +45,19 @@ export function merge(a:RecordBook,b:RecordBook):RecordBook{
 }
 export function record(book:RecordBook,n:number,result:Result,at=Date.now()){
   if(!result.medal)return book
-  if(result.place){
-    const {time,score,medal,trialTime,trialMedal}=result
-    result=trialTime?{time,score:0,medal,trialTime,trialMedal,trialOnly:true}:{time,score,medal}
-  }
   return merge(book,{version:1,stamp:Math.max(at,book.stamp+1),reset:book.reset||0,results:{[n]:result}})
 }
 export function resetBook(book:RecordBook){
   return blank(Math.max(book.stamp+1,Date.now()))
 }
 export function readBook(id:GameID,profile:string){
-  try{return decode(id,JSON.parse(localStorage.getItem(storageKey(id,profile))||'null'))}
+  try{
+    let raw=localStorage.getItem(storageKey(id,profile))
+    // Times and the ghost are keyed by generation. Read the former shared
+    // generation until the first local reset, leaving the old results untouched.
+    if(raw===null&&id==='long-dog-grand-prix')raw=localStorage.getItem(bookPrefix(profile)+id)
+    return decode(id,JSON.parse(raw||'null'))
+  }
   catch{return blank()}
 }
 export function storeBook(id:GameID,profile:string,book:RecordBook){

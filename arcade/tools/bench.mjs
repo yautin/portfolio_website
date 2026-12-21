@@ -1,6 +1,6 @@
 // Browser timing and lifecycle probe. Production bundle and normal browser
 // cache, no in-game hooks. Serve with preview.mjs before running this file.
-import {gate,raceSetup,exitGrid} from './crown-setup.mjs'
+import {raceSetup,exitGrid} from './crown-setup.mjs'
 import {chromium} from 'playwright'
 import {mkdir,writeFile} from 'node:fs/promises'
 import {resolve} from 'node:path'
@@ -197,26 +197,10 @@ function intervals(ts,minimum=100){
     worst:+samples.at(-1).toFixed(2),duration:+duration.toFixed(2),fps:+(1000*samples.length/duration).toFixed(2)}
 }
 
-async function sampleRace(p,kingdom){
-  let frames
-  if(kingdom){
-    await p.waitForFunction(end=>window.tick>=end,until,{timeout:tour?160000:60000})
-    frames=await p.evaluate(({start,end})=>
-      window.renderTimes.filter(f=>f.tick>=start&&f.tick<=end),{start:marks.gardens,end:until})
-  }else{
-    // Keep the original Sunset Bay keyboard drift as a separate comparison.
-    await p.waitForTimeout(3200)
-    await p.evaluate(()=>{window.renderTimes=[]})
-    await p.waitForTimeout(2300)
-    await p.keyboard.down('Space')
-    await p.waitForTimeout(540)
-    await p.keyboard.down('d')
-    await p.waitForTimeout(386)
-    await p.keyboard.up('Space')
-    await p.keyboard.up('d')
-    await p.waitForTimeout(6000)
-    frames=await p.evaluate(()=>window.renderTimes)
-  }
+async function sampleRace(p){
+  await p.waitForFunction(end=>window.tick>=end,until,{timeout:tour?160000:60000})
+  const frames=await p.evaluate(({start,end})=>
+    window.renderTimes.filter(f=>f.tick>=start&&f.tick<=end),{start:marks.gardens,end:until})
   const stamps=frames.map(f=>f.stamp)
   const calls=frames.map(f=>f.calls)
   const summary=intervals(stamps)
@@ -225,8 +209,8 @@ async function sampleRace(p,kingdom){
   summary.submission=intervals(frames.map(f=>f.submitted))
   summary.maxCalls=Math.max(...calls)
   summary.meanCalls=+(calls.reduce((a,v)=>a+v,0)/calls.length).toFixed(1)
-  if(kingdom)summary.ticks=[frames[0].tick,frames.at(-1).tick]
-  if(kingdom&&tour){
+  summary.ticks=[frames[0].tick,frames.at(-1).tick]
+  if(tour){
     summary.sectors={}
     for(const mark of sectors){
       const tick=marks[mark]
@@ -238,19 +222,16 @@ async function sampleRace(p,kingdom){
   return summary
 }
 
-async function game(id,classic=false){
+async function game(id){
   const race=id==='long-dog-grand-prix'
-  const kingdom=race&&!classic
   const route=entry(id).path
-  const {p,work}=await setup(route,kingdom)
-  const key=classic?id+'-classic':id
-  const run=report.runs[key]={returns:[]}
+  const {p,work}=await setup(route,race)
+  const run=report.runs[id]={returns:[]}
   const click=name=>p.getByRole('button',{name,exact:true}).click()
   const wait=selector=>p.locator(selector).first().waitFor()
-  const title=()=>wait(kingdom?'.cp-paddock[data-ready=true] canvas':'.dg-scene canvas')
   async function control(n){
     await wait('.ar-transport')
-    if(race)await wait(kingdom?'.cp-dash .cp-lap':'.dog-place')
+    if(race)await wait('.cp-dash .cp-lap')
     await p.waitForFunction(n=>window.toControl.length>=n,n)
     return p.evaluate(()=>window.toControl.at(-1))
   }
@@ -260,12 +241,7 @@ async function game(id,classic=false){
       else await p.evaluate(()=>history.back())
       await p.waitForURL(base+route)
     }
-    if(classic){
-      await gate(p)
-      await click('Classic cups')
-    }
-    if(kingdom)await raceSetup(p,{touch:mobile})
-    else if(race)await title()
+    if(race)await raceSetup(p,{touch:mobile})
     else await click('Begin journey')
     await click(race?'Race now':'Start stage')
     const start=await control(i*2+1)
@@ -282,11 +258,11 @@ async function game(id,classic=false){
         return {width:canvas.width,height:canvas.height,
           renderer:gl.getParameter(debug?.UNMASKED_RENDERER_WEBGL??gl.RENDERER)}
       })
-      if(!soak)run.frames=await sampleRace(p,kingdom)
+      if(!soak)run.frames=await sampleRace(p)
       // The menu also polls the gamepad. Disarm even when a shorter sample
       // leaves a steering or item command in the recorded race input.
-      if(kingdom)await p.evaluate(()=>window.stopPilot())
-      if(!soak)console.log(key,'Rendered frames',run.frames)
+      await p.evaluate(()=>window.stopPilot())
+      if(!soak)console.log(id,'Rendered frames',run.frames)
     }
     await click('Pause')
     await click(race?'Restart race':'Restart stage')
@@ -298,39 +274,38 @@ async function game(id,classic=false){
     await p.waitForTimeout(350)
     await click('Pause')
     await click(race?'Back to grid':'Back to chapters')
-    if(race)await title()
-    if(kingdom)await exitGrid(p)
+    if(race){await wait('.cp-paddock[data-ready=true] canvas');await exitGrid(p)}
     // A direct preview replaces its history entry on exit. Retain a copy
     // for Back so warm launches share the same heap and timing counters.
     if(!race&&i+1<cycles)await p.evaluate(()=>history.pushState(history.state,'',location.href))
     await click('Arcade')
     await wait('.af-bill')
     const focus=race?'.af-race .af-play':'article.af-tale'
-    if(!await p.locator(focus).evaluate(el=>el===document.activeElement))report.errors.push(key+' lost poster focus')
+    if(!await p.locator(focus).evaluate(el=>el===document.activeElement))report.errors.push(id+' lost poster focus')
     let state=await profile(p,work)
     // A resize or focus restoration can schedule a one-shot RAF during GC.
     // Report both samples and fail if it is still pending after settling.
     if(state.frames>report.idle.frames||state.intervals>report.idle.intervals){
-      console.log('Checking transient callbacks',key,i+1,state.frames,state.intervals)
+      console.log('Checking transient callbacks',id,i+1,state.frames,state.intervals)
       const later=await profile(p,work)
       state={...later,initialFrames:state.frames,initialIntervals:state.intervals}
     }
     run.returns.push(state)
-    if(state.audio||state.canvas||state.activeWebGL)report.errors.push(key+' leaked a surface or audio context')
-    if(state.frames>report.idle.frames||state.intervals>report.idle.intervals)report.errors.push(key+' increase in callback count')
-    console.log(key,i+1,JSON.stringify(state))
+    if(state.audio||state.canvas||state.activeWebGL)report.errors.push(id+' leaked a surface or audio context')
+    if(state.frames>report.idle.frames||state.intervals>report.idle.intervals)report.errors.push(id+' increase in callback count')
+    console.log(id,i+1,JSON.stringify(state))
   }
   // A stable number of live DOM surfaces is insufficient if GPU objects
   // retain detached canvas nodes through a shared texture after every exit.
   if(race&&run.returns.every((s,i,a)=>!i||s.nodes>a[i-1].nodes)&&
-    run.returns.at(-1).nodes-run.returns[0].nodes>20)report.errors.push(key+' sustained node growth after garbage collection')
-  if(run.returns.every((s,i,a)=>!i||s.jsEventListeners>a[i-1].jsEventListeners))report.errors.push(key+' sustained listener growth')
+    run.returns.at(-1).nodes-run.returns[0].nodes>20)report.errors.push(id+' sustained node growth after garbage collection')
+  if(run.returns.every((s,i,a)=>!i||s.jsEventListeners>a[i-1].jsEventListeners))report.errors.push(id+' sustained listener growth')
   const times=await p.evaluate(()=>window.toControl)
   run.starts=times.filter(t=>!t.action.startsWith('Restart')).map(t=>t.ms)
   run.restarts=times.filter(t=>t.action.startsWith('Restart')).map(t=>t.ms)
-  if(run.starts.length!==cycles||run.restarts.length!==cycles||Math.max(...run.restarts)>1000)report.errors.push(key+' restart outside budget or missing samples')
-  if(run.cold.sizes.transfer>(race?10:5)*1000000)report.errors.push(key+' transfer outside budget')
-  console.log(key,run.cold.sizes,run.starts,run.restarts)
+  if(run.starts.length!==cycles||run.restarts.length!==cycles||Math.max(...run.restarts)>1000)report.errors.push(id+' restart outside budget or missing samples')
+  if(run.cold.sizes.transfer>(race?10:5)*1000000)report.errors.push(id+' transfer outside budget')
+  console.log(id,run.cold.sizes,run.starts,run.restarts)
   await p.close()
 }
 
@@ -346,14 +321,11 @@ try{
   report.idle={...settled,frames:Math.min(firstIdle.frames,settled.frames),
     intervals:Math.min(firstIdle.intervals,settled.intervals)}
   console.log('foyer',report.hub.sizes)
-  const gameAsset=/three\.module|\/cell-sentinels\/(?:heroes|invaders)\.webp|\/(?:[Cc]rown|Grid|display|Play|WalletMount|long-dog-grand-prix|crownpaw-grand-prix|last-lantern|cell-sentinels)-.*\.js|\.mp4$|\.glbz?$|\.pack$/
+  const gameAsset=/three\.module|\/cell-sentinels\/(?:heroes|invaders)\.webp|\/(?:[Cc]rown|display|Play|WalletMount|long-dog-grand-prix|crownpaw-grand-prix|last-lantern|cell-sentinels)-.*\.js|\.mp4$|\.glbz?$|\.pack$/
   if(report.hub.paths.some(e=>gameAsset.test(e.name)))report.errors.push('unrequested game code or trailer')
   await p.close()
   await game('long-dog-grand-prix')
-  if(!soak){
-    await game('long-dog-grand-prix',true)
-    if(!process.argv.includes('--race-only'))await game('last-lantern')
-  }
+  if(!soak&&!process.argv.includes('--race-only'))await game('last-lantern')
 }catch(e){
   report.errors.push(String(e).slice(0,600))
   throw e

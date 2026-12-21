@@ -1,4 +1,5 @@
 import type {Launch,RecordBook,Result} from '../../platform/types'
+import {readBook} from '../../platform/book'
 
 type Slot=Pick<Launch,'profile'|'generation'> & Partial<Pick<Launch,'trial'|'paint'>>
 export const version='royal-2'
@@ -7,8 +8,7 @@ export function recordKey(l:Slot,line=false){
  return storagePrefix(l.profile)+(l.generation||0)+':'+(line?'ghost':l.trial?'trial':l.paint?'expert':'standard')
 }
 
-// This local event never passes a level zero to the Classic Cup record book.
-// Both boards follow the profile's reset generation.
+// All three local modes follow the same profile-specific reset generation.
 export function crownBook(l:Slot):RecordBook{
  const book:RecordBook={version:1,reset:l.generation,stamp:0,results:{}}
  try{
@@ -21,6 +21,10 @@ export function crownBook(l:Slot):RecordBook{
  return book
 }
 
+// The first reset may have failed to persist its marker, or a second
+// tab may have reset the profile since we took the green light.
+export const isCurrent=(l:Slot)=>(readBook('long-dog-grand-prix',l.profile).reset||0)===(l.generation||0)
+
 export function rememberBest(l:Launch,r:Result,current=crownBook(l)){
  const best=crownBook(l).results[0]
  const was=current.results[0]
@@ -29,15 +33,26 @@ export function rememberBest(l:Launch,r:Result,current=crownBook(l)){
  const result={medal,time,score:0,...(l.trial?{trialTime:time,trialMedal:medal}:{})}
  let stored=false
  try{
-  localStorage.setItem(recordKey(l),JSON.stringify({time,medal}))
-  stored=true
+  if(isCurrent(l)){
+   localStorage.setItem(recordKey(l),JSON.stringify({time,medal}))
+   stored=true
+  }
  }catch{/* Keep the in-memory record for retries. */}
  return {stored,book:{...current,results:{0:result}}}
 }
 
 
-/** The account picker only reads this profile's local slots. The cloud book
- * and one-way guest import still contain the original 16 circuits alone. */
+/** Delete only older mode slots and the matching ghost. A racing session
+ * in another tab may already have saved a time under the new generation. */
+export function clearLines(profile:string,generation:number){
+ const base=storagePrefix(profile)
+ for(const key of Object.keys(localStorage)){
+  if(!key.startsWith(base))continue
+  const match=/^(\d+):(standard|trial|expert|ghost)$/.exec(key.slice(base.length))
+  if(match&&Number(match[1])<generation)localStorage.removeItem(key)
+ }
+}
+
 export function localModes(profile:string,generation=0){
  return ['Race','Expert','Trial'].filter((_,i)=>
   crownBook({profile,generation,paint:i===1?1:0,trial:i===2}).results[0])

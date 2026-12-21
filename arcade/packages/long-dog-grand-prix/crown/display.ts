@@ -10,6 +10,7 @@ import {horizon} from './sky'
 import {photoSpan} from './rules'
 import {angleMix,wrap} from './drive'
 import {Effects} from './effects'
+import {railPose} from './contact'
 import {Tokens,type Props} from './tokens'
 
 export interface Frame extends Motion{
@@ -214,10 +215,13 @@ export class Display{
    anticipate=preview*clamp(error,-limit,limit)*smooth(pad?1.92:1.37,pad?1.2:.5,Math.abs(error))*(this.reduce?.84:1)
   }
   const a=this.angle+(pad ? .724 : .52)*anticipate+travel*(.096*reveal-.257*climb+.144*court)*(1-.54*narrow)+travel*(.067+.234*narrow)*glimpse
-  const lineup=smooth(11,0,d.speed)*smooth(0,-11,d.s)
-  const dist=8.03+1.28*narrow+(1.19*narrow+.41)*flight+.21*velocity+.36*d.thrust*q+lineup*(1+2.9*narrow)
+  const lineup=smooth(0,-10,d.s)*smooth(17,0,Math.abs(d.speed))
+  // On the starting grid, frame both the crowned mascot and its three
+  // lights. A portrait phone needs more room along the horizontal axis.
+  const portrait=clamp((.72-cam.aspect)/.28)
+  const dist=8.03+1.28*narrow+(1.19*narrow+.41)*flight+.21*velocity+.36*d.thrust*q+lineup*(2.19+2.38*narrow)
   const extra=12.4*reveal+9.47*climb+6.6*court+4.2*downhill+(4.03+16*narrow)*glimpse
-  const fov=52.2+velocity*(this.reduce?1:3.7)+3.18*q*d.thrust+7.19*narrow+flight*(3+8*narrow)+lineup*2.62+
+  const fov=52.2+velocity*(this.reduce?1:3.7)+3.18*q*d.thrust+7.19*narrow+flight*(3+8*narrow)+lineup*(8.74+portrait*4.64)+
    preview*(this.reduce?2:pad?9:5.5)+extra*(this.reduce?.45:1)*(1-.29*narrow)
   if(Math.abs(cam.fov-fov)>.025){cam.fov=fov;cam.updateProjectionMatrix()}
   const up=this.height
@@ -283,6 +287,8 @@ export class Display{
   this.roll=approach(this.roll,.015*d.lean+.328*clamp(d.bank,-.41,.41)*along*(1-flight),5.33,dt)
   cam.rotateY(-anticipate*.128+travel*(.126*climb-.048*reveal-.078*court)*(1-.84*narrow)-travel*(.024+.084*narrow)*glimpse)
   cam.rotateX(travel*(.129*reveal+.052*climb+.033*court)*(1-over))
+  cam.rotateY(.074*lineup)
+  cam.rotateX(lineup*(.086-.056*narrow))
   cam.rotateZ(this.roll*q)
   // A glancing hit can change the heading in one tick. Limit optical
   // rotation as the car straightens, independent of the render rate.
@@ -409,6 +415,8 @@ export class Display{
  }
  render(r:Props,frames:Frame[],t:number,ghost?:Frame){
   this.tokens.group.visible=true
+  frames=frames.map((f,i)=>railPose(this.course,f,this.cars[i].family))
+  if(ghost&&this.phantom)ghost=railPose(this.course,ghost,this.phantom.family)
   const me=frames[0]
   this.chase(me,t)
   if(this.phantom){

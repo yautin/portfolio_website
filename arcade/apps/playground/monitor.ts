@@ -7,21 +7,18 @@ import {neutral} from '../../packages/input/controls'
 import {Kingdom} from '../../packages/long-dog-grand-prix/crown/course'
 import {Race as Royal,pilot} from '../../packages/long-dog-grand-prix/crown/race'
 import {score as crown,prepareBand} from '../../packages/long-dog-grand-prix/crown/score'
-import {Course} from '../../packages/long-dog-grand-prix/track'
-import {score as broadcast} from '../../packages/long-dog-grand-prix/score'
-import {Race} from '../../packages/long-dog-grand-prix/race'
-import {drive,defaults} from '../../tests/drive'
+import {defaultPrefs} from '../../packages/platform/settings'
+const defaults=defaultPrefs()
 import type {DriverCue} from '../../packages/platform/types'
 type Shot=readonly [number,number,number,number?,boolean?,boolean?,number?]
 type Scope=Window & {sample?:(chunk:string)=>Promise<void>}
 
-export async function monitor(seconds:number,mode:'mix'|'music'|'fx'|'mute',level=0,vehicle=0,cuts:Shot[]=[]){
+export async function monitor(seconds:number,mode:'mix'|'music'|'fx'|'mute',level=0,vehicle=level,cuts:Shot[]=[]){
   const rate=44100
   const ctx=new OfflineAudioContext(2,Math.round(seconds*rate),rate)
   const ll=new URLSearchParams(location.search).has('ll')
-  const royal=new URLSearchParams(location.search).has('royal')
-  if(royal&&!ll&&mode!=='fx'&&mode!=='mute')await prepareBand(ctx)
-  const deck=new Rack(ctx,ll?carillon:royal?crown:broadcast)
+  if(!ll&&mode!=='fx'&&mode!=='mute')await prepareBand(ctx)
+  const deck=new Rack(ctx,ll?carillon:crown)
   deck.settings({master:.86,music:mode==='fx'?0:.89,fx:mode==='music'?0:.84,ambience:mode==='music'?0:.76,mute:mode==='mute',soft:false},0)
   let t=0
   const cues:[number,DriverCue][]=[]
@@ -58,18 +55,17 @@ export async function monitor(seconds:number,mode:'mix'|'music'|'fx'|'mute',leve
     }
   }
   const bot=new Walker()
-  const r=ll?new Journey(visit(level),play):royal?new Royal(new Kingdom(),level,false,play):new Race(new Course(level),vehicle,false,play)
+  const r=ll?new Journey(visit(level),play):new Royal(new Kingdom(),vehicle,false,play)
   // Release expired voices during long bounces. Keep two seconds ahead.
   let next=0
   const fill=(end:number)=>{
   for(;next<end*60;next++){
     const i=next
     t=i/60
-    if(royal&&cuts.length){mix();continue}
+    if(!ll&&cuts.length){mix();continue}
     if(r instanceof Journey)r.step(bot.choose(r),defaults)
-    else if(r instanceof Royal)r.step(neutral(),defaults,pilot(r.me,r.field,r.tick))
-    else r.step(drive(r),defaults)
-    if(i%3===0)deck.update(r instanceof Journey||r instanceof Royal?r.sound():{area:level>>2,energy:r.me.boost?1:r.me.banked,skid:r.me.carving?Math.abs(r.me.lean):0,speed:r.me.v/1.8},t)
+    else r.step(neutral(),defaults,pilot(r.me,r.field,r.tick))
+    if(i%3===0)deck.update(r.sound(),t)
   }
   }
   fill(Math.min(2,seconds))

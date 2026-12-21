@@ -105,7 +105,7 @@ export const Dash:typeof Hud=({game,launch,data:d,prefs})=>{
  // Commit to a route before announcing a drift that paid out at the fork.
  const route=d.caption==='canopy'||d.caption==='court'||d.caption==='dive'||d.caption==='mail'
  const notice=k.count>=0?'':route?instruction:d.message||instruction
- return <div className="cp-dash" role="group" aria-label="Game status">
+ return <div className="cp-dash" data-grid={k.count>0} data-stick={prefs.touch&&prefs.steering!=='buttons'} role="group" aria-label="Game status">
   {!launch.trial&&<div className="cp-hold">
    <div className="cp-wheel" aria-live="polite" aria-atomic="true">
     <Slot reel={k.primary} reduce={prefs.reduce}/>

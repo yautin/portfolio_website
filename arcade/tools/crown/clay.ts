@@ -2,11 +2,28 @@
 // Large sets are painted here, offline. No primitive constructors ship with the course.
 import {bake} from './skyLight'
 import * as T from 'three'
-import {gzipSync} from 'node:zlib'
+import {gzipSync,gunzipSync} from 'node:zlib'
+import {join} from 'node:path'
+import {tmpdir} from 'node:os'
+import {execFileSync} from 'node:child_process'
 import {packCircuit} from '../../packages/long-dog-grand-prix/crown/packet'
-import {writeFileSync} from 'node:fs'
+import {mkdtempSync,rmSync,writeFileSync} from 'node:fs'
 import {clamp,mix} from '../../packages/platform/math'
 import {Kingdom,offset} from '../../packages/long-dog-grand-prix/crown/course'
+// Keep artist previews fast. For release, spend the extra search time
+// offline to deliver the exact same CPD2 data to the native gzip decoder.
+function compress(bytes:Uint8Array,release:boolean){
+ if(!release)return gzipSync(bytes,{level:9,memLevel:6})
+ const dir=mkdtempSync(join(tmpdir(),'crownpaw-'))
+ try{
+  const raw=join(dir,'kingdom.cpd')
+  writeFileSync(raw,bytes)
+  const result=execFileSync('zopfli',['--gzip','--i5','-c',raw],{maxBuffer:bytes.length+1024})
+  if(!gunzipSync(result).equals(bytes))throw Error('Course compression failed verification')
+  return result
+ }finally{rmSync(dir,{recursive:true,force:true})}
+}
+
 export const pi=Math.PI,turn=pi*2,white=0xffffff,cream=0xfff1bd,gold=0xffb921,red=0xf53034,blue=0x1871cc,
  navy=0x21345d,sky=0x4dd9f2,teal=0x0c98ae,leaf=0x76ac35,sand=0xe8b676,wood=0x944635,oak=0x562938
 export type V=[number,number,number]
@@ -153,7 +170,7 @@ export class Diorama {
   const p=this.course.at(s),q=offset(p,d)
   this.place(i,q.x,q.y+h,q.z,bank?[p.tilt,-p.yaw+rot,p.bank]:-p.yaw+rot,scale,t)
  }
- write(file:string){
+ write(file:string,release=false){
   const data:Buffer[]=[]
   const sizes:unknown[]=[]
   const store=(a:ArrayBufferView)=>{
@@ -208,9 +225,7 @@ export class Diorama {
   const bytes=Buffer.from(json.padEnd(Math.ceil(json.length/4)*4,' '))
   const len=Buffer.alloc(4);len.writeUInt32LE(bytes.length,0)
   const raw=Buffer.concat([len,bytes,...data])
-  // Smaller deflate blocks adapt to the different byte distributions in
-  // each geometry lane while keeping native gzip support on the client.
-  const zipped=gzipSync(packCircuit(raw),{level:9,memLevel:6})
+  const zipped=compress(packCircuit(raw),release)
   writeFileSync(file,zipped)
   console.log(file,this.names.size,'parts',this.spots.length,'placements',this.spots.reduce((q,i)=>q+this.parts[i.i].indices.length/3,0),'total triangles',zipped.length,'bytes')
  }

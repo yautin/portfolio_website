@@ -169,7 +169,15 @@ export class Engine {
     this.raf=requestAnimationFrame(this.update)
   }
   skip(){this.session?.skip?.()}
-  cancel(){this.controls.reset();this.session?.cancel?.()}
+  cancelFinger(pointer:number){
+    if(this.launch.kingdom){
+      // Discard the charge instead of cashing it in on a lost contact.
+      if(this.controls.cancelFinger(pointer)==='a')this.session?.cancel?.()
+    }else{
+      this.controls.reset()
+      this.session?.cancel?.()
+    }
+  }
   pause(){
     if(this.status==='won'&&this.launch.kingdom&&!this.away){
       this.away=true
@@ -205,6 +213,7 @@ export class Engine {
     else this.session.restart()
     this.start()
   }
+  steer(pointer:number,value:number){this.controls.steer(pointer,value)}
   press(pointer:number,action:Action){this.controls.press(pointer,action)}
   release(pointer:number){this.controls.release({pointerId:pointer})}
   configure(prefs:Preferences){
